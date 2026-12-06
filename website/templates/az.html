@@ -3,33 +3,30 @@
 {% block title %}{{ f(z.title) }}{% endblock %}
 {% block description %}{{ z.description }}{% endblock %}
 {% block main %}
-<div class="wrap az-page">
-  <div class="row first az-first">
-    <div></div>
-    <div>
-      <h1>{{ z.heading }}</h1>
-      <p class="lead">{{ z.intro }}</p>
-      <p class="az-search"><label for="az-q">{{ z.search }}</label><input id="az-q" type="search" placeholder="{{ z.search_placeholder }}" autocomplete="off"></p>
-      <nav class="az" aria-label="{{ z.letters }}">{% for letter in letters %}<a href="#az-{{ letter }}">{{ letter }}</a>{% endfor %}</nav>
-    </div>
+<div class="wrap page">
+  <div class="page-head">
+    <h1>{{ z.heading }}</h1>
+    <p class="lead">{{ z.intro }}</p>
   </div>
+  <div class="filter"><label for="az-q">{{ z.search }}</label><input id="az-q" type="search" placeholder="{{ z.search_placeholder }}" autocomplete="off"></div>
+  <nav class="letters" aria-label="{{ z.letters }}">{% for letter in letters %}<a href="#az-{{ letter }}">{{ letter }}</a>{% endfor %}</nav>
   {% for letter, items in groups %}
-  <div class="row az-group" id="az-{{ letter }}">
-    <h2 class="label">{{ letter }}</h2>
-    <ul class="az-names">
+  <section class="block az-group" id="az-{{ letter }}">
+    <h2>{{ letter }}</h2>
+    <ul class="rows az-list">
       {% for d in items %}
-      <li data-q="{{ d.search }}"><a href="{{ url(s.slugs.az ~ d.slug ~ '/') }}">{{ d.name }}</a><span class="cap">{{ d.tell }}</span></li>
+      <li data-q="{{ d.search }}"><a href="{{ url(s.slugs.az ~ d.slug ~ '/') }}">{{ d.name }}{% if d.figure %}<span>{{ f(s.free.home.az_case, n=d.figure.num) }}</span>{% endif %}</a></li>
       {% endfor %}
     </ul>
-  </div>
+  </section>
   {% endfor %}
-  <p class="az-none cap" hidden>{{ z.none }}</p>
+  <p class="az-none small" hidden>{{ z.none }}</p>
 </div>
 <script>
 (function () {
   var q = document.getElementById("az-q");
   if (!q) return;
-  var items = document.querySelectorAll(".az-names li"), groups = document.querySelectorAll(".az-group");
+  var items = document.querySelectorAll(".az-list li"), groups = document.querySelectorAll(".az-group");
   var none = document.querySelector(".az-none");
   function norm(t) { return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
   q.addEventListener("input", function () {

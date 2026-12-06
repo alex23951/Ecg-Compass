@@ -4,18 +4,14 @@
 {% block title %}{{ s.footer.sources }} · {{ c.brand }}{% endblock %}
 {% block description %}{{ z.intro }}{% endblock %}
 {% block main %}
-<div class="wrap">
-  <div class="row first page-first">
-    <div></div>
-    <div>
-      <h1>{{ s.footer.sources }}</h1>
-      <p class="lead">{{ z.intro }}</p>
-    </div>
+<div class="wrap page">
+  <div class="page-head">
+    <h1>{{ s.footer.sources }}</h1>
+    <p class="lead">{{ z.intro }}</p>
   </div>
-
-  <div class="row">
-    <h2 class="label">{{ z.label }}</h2>
-    <ul class="sq">{% for x in credits %}<li>{{ x }}</li>{% endfor %}</ul>
-  </div>
+  <section class="block">
+    <h2>{{ z.label }}</h2>
+    <ul class="rows read">{% for x in credits %}<li>{{ x }}</li>{% endfor %}</ul>
+  </section>
 </div>
 {% endblock %}

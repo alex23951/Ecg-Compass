@@ -59,11 +59,11 @@
       var group = hits.filter(function (e) { return e.k === kind; });
       if (!group.length) return;
       box.appendChild(el("h2", cfg.groups[kind], { "class": "search-group" }));
-      var ul = el("ul", "", { "class": "az-names" });
+      var ul = el("ul", "", { "class": "rows" });
       group.forEach(function (e) {
         var li = el("li");
         li.appendChild(el("a", e.t, { href: cfg.root + e.u }));
-        if (e.x) li.appendChild(el("span", clip(e.x), { "class": "cap" }));
+        if (e.x) li.appendChild(el("p", clip(e.x), { "class": "small" }));
         ul.appendChild(li);
       });
       box.appendChild(ul);

@@ -3,24 +3,21 @@
 {% block title %}{{ f(s.free.meta.digest_title) }}{% endblock %}
 {% block description %}{{ s.free.meta.digest_description }}{% endblock %}
 {% block main %}
-<div class="wrap">
-  <div class="row first page-first">
-    <div></div>
-    <div>
-      <h1>{{ d.heading }}</h1>
-      <p class="lead">{{ d.intro }}</p>
-    </div>
+<div class="wrap page">
+  <div class="page-head">
+    <h1>{{ d.heading }}</h1>
+    <p class="lead">{{ d.intro }}</p>
   </div>
-  {% for i in issues %}
-  <div class="row">
-    <div class="label">{{ f(d.issue_title, n=i.number) }}{% if i.week %}<span class="sub">{{ i.week }}</span>{% endif %}{% if i.sample %}<span class="sub">{{ d.sample_tag }}</span>{% endif %}</div>
-    <p><a href="{{ url(i.slug) }}">{{ i.subject }}</a></p>
-  </div>
-  {% else %}
-  <div class="row">
-    <div></div>
-    <p>{{ d.empty }}</p>
-  </div>
-  {% endfor %}
+  <section class="block">
+    {% if issues %}
+    <ul class="rows read">
+      {% for i in issues %}
+      <li><a href="{{ url(i.slug) }}">{{ i.subject }}<span>{{ f(d.issue_title, n=i.number) }}{% if i.week %} · {{ i.week }}{% endif %}{% if i.sample %} · {{ d.sample_tag }}{% endif %}</span></a></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="read">{{ d.empty }}</p>
+    {% endif %}
+  </section>
 </div>
 {% endblock %}

@@ -3,20 +3,19 @@
 {% block description %}{{ s[which].text }}{% endblock %}
 {% block main %}
 {% set p = s[which] %}
-<div class="wrap">
-  <div class="row first page-first">
-    <div></div>
-    <div>
-      <h1>{{ p.heading }}</h1>
-      <p class="lead">{{ p.text }}</p>
-      {% if which == 'confirmed' %}
-      <p><a href="{{ url(s.slugs.guide_pdf) }}" target="_blank" rel="noopener">{{ p.download }}</a></p>
-      <p class="cap">{{ p.download_note }} <a href="{{ url(s.slugs.guide_sheet_pdf) }}" target="_blank" rel="noopener">{{ p.download_sheet }}</a></p>
-      <p>{{ f(p.founding_nudge) }} <a href="{{ link('founding') }}">{{ p.founding_link }}</a></p>
-      {% else %}
-      <p><a href="{{ link('home') }}">{{ p.back }}</a></p>
-      {% endif %}
-    </div>
+<div class="wrap page">
+  <div class="page-head">
+    <h1>{{ p.heading }}</h1>
+    <p class="lead">{{ p.text }}</p>
+  </div>
+  <div class="read simple-actions">
+    {% if which == 'confirmed' %}
+    <p><a class="btn" href="{{ url(s.slugs.guide_pdf) }}" target="_blank" rel="noopener">{{ p.download }}</a></p>
+    <p class="small">{{ p.download_note }} <a href="{{ url(s.slugs.guide_sheet_pdf) }}" target="_blank" rel="noopener">{{ p.download_sheet }}</a></p>
+    <p>{{ f(p.founding_nudge) }} <a href="{{ link('founding') }}">{{ p.founding_link }}</a></p>
+    {% else %}
+    <p><a class="btn" href="{{ link('home') }}">{{ p.back }}</a></p>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

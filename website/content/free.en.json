@@ -97,15 +97,6 @@
   },
   "about": {
     "lead": "Real ECGs to read, with the answer explained step by step. No account, no payment, right in your browser.",
-    "who_eyebrow": "Who it's for",
-    "who_heading": "For anyone who reads ECGs on call, on the ward or in the ambulance",
-    "who": [
-      "Medical students",
-      "Nurses",
-      "Paramedics",
-      "Residents",
-      "Specialists"
-    ],
     "faq": [
       {
         "q": "What does it cost?",

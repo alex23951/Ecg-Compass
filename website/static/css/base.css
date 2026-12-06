@@ -172,9 +172,6 @@ ul.dots li::marker{color:var(--teal)}
 .figure img{display:block;width:100%;height:auto;border:1px solid var(--fig-line)}
 .figbar{display:flex;align-items:center;gap:10px;margin-top:10px}
 .figbar .cap{margin-left:auto}
-figure.ex{margin:0;overflow-x:auto}
-figure.ex img{display:block;width:100%;border:1px solid var(--fig-line)}
-figure.ex figcaption{margin-top:8px}
 .opts{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .opts li{border-bottom:1px solid var(--line)}
 .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:1.0625rem/1.4 var(--font);color:var(--ink);background:none;border:0;padding:13px 10px 13px 4px;cursor:pointer}
@@ -197,16 +194,6 @@ dl.why dd{margin:0 0 12px}
 .pager{display:flex;justify-content:space-between}
 table.cases{border-collapse:collapse;width:100%}
 table.cases td{padding:9px 16px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
-.az{display:flex;flex-wrap:wrap;gap:4px 14px}
-.az-search{display:grid;gap:6px;margin:22px 0 14px}
-.az-search label{font-size:.9rem;font-weight:600;color:var(--ink)}
-.az-search input{font:1rem/1.4 var(--font);color:var(--ink);padding:10px 12px;border:1px solid var(--line-2);border-radius:var(--r);max-width:420px}
-ul.az-names{margin:0;padding:0;list-style:none}
-ul.az-names li{margin:0 0 12px}
-ul.az-names .cap{display:block}
-.search-group{font-weight:650;font-size:1.0625rem;color:var(--ink);margin:28px 0 10px}
-#search-results{margin-top:18px}
-#search-results p{margin:0}
 
 /* narrow screens */
 @media (max-width:960px){

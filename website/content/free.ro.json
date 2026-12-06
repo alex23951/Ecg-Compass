@@ -97,15 +97,6 @@
   },
   "about": {
     "lead": "ECG-uri reale de citit, cu răspunsul explicat pas cu pas. Fără cont, fără plată, direct din browser.",
-    "who_eyebrow": "Pentru cine",
-    "who_heading": "Pentru cei care citesc ECG-uri în gardă, pe secție sau pe ambulanță",
-    "who": [
-      "Studenți la medicină",
-      "Asistenți medicali",
-      "Paramedici",
-      "Medici rezidenți",
-      "Medici specialiști"
-    ],
     "faq": [
       {
         "q": "Cât costă?",

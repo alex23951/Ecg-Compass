@@ -73,7 +73,8 @@ def test_about_and_sources(dist):
         if slug.endswith("sources/") or slug == "surse-ecg/":
             assert "PTB-XL" in html
         else:
-            assert "class=\"sq\"" in html
+            assert html.count("<details>") == 5 and 'class="faq"' in html
+            assert "medicină" in html or "medical students" in html  # the who-it-is-for paragraph
 
 
 def test_home_lesson_count_is_true(dist):
@@ -91,3 +92,28 @@ def test_sample_note_reads_once(dist):
     for page in (dist / "ecg-saptamanii").glob("*/index.html") if (dist / "ecg-saptamanii").exists() else []:
         main = page.read_text(encoding="utf-8").split('<footer class="foot">')[0]
         assert main.lower().count("număr de probă") <= 1, page
+
+
+def test_stacked_pages_have_no_margin_label_rows(dist):
+    """Round 5: the inner pages are stacked sections (h1, h2 per block), not hanging-label rows."""
+    for slug in ("ecg-a-z/", "ecg-a-z/stemi-inferior-acut/", "despre/", "surse-ecg/", "cauta/", "confidentialitate/",
+                 "en/ecg-a-z/", "en/about/", "en/search/", "en/privacy/"):
+        page = dist / slug / "index.html"
+        if not page.exists():
+            continue
+        main = page.read_text(encoding="utf-8").split('<footer class="foot">')[0]
+        assert not re.search(r'class="(row|label)[ "]', main)  # margin-label rows
+        assert 'class="sq"' not in main , slug
+        assert main.count("<h1") == 1, slug
+
+
+def test_az_index_rows_and_entry_panels(dist):
+    if not (dist / "ecg-a-z" / "index.html").exists():
+        pytest.skip("the paid-launch site has no A to Z")
+    index = (dist / "ecg-a-z" / "index.html").read_text(encoding="utf-8")
+    assert 'class="letters"' in index and 'class="rows az-list"' in index and 'id="az-q"' in index
+    assert re.search(r'Fibrilație atrială<span>Cazul \d+</span>', index)
+    entry = (dist / "ecg-a-z" / "stemi-inferior-acut" / "index.html").read_text(encoding="utf-8")
+    assert 'class="pair even"' in entry and entry.count('class="panel"') == 2 and 'class="dots"' in entry
+    assert re.search(r'<a class="btn" href="[^"]*#case-[^"]+">Exersează pe acest ECG: Cazul 12</a>', entry)
+    assert 'class="rows read"' in entry

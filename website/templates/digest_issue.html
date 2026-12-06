@@ -4,47 +4,44 @@
 {% block title %}{{ issue.subject }} · {{ c.brand }}{% endblock %}
 {% block description %}{{ issue.preheader }}{% endblock %}
 {% block main %}
-<div class="wrap">
-  <div class="row first page-first">
-    <div class="label"><a class="plain" href="{{ link('digest') }}">{{ d.back }}</a>
-      <span class="sub">{{ f(d.issue_title, n=issue.number) }}{% if issue.week %} · {{ issue.week }}{% endif %}</span>
-    </div>
-    <div>
-      <h1>{{ issue.subject }}</h1>
-      {% if issue.sample %}<p class="meta">{{ d.sample_note }}</p>{% endif %}
-    </div>
+<div class="wrap page">
+  <p class="small crumb"><a href="{{ link('digest') }}">{{ d.back }}</a></p>
+  <div class="page-head">
+    <h1>{{ issue.subject }}</h1>
+    <p class="small">{{ f(d.issue_title, n=issue.number) }}{% if issue.week %} · {{ issue.week }}{% endif %}</p>
+    {% if issue.sample %}<p class="small">{{ d.sample_note }}</p>{% endif %}
   </div>
 
   {{ quiz_row(d.ecg_heading, issue.q, issue.images, issue.ecg_id) }}
 
   {% if issue.papers %}
-  <div class="row" id="papers">
-    <h2 class="label">{{ d.papers_label }}</h2>
-    <div>
+  <section class="block" id="papers">
+    <h2>{{ d.papers_label }}</h2>
+    <div class="read">
       {% if issue.papers_intro %}<p>{{ issue.papers_intro }}</p>{% endif %}
       {% for p in issue.papers %}
-      <article class="paper">
-        <p class="meta">{{ p.type }}</p>
+      <article class="paper panel">
+        <p class="small">{{ p.type }}</p>
         <h3>{{ p.headline }}</h3>
         <p>{{ p.summary }}</p>
         {% if p.practice %}<p><strong>{{ d.practice }}:</strong> {{ p.practice }}</p>{% endif %}
-        <p class="cap">{{ p.citation }}{% if p.url %} · <a href="{{ p.url }}" target="_blank" rel="noopener">{{ d.read_source }}</a>{% endif %}</p>
+        <p class="small">{{ p.citation }}{% if p.url %} · <a href="{{ p.url }}" target="_blank" rel="noopener">{{ d.read_source }}</a>{% endif %}</p>
       </article>
       {% endfor %}
-      <p class="cap">{{ d.ai_note }}</p>
+      <p class="small">{{ d.ai_note }}</p>
     </div>
-  </div>
+  </section>
   {% endif %}
 
   {% if issue.tip %}
-  <div class="row" id="tip">
-    <h2 class="label">{{ d.tip_label }}</h2>
-    <div>
+  <section class="block" id="tip">
+    <h2>{{ d.tip_label }}</h2>
+    <div class="read">
       <h3>{{ issue.tip.title }}</h3>
-      <ul class="sq">{% for p in issue.tip.points %}<li>{{ p }}</li>{% endfor %}</ul>
+      <ul class="dots">{% for p in issue.tip.points %}<li>{{ p }}</li>{% endfor %}</ul>
       {% if issue.tip.action %}<p class="concl">{{ issue.tip.action }}</p>{% endif %}
     </div>
-  </div>
+  </section>
   {% endif %}
 </div>
 {% endblock %}
