@@ -97,6 +97,86 @@ check((await bp.$$("main [data-continue]")).length === 0, "broken JSON: no Conti
 const ph = await open("/app/#cases", { width: 390, store: { answers: [{ id: "isch-01", correct: true }] } });
 check(await ph.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no horizontal scroll at 390");
 
+// 6. The case screen (Task 9).
+const DATA = JSON.parse(await readFile(join(DIST, "app/data/cases.json"), "utf8"));
+const isch01 = DATA.cases.find((c) => c.id === "isch-01");
+const afterLabels = (page) => page.$$eval("main h2.label", (l) => l.map((x) => x.childNodes[0].textContent.trim()));
+const optClass = (page, name) => page.$eval(`main .opt:has-text("${name}")`, (b) => b.className);
+const canvasBox = (page) => page.$eval("main .figure canvas", (c) => { const r = c.getBoundingClientRect(); return { w: r.width, h: r.height }; });
+const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+const cs = await open("/app/#case-isch-01", { store: { answers: [{ id: "isch-02", correct: true }] } });
+await cs.waitForSelector("main .figure canvas");
+check((await cs.textContent("main h1")) === "Cazul 12", "case h1 is 'Cazul 12': " + (await cs.textContent("main h1")));
+check(/^Femeie, 67 de ani\. ECG în 12 derivații, 25 mm\/s, 10 mm\/mV\.$/.test(await cs.textContent("main .meta")), "meta line: " + (await cs.textContent("main .meta")));
+check((await cs.$$eval("main .casenav a", (a) => a.map((x) => x.textContent))).join(",") === "12,13,14,15,16", "casenav lists the module's numbers 12-16");
+check((await cs.getAttribute("main .casenav a.cur", "aria-current")) === "page" && (await cs.textContent("main .casenav a.cur")) === "12", "current case is a.cur");
+check((await cs.$$eval("main .casenav a.done", (a) => a.map((x) => x.textContent))).join(",") === "13", "solved case is a.done");
+check(/PTB-XL/.test(await cs.textContent("main .figbar .cap")), "source caption in the figure bar");
+check((await cs.$$("main .opts .opt .dot")).length === 4, "4 answer rows with a dot");
+// the hint says "Interpretarea apare imediat după": the row label "Interpretare" must not be there yet
+check(!/\bInterpretare\b/.test(await cs.textContent("main")) && (await afterLabels(cs)).length === 0, "no Interpretare before answering");
+check((await cs.$$("main .cs-letter, main .tag:not(.opt .tag), main .mk, main .icon, main .pearl")).length === 0, "no letters, tags, icons or cards");
+const big = await canvasBox(cs);
+check(big.w > big.h && big.w <= 1056, "1440: 3x4 layout, wider than tall: " + JSON.stringify(big));
+await cs.click("main .figbar button:text-is('Mărește')");
+await cs.waitForTimeout(300);
+const zoomed = await canvasBox(cs);
+check(Math.abs(zoomed.w - 1.5 * big.w) < 4 && (await noSideScroll(cs)), "Mărește zooms inside the figure, no page scroll: " + JSON.stringify(zoomed));
+await cs.click("main .figbar button:text-is('Micșorează')");
+await cs.click('main .opt:has-text("STEMI inferior acut")');
+check(/\bright\b/.test(await optClass(cs, "STEMI inferior acut")), "correct option gets class right");
+check(JSON.stringify(await afterLabels(cs)) === JSON.stringify(["Interpretare", "De ce nu celelalte", "Măsurători", "Cum ți-a mers?"]), "labels after answering: " + (await afterLabels(cs)).join(" | "));
+check((await cs.textContent("main .concl")).includes(isch01.takeaway.ro), "takeaway verbatim in .concl");
+check((await cs.textContent("main .concl")).startsWith("Concluzie."), ".concl starts with 'Concluzie.'");
+check((await cs.$$eval("main dl.why dt", (d) => d.length)) === 3, "dl.why lists the three other options");
+check((await cs.evaluate(() => document.activeElement?.textContent)) === "Interpretare", "focus moves to Interpretare");
+check((await cs.$$eval("main .rate button", (b) => b.map((x) => x.textContent))).join(",") === "Greu,Bine,Ușor", "correct answer offers Greu, Bine, Ușor");
+check((await cs.textContent(".tools [data-progress]")).trim() === "2 din 28 rezolvate", "header count updates after a correct answer");
+const pager = await cs.$$eval("main .pager a", (a) => a.map((x) => [x.textContent, x.getAttribute("href")]));
+check(JSON.stringify(pager) === JSON.stringify([["Toate cazurile", "#cases"], ["Cazul 13 ›", "#case-isch-02"]]), "pager: " + JSON.stringify(pager));
+await cs.click("main .rate button:text-is('Bine')");
+await cs.waitForFunction(() => document.querySelector("main h1")?.textContent === "Cazul 13");
+check(/#case-isch-02$/.test(cs.url()), "rating moves on to the next case in the module");
+const stored = await cs.evaluate(() => JSON.parse(localStorage.getItem("ecggym.trainer.v1")));
+check(stored.answers.some((a) => a.id === "isch-01" && a.correct === true) && stored.cards["isch-01"], "answer and card stored");
+check((await cs.$$eval("main .pager a", (a) => a[0].textContent)) === "‹ Cazul 12", "pager has a previous link on case 13");
+
+const kb = await open("/app/#case-isch-03");
+await kb.waitForSelector("main .opts .opt");
+const firstName = (await kb.textContent("main .opts li:first-child .opt")).trim();
+await kb.keyboard.press("1");
+check(/\b(right|wrong)\b/.test(await kb.$eval("main .opts li:first-child .opt", (b) => b.className)), "pressing 1 picks the first option: " + firstName);
+
+const wr = await open("/app/#case-isch-01");
+await wr.click('main .opt:has-text("Pericardită acută")');
+check(/\bwrong\b/.test(await optClass(wr, "Pericardită acută")) && /\bright\b/.test(await optClass(wr, "STEMI inferior acut")), "wrong pick: chosen .wrong, answer .right");
+const dt0 = await wr.textContent("main dl.why dt");
+check(dt0.includes("Pericardită acută") && (await wr.textContent("main dl.why")).includes("Răspunsul tău"), "wrong pick shows 'Răspunsul tău' first in dl.why: " + dt0);
+check((await wr.$$eval("main .rate button", (b) => b.map((x) => x.textContent))).join(",") === "Următorul", "wrong answer offers one 'Următorul' button");
+
+const en9 = await open("/app/?lang=en#case-isch-01");
+check((await en9.textContent("main h1")) === "Case 12", "English h1 'Case 12'");
+
+const ph9 = await open("/app/#case-isch-01", { width: 390 });
+await ph9.waitForSelector("main .figure canvas");
+const small = await canvasBox(ph9);
+check(small.w <= 390 && small.h > small.w, "390: 6x2 layout fits the screen: " + JSON.stringify(small));
+check(await noSideScroll(ph9), "390: no horizontal scroll before answering");
+check(await ph9.isHidden("main .label:text-is('Întrebarea')"), "390: 'Întrebarea' label hidden");
+await ph9.click('main .opt:has-text("Pericardită acută")');
+check(await noSideScroll(ph9), "390: no horizontal scroll after answering");
+
+// 7. A practice session uses the same screen, without the pager, and moves on.
+const ses = await open("/app/#practice-ischaemia");
+await ses.waitForSelector("main .opts .opt");
+check(/^Cazul \d+$/.test(await ses.textContent("main h1")) && (await ses.$$("main .pager")).length === 0, "session: 'Cazul N', no pager");
+check(/^1 din \d+$/.test(await ses.textContent(".cs-count")), "session count: " + (await ses.textContent(".cs-count")));
+await ses.click("main .opts li:first-child .opt");
+await ses.click("main .rate button:text-is('Bine'), main .rate button:text-is('Următorul')");
+await ses.waitForFunction(() => /^2 din/.test(document.querySelector(".cs-count")?.textContent || ""));
+check(true, "session advances after rating");
+
 check(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join("; ") : ""));
 await browser.close();
 server.close();

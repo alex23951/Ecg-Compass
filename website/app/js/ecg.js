@@ -53,6 +53,34 @@ function layoutStandard(ecg, strips = ["II"]) {
   return { w: left + 4 * colW + 4, h: top * 2 + rowH * rows, left, top, rowH, rows, segs, t0: 0, dur };
 }
 
+// Phones: the same 2.5 s cells as the 3 x 4 grid, stacked in two columns (limb leads |
+// chest leads), so each lead keeps its time window and its teaching marks at twice the
+// scale. A rhythm strip keeps its full length, wrapped over two rows of 5 s.
+const COLS6 = [["I", "II", "III", "aVR", "aVL", "aVF"], ["V1", "V2", "V3", "V4", "V5", "V6"]];
+function layout6x2(ecg, strips = ["II"]) {
+  const left = 12;
+  const rowH = 28;
+  const top = 4;
+  const cell = Math.min(10, ecg.n / ecg.fs) / 4;
+  const colW = cell * SPEED;
+  const segs = [];
+  COLS6.forEach((leads, c) => {
+    leads.forEach((lead, r) => {
+      const t0 = (2 * c + Math.floor(r / 3)) * cell; // the lead's column in the 3 x 4 grid
+      segs.push({ lead, row: r, t0, t1: t0 + cell, x0: left + c * colW, y: top + rowH * (r + 0.5), h: rowH });
+    });
+  });
+  let row = COLS6[0].length;
+  for (const lead of strips) {
+    for (const k of [0, 1]) {
+      segs.push({ lead, rhythm: true, row, t0: 2 * k * cell, t1: 2 * (k + 1) * cell, x0: left, y: top + rowH * (row + 0.5), h: rowH });
+      row += 1;
+    }
+  }
+  // calipers read a row's x as time from 0 to 5 s: a span inside one cell is a true duration
+  return { w: left + 2 * colW + 4, h: top * 2 + rowH * row, left, top, rowH, rows: row, segs, t0: 0, dur: 2 * cell };
+}
+
 function layoutStrip(ecg, leads, win, rowH = 30) {
   const left = 12;
   const top = 3;
@@ -70,7 +98,7 @@ function layoutStrip(ecg, leads, win, rowH = 30) {
 
 /* ------------------------------------------------------------------ view */
 export class EcgView {
-  /* host: an element to fill. opts: {layout: "standard" | "strip", leads: [...],
+  /* host: an element to fill. opts: {layout: "standard" | "6x2" | "strip", leads: [...],
      strips: rhythm strips under the grid (default ["II"]), zoom: number, onCalipers(fn),
      highlight: [lead names, "II-rhythm", "V1-rhythm"],
      marks: teaching marks on strip rows, each {t0, t1, tone: "p" | "qrs" | "t" | "seg" | "rr",
@@ -106,7 +134,7 @@ export class EcgView {
 
     this.layout = this.opts.layout === "strip"
       ? layoutStrip(ecg, this.opts.leads, this.opts.window, this.opts.rowH)
-      : layoutStandard(ecg, this.opts.strips);
+      : this.opts.layout === "6x2" ? layout6x2(ecg, this.opts.strips) : layoutStandard(ecg, this.opts.strips);
     this._bindPointer();
     this._bindKeys();
     this._ro = new ResizeObserver(() => this.draw());
@@ -268,7 +296,7 @@ export class EcgView {
 
     // highlights behind the traces
     for (const s of L.segs) {
-      const key = s.rhythm && this.opts.layout === "standard" ? s.lead + "-rhythm" : s.lead;
+      const key = s.rhythm && this.opts.layout !== "strip" ? s.lead + "-rhythm" : s.lead;
       if (!this.highlight.has(key)) continue;
       const x0 = s.x0;
       const w = (s.t1 - s.t0) * SPEED;
@@ -325,10 +353,10 @@ export class EcgView {
     for (const s of L.segs) {
       const label = this.opts.labels[s.lead] || s.lead;
       // a highlighted lead has a box outline: keep its label clear of the stroke
-      const hk = s.rhythm && this.opts.layout === "standard" ? s.lead + "-rhythm" : s.lead;
+      const hk = s.rhythm && this.opts.layout !== "strip" ? s.lead + "-rhythm" : s.lead;
       const inset = this.highlight.has(hk) ? 1 : 0;
       ctx.fillText(label, s.x0 + 1.2 + inset, s.y - s.h / 2 + 1.4 + inset);
-      if (s.t0 > 0 && !s.rhythm) {
+      if (s.x0 > L.left && !s.rhythm) {
         ctx.beginPath();
         ctx.moveTo(s.x0, s.y - 4);
         ctx.lineTo(s.x0, s.y + 4);
@@ -396,10 +424,18 @@ export class EcgView {
   }
 
   /* ----------------------------------------------------------- annotations */
-  _annSeg(a) {
-    const segs = this.layout.segs;
+  /* The rows that draw a mark: one, except on a rhythm strip wrapped over two rows (6 x 2),
+     where a count runs on both and any other mark sits on the row that holds its time. */
+  _annSegs(a) {
     const strip = this.opts.layout === "strip";
-    return segs.find((s) => s.lead === a.lead && (strip || !!s.rhythm === !!a.rhythm)) || null;
+    const segs = this.layout.segs.filter((s) => s.lead === a.lead && (strip || !!s.rhythm === !!a.rhythm));
+    if (segs.length < 2 || a.kind === "count") return segs;
+    const t = a.t ?? (a.t0 != null && a.t1 != null ? (a.t0 + a.t1) / 2 : null);
+    return [segs.find((s) => t != null && t >= s.t0 && t <= s.t1) || segs[0]];
+  }
+
+  _annSeg(a) {
+    return this._annSegs(a)[0] || null;
   }
 
   /* Arrows, brackets, boxes and labels over the paper. The SVG uses the paper's own
@@ -472,9 +508,8 @@ export class EcgView {
     };
 
     const order = [...this.anns].sort((a, b) => (a.kind === "tag") - (b.kind === "tag"));
-    for (const a of order) {
-      const s = a.kind === "vline" && !a.lead ? null : this._annSeg(a);
-      if (a.lead && !s) continue;
+    const placements = order.flatMap((a) => (a.kind === "vline" && !a.lead ? [[a, null]] : this._annSegs(a).map((s) => [a, s])));
+    for (const [a, s] of placements) {
       const X = (t) => s.x0 + (t - s.t0) * SPEED;
       const Y = (v) => s.y - v * this.gain;
       const inCell = (t) => t >= s.t0 - 1e-6 && t <= s.t1 + 1e-6;
