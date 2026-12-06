@@ -139,17 +139,10 @@ export class EcgView {
     this._bindKeys();
     this._ro = new ResizeObserver(() => this.draw());
     this._ro.observe(this.scroller);
-    this._mq = window.matchMedia("(prefers-color-scheme: dark)");
-    this._onTheme = () => this.draw();
-    this._mq.addEventListener("change", this._onTheme);
-    this._themeObs = new MutationObserver(() => this.draw());
-    this._themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
 
   destroy() {
     this._ro.disconnect();
-    this._mq.removeEventListener("change", this._onTheme);
-    this._themeObs.disconnect();
     this.host.innerHTML = "";
   }
 
@@ -210,17 +203,17 @@ export class EcgView {
       major: v("--ecg-major", "rgba(214,96,88,.42)"),
       trace: v("--ecg-trace", "#111"),
       label: v("--ecg-label", "#333"),
-      hl: v("--ecg-highlight", "#b3261e"),
-      // the box fill has its own token, so a cool outline colour cannot turn the pink paper grey
+      hl: v("--ecg-highlight", "#1d1d1d"),
+      // the box fill has its own token, so the outline colour does not tint the pink paper
       hlFill: cs.getPropertyValue("--ecg-highlight-fill").trim(),
-      cal: v("--ecg-caliper", "#1d4ed8"),
+      cal: v("--ecg-caliper", "#1d1d1d"),
       font: v("--font-mono", "monospace"),
       mark: {
-        p: v("--ecg-mark-p", "rgba(37, 99, 235, 0.16)"),
-        qrs: v("--ecg-mark-qrs", "rgba(190, 40, 30, 0.16)"),
-        t: v("--ecg-mark-t", "rgba(22, 150, 70, 0.16)"),
-        seg: v("--ecg-mark-seg", "rgba(200, 130, 0, 0.2)"),
-        rr: v("--ecg-mark-rr", "rgba(109, 40, 217, 0.12)"),
+        p: v("--ecg-mark-p", "rgba(29, 29, 29, 0.08)"),
+        qrs: v("--ecg-mark-qrs", "rgba(29, 29, 29, 0.16)"),
+        t: v("--ecg-mark-t", "rgba(29, 29, 29, 0.08)"),
+        seg: v("--ecg-mark-seg", "rgba(29, 29, 29, 0.12)"),
+        rr: v("--ecg-mark-rr", "rgba(29, 29, 29, 0.05)"),
       },
     };
   }

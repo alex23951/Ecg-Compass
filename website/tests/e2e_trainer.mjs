@@ -86,13 +86,33 @@ check(/^Continuă\s*Ai rezolvat 1 din 28 de cazuri\. Următorul este cazul 1\./.
 check(/Recapitulează \(1\)/.test(cont) && /Caz nou/.test(cont), "buttons: " + cont);
 await prog.click("text=Recapitulează (1)");
 await prog.waitForSelector(".cs-bar");
-check(/#practice$/.test(prog.url()) && /^1 din 1$|1.*1/.test(await prog.textContent(".cs-count")), "Recapitulează starts a session of the 1 due card: " + (await prog.textContent(".cs-count")));
+check(/#practice$/.test(prog.url()) && (await prog.textContent(".cs-count")).trim() === "1 din 1", "Recapitulează starts a session of the 1 due card: " + (await prog.textContent(".cs-count")));
 await prog.goBack();
 await prog.waitForSelector("[data-continue]");
 await prog.click("text=Caz nou");
 await prog.waitForSelector(".cs-bar");
 check(/5/.test(await prog.textContent(".cs-count")), "Caz nou starts a session of 5 new cases: " + (await prog.textContent(".cs-count")));
-check(await prog.$$eval("main .icon", (e) => e.length) >= 0, "session screen renders");
+check((await prog.$$("main .icon")).length === 0, "session screen has no icon");
+check((await cases.textContent("main .row:last-child .label")).trim() === "Măsurători" && (await cases.getAttribute("main .row:last-child a", "href")) === "#drills", "Cazuri ends with a Măsurători row linking #drills");
+
+// A ctrl-click on "Recapitulează" (new tab) must not turn a later plain #practice visit into a due-only session.
+const stale = await open("/app/#cases", { store: {
+  answers: [{ id: "isch-01", correct: true }],
+  cards: { "rhythm-01": { due: 0, last: 1, ease: 2.5, interval: 1, reps: 1, lapses: 0 } },
+} });
+await stale.click("text=Recapitulează (1)", { modifiers: ["Control"] });
+await stale.evaluate(() => { location.hash = "#practice"; });
+await stale.waitForSelector(".cs-bar");
+check(!/^1 din 1$/.test((await stale.textContent(".cs-count")).trim()), "ctrl-click leaves no stale due-only mode: " + (await stale.textContent(".cs-count")));
+// and a mode that was not consumed is dropped on the next route change
+const stale2 = await open("/app/#cases", { store: { cards: { "rhythm-01": { due: 0, last: 1, ease: 2.5, interval: 1, reps: 1, lapses: 0 } } } });
+await stale2.click("text=Caz nou");
+await stale2.waitForSelector(".cs-bar");
+await stale2.evaluate(() => { location.hash = "#learn"; });
+await stale2.waitForSelector("main h1:text-is('Lecții')");
+await stale2.evaluate(() => { location.hash = "#practice"; });
+await stale2.waitForSelector(".cs-bar");
+check(/^1 din \d+$/.test((await stale2.textContent(".cs-count")).trim()), "a later plain #practice is a normal session");
 
 // 3. English.
 const en = await open("/app/?lang=en#cases");
@@ -252,7 +272,7 @@ check(/^1 din \d+$/.test(await ses.textContent(".cs-count")), "session count: " 
 await ses.click("main .opts li:first-child .opt");
 await ses.click("main .rate button:text-is('Bine'), main .rate button:text-is('Următorul')");
 await ses.waitForFunction(() => /^2 din/.test(document.querySelector(".cs-count")?.textContent || ""));
-check(true, "session advances after rating");
+check(/^2 din \d+$/.test((await ses.textContent(".cs-count")).trim()), "session advances after rating: " + (await ses.textContent(".cs-count")));
 
 // 8. The profile sets the depth of the explanation (source data: the live build has no profiles):
 // "Mai în detaliu" only for specialists and EP, the "Ce faci" row only for nurses and paramedics;
@@ -267,6 +287,72 @@ for (const [tierId, deep, actionRow] of [["specialist", true, false], ["nurse", 
   check(labels.includes("Mai în detaliu") === deep && labels.includes("Ce faci") === actionRow && folded === (actionRow ? 0 : 1),
     `${tierId}: ${labels.join(" | ")}${folded ? " + folded 'Ce faci'" : ""}`);
 }
+
+// 9. Lessons, drills, progress, profile, session end (Task 10).
+const learn = await open("/app/#learn");
+check((await learn.$$("main ol.steps li .n")).length === 8 && (await learn.$$eval("main ol.steps li .n", (n) => n.map((x) => x.textContent).join(""))) === "12345678", "#learn lists 8 numbered steps");
+check((await learn.textContent("main ol.steps li:first-child a")) === "Ritmul", "step names lose the 'Pasul N:' prefix");
+check((await learn.$$("main [data-course=full]")).length === 0, "live build: no 'Cursul complet' row");
+const lessonLive = await open("/app/#lesson-basics-rhythm");
+await lessonLive.waitForSelector("main .figure canvas");
+check((await lessonLive.$$("main h1")).length === 1, "lesson has one h1");
+check((await lessonLive.$$("main .opts .opt")).length > 0 && (await lessonLive.$$("main .cs-option, main .cs-letter, main .mk, main .icon")).length === 0, "lesson checks are .opts rows, no old option buttons");
+await lessonLive.click("main .ls-check .opts .opt >> nth=0");
+check((await lessonLive.$$("main .ls-check .opts.answered")).length >= 1, "answering a lesson check marks the rows");
+check(/Pasul următor|Am terminat/.test(await lessonLive.textContent("main .lesson-end")), "lesson ends with the next-step button");
+await lessonLive.click("main .lesson-end .btn");
+await lessonLive.waitForFunction(() => /#lesson-basics-rate$/.test(location.hash));
+const lsStore = await lessonLive.evaluate(() => JSON.parse(localStorage.getItem("ecggym.trainer.v1")));
+check(lsStore.lessons?.["basics-rhythm"]?.done, "finishing a step stores it as done");
+await lessonLive.goto(base + "/app/#learn");
+await lessonLive.waitForSelector("main ol.steps");
+check((await lessonLive.$$("main ol.steps a.done")).length === 1, "done lesson is muted with a tick on #learn");
+const prEmpty = await open("/app/#progress");
+check(/0 din 28/.test(await prEmpty.textContent("main")), "#progress shows '0 din 28' with empty storage");
+check((await prEmpty.$$("main [data-progress-row=profile]")).length === 0, "live build: no 'Profilul tău' row");
+check(/Progresul rămâne doar în acest browser\./.test(await prEmpty.textContent("main [data-progress-row=data]")), "Datele tale note");
+const prBlocked = await open("/app/#progress", { lsBlocked: true });
+check(/0 din 28/.test(await prBlocked.textContent("main")), "#progress renders with blocked storage");
+const prSome = await open("/app/#progress", { store: { answers: [{ id: "isch-01", correct: true }, { id: "isch-02", correct: false }], lessons: { "basics-start": { done: true } } } });
+check(/1 din 28/.test(await prSome.textContent("main")) && /Ischemie și infarct1 din 5/.test(await prSome.textContent("main table.cases")), "progress counts a case as solved once answered correctly");
+check(/1 din 9/.test(await prSome.textContent("main [data-progress-row=lessons]")), "lessons done / total");
+const drillsErr = errors.length;
+const dr = await open("/app/#drills");
+check((await dr.$$("main .row[data-drill]")).length === 5 && errors.length === drillsErr, "#drills lists 4 measurements and Mixt without errors");
+await dr.click("main a.btn[href='#drill-pr']");
+await dr.waitForSelector("main .figure canvas");
+check((await dr.textContent("main h1")) === "Interval PR" && (await dr.$$("main .card, main .icon, main .tag")).length === 0, "drill screen: h1 and no icons or tags");
+await dr.fill("#dr-value", "160");
+await dr.click("main button:text-is('Verifică')");
+check(/Referință/.test(await dr.textContent("main .dr-result")), "drill shows the reference after Verifică");
+const pph = await open("/app/#progress", { width: 390 });
+check(await noSideScroll(pph), "390: #progress has no horizontal scroll");
+// a session of one due case ends with the score, a next-step note and two buttons
+const endS = await open("/app/#practice", { store: { cards: { "rhythm-01": { due: 0, last: 1, ease: 2.5, interval: 1, reps: 1, lapses: 0 } } } });
+await endS.evaluate(() => { location.hash = "#cases"; });
+await endS.waitForSelector("[data-continue]");
+await endS.click("text=Recapitulează (1)");
+await endS.waitForSelector("main .opts .opt");
+// a wrong first pick queues the case once more, so keep answering until the end
+for (let k = 0; k < 4 && !(await endS.$("main .done-view")); k++) {
+  await endS.click("main .opts li:first-child .opt");
+  await endS.click("main .rate button:last-child");
+  await endS.waitForTimeout(200);
+}
+await endS.waitForSelector("main h1:text-is('Sesiune încheiată')");
+check(/\d din 1 corecte/.test(await endS.textContent("main .lead")) && (await endS.$$("main .done-view .btn")).length === 2, "session end: score and two buttons");
+// the profile choice (source data: the live build has no profiles)
+const prof = await open("/app/#profile", { src: true });
+check((await prof.textContent("main h1")) === "Cine ești?" && (await prof.$$("main .opts .opt")).length === 6, "#profile lists six options as .opts rows");
+await prof.click("main .opts li:first-child .opt");
+check(await prof.evaluate(() => !!JSON.parse(localStorage.getItem("ecggym.trainer.v1")).tier), "choosing a profile stores it");
+const profProg = await open("/app/#progress", { store: { tier: "student" }, src: true });
+check((await profProg.$$("main [data-progress-row=profile] a[href='#profile']")).length === 1, "with profiles live, Progres links 'Schimbă' to #profile");
+// the stylesheet is light only
+const css = await (await fetch(base + "/app/css/app.css")).text();
+check(!/prefers-color-scheme: dark|data-theme/.test(css), "app.css has no dark theme or data-theme");
+const enL = await open("/app/?lang=en#learn");
+check((await enL.textContent("main .row[data-course=basics] .label")).startsWith("Read an ECG step by step"), "English #learn label");
 
 check(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join("; ") : ""));
 await browser.close();

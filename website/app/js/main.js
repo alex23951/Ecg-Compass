@@ -1,5 +1,5 @@
-/* The trainer: lessons from scratch, practice sessions, measurement drills, library,
-   progress and the review screen where Alex approves each case. Plain JavaScript, no
+/* The trainer: lessons from scratch, practice sessions, measurement drills, the case
+   table, progress and the review screen where Alex approves each case. Plain JavaScript, no
    build step. Views follow the URL hash: #cases, #profile, #learn, #lesson-waves,
    #practice, #practice-blocks, #case-blocks-01, #drills, #drill-qt, #progress,
    #review, #review-blocks-01, #review-dx-LBBB, #review-lesson-waves.
@@ -103,50 +103,6 @@ function svg(tag, attrs, ...kids) {
   for (const [k, v] of Object.entries(attrs || {})) if (v != null) el.setAttribute(k, v);
   for (const kid of kids.flat(Infinity)) if (kid != null) el.append(kid);
   return el;
-}
-
-/* Decorative line icons, the same set as the site (website/templates/icons.html). */
-const ICONS = {
-  rhythm: "M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z M3.2 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.3",
-  blocks: "M3 5h18 M3 19h18 M7 5l3 14 M14 5l1.6 7.5 M13 15h5.5",
-  ischaemia: "M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z M12 5l-2 3.5 3 2.5-2 3.5",
-  tachy: "M13 2 3 14h9l-1 8 10-12h-9l1-8Z",
-  patterns: "M2 17h4.5l1.5-2.5L11.5 3l3.5 18 2-5H22",
-  pacing: "M3 11a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M12 14h3l1.5-10L18 14h3",
-  "pacing-site": "M3 11a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M12 14h3l1.5-10L18 14h3",
-  "pacing-trouble": "M3 11a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M12 14h3l1.5-10L18 14h3",
-  arrest: "M2 12c1.5-5 2.5 5 4 0s2.5-6 4 0 2.5 6 4 0 2.5-5 4 0 2 3 4 0",
-  compass: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z M16.2 7.8l-2.1 6.3-6.3 2.1 2.1-6.3 6.3-2.1Z",
-  arrow: "M5 12h14 M13 6l6 6-6 6",
-  home: "M3 10.5 12 3l9 7.5 M5 9v11h14V9 M10 20v-6h4v6",
-  learn: "M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5Z M12 6v13.5",
-  practice: "M2 12h4l2.5-6 4 12 2.5-6H22",
-  drills: "M6 3v18 M18 3v18 M6 12h12 M9 9l-3 3 3 3 M15 9l3 3-3 3",
-  library: "M4 4h4v16H4Z M10 4h4v16h-4Z M16.5 4.5l3.7-.9 3 15.5-3.7.9Z",
-  progress: "M3 3v18h18 M7 15l4-4 3 3 6-6",
-  review: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z M8 12.3l2.7 2.7L16 9.5",
-  globe: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M3 12h18 M12 3c2.5 2.5 3.6 5.5 3.6 9s-1.1 6.5-3.6 9 M12 3C9.5 5.5 8.4 8.5 8.4 12s1.1 6.5 3.6 9",
-};
-function icon(name, cls = "icon") {
-  return svg("svg", { class: cls, viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false", fill: "none",
-    stroke: "currentColor", "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" },
-  svg("path", { d: ICONS[name] || ICONS.compass }));
-}
-
-/* Correct / wrong mark, so the answer state never rests on colour alone. */
-const MARKS = { ok: "M7 12.5l3.2 3.2L17 8.8", bad: "M8.5 8.5l7 7M15.5 8.5l-7 7", "ok-plain": "M5 12.5l4.5 4.5L19 7.5", "bad-plain": "M6.5 6.5l11 11M17.5 6.5l-11 11" };
-function markIcon(ok, badge = true) {
-  return svg("svg", { class: `mk ${badge ? "mk-badge" : "mk-plain"}`, viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" },
-    badge ? svg("circle", { class: "mk-bg", cx: 12, cy: 12, r: 11 }) : null,
-    svg("path", { class: "mk-fg", d: MARKS[(ok ? "ok" : "bad") + (badge ? "" : "-plain")], fill: "none", "stroke-width": badge ? 2.4 : 2.6,
-      "stroke-linecap": "round", "stroke-linejoin": "round" }));
-}
-/* Put the mark in an option's letter badge (the letter stays in the DOM, hidden by CSS). */
-function markOption(b, ok) {
-  const letter = b.querySelector(".cs-letter");
-  if (!letter || letter.querySelector(".mk")) return;
-  letter.classList.add("has-mark");
-  letter.append(markIcon(ok, false));
 }
 
 function shuffle(arr) {
@@ -436,6 +392,8 @@ function render(scroll = true) {
   reviewRefresh = null;
   const [view, arg] = parseHash();
   if (view !== "case") studyItem = null;
+  // "Recapitulează" and "Caz nou" apply to the next session only
+  if (view !== "practice") pendingMode = null;
   renderChrome(view);
   const y = window.scrollY;
   main.replaceChildren();
@@ -680,18 +638,6 @@ function makeViewer(c, { look = [], revealed = false, calipers = "off", span = 0
 }
 
 /* ---------------------------------------------------------------- home */
-function moduleStats(id) {
-  const cards = store.cards();
-  const list = ORDER.filter((c) => c.module === id && shown(c));
-  const seen = list.filter((c) => cards[c.id]).length;
-  const mastered = list.filter((c) => cardStatus(cards[c.id]) === "mastered").length;
-  const ids = new Set(list.map((c) => c.id));
-  const ans = store.answers().filter((a) => ids.has(a.id));
-  const acc = ans.length ? Math.round((100 * ans.filter((a) => a.correct).length) / ans.length) : null;
-  const stretch = list.filter((c) => fit(c) === "stretch").length;
-  return { total: list.length, stretch, seen, mastered, acc, answers: ans.length };
-}
-
 /* The Cazuri view: where the trainer starts. A Continuă row once there is progress, then the
    case table by theme (the same table as the site home). Solved cases are muted with a tick. */
 function viewCases() {
@@ -705,7 +651,9 @@ function viewCases() {
   const mine = ORDER.filter((c) => shown(c) && c.num != null);
   const next = mine.filter((c) => !solved.has(c.id)).sort((a, b) => a.num - b.num)[0];
   const started = solved.size > 0 || Object.keys(cards).length > 0;
-  const start = (mode) => () => {
+  // a plain click only: ctrl/cmd/shift-click opens a new tab and must not change this one
+  const start = (mode) => (e) => {
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     session = null;
     pendingMode = mode;
   };
@@ -742,46 +690,56 @@ function viewCases() {
               render(false);
             } })) : null)),
     !store.persistent && h("div", { class: "row" }, h("div"), h("p", { class: "cap", text: t("progress_storage_off") })),
+    h("div", { class: "row" },
+      h("h2", { class: "label", text: t("cases_measure_label") }),
+      h("p", null, t("cases_measure_text"), " ", h("a", { href: "#drills", text: t("cases_measure_cta") }))),
   ));
 }
 
 /* ---------------------------------------------------------------- profile */
+/* "Cine ești?": one answer row per profile; a profile's own focus choices appear once it is picked. */
 function viewProfile() {
   const cur = store.tier;
-  put(
-    h("h1", { text: t("profile_title") }),
-    h("p", { class: "tr-intro", text: t("profile_intro") }),
-    h("ul", { class: "tier-grid" }, DATA.tiers.map((tr) => {
-      const n = ORDER.filter((c) => c.tiers?.[tr.id] && c.tiers[tr.id] !== "skip").length;
-      return h("li", { class: `tier${tr.id === cur ? " is-current" : ""}` },
-        h("h2", { text: tx(tr.name) }),
-        h("p", { class: "tier-who", text: tx(tr.who) }),
-        h("ul", { class: "cs-list" }, (tx(tr.goals) || []).map((g) => h("li", { text: g }))),
-        h("p", { class: "tr-module-meta", text: t("module_cases", n) }),
-        tr.focus?.length && tr.id === cur ? h("div", { class: "vw-group tier-focus", role: "group", "aria-label": t("profile_focus") },
-          h("span", { class: "vw-label", text: t("profile_focus") }),
-          h("span", { class: "vw-seg" }, tr.focus.map((f, k) => h("button", { type: "button", class: "vw-btn",
-            "aria-pressed": String((store.focus || tr.focus[0].id) === f.id), text: tx(f.name),
-            onclick: () => {
-              store.setFocus(f.id);
-              session = null;
-              render(false);
-            } })))) : null,
-        tr.id === cur
-          ? h("p", { class: "tier-mine" }, h("span", { class: "chip chip-ok", text: t("profile_current") }), " ",
-            h("a", { href: "#cases", text: t("back_home") }))
-          : h("button", { type: "button", class: "btn", text: t("profile_pick"),
-            onclick: () => {
-              store.setTier(tr.id);
-              session = null;
-              drill = null;
-              const first = (DATA.lessons || []).find((l) => lessonFit(l) === "required" && !store.lesson(l.id)?.done);
-              location.hash = cur || !first ? "#cases" : "#learn";
-              render(true);
-            } }));
-    })),
-    h("p", { class: "tr-note", text: t("profile_note") }),
-  );
+  const pick = (tr) => {
+    if (tr.id !== cur) {
+      store.setTier(tr.id);
+      session = null;
+      drill = null;
+    }
+    const first = (DATA.lessons || []).find((l) => lessonFit(l) === "required" && !store.lesson(l.id)?.done);
+    location.hash = cur || !first ? "#cases" : "#learn";
+    render(true);
+  };
+  const current = DATA.tiers.find((tr) => tr.id === cur);
+  put(h("div", { class: "profile-view" },
+    h("div", { class: "row first" }, h("div"), h("div", null,
+      h("h1", { text: t("profile_question") }),
+      h("p", { class: "meta", text: t("profile_intro") }))),
+    h("div", { class: "row" },
+      h("h2", { class: "label", text: t("profile_label") }),
+      h("ul", { class: "opts" }, DATA.tiers.map((tr) => {
+        const n = ORDER.filter((c) => c.tiers?.[tr.id] && c.tiers[tr.id] !== "skip").length;
+        return h("li", null, h("button", { type: "button", class: "opt", "aria-pressed": String(tr.id === cur), onclick: () => pick(tr) },
+          h("span", { class: "dot", "aria-hidden": "true" }),
+          h("span", { class: "opt-text" },
+            h("span", { class: "opt-name", text: tx(tr.name) }),
+            h("span", { class: "cap", text: `${tx(tr.who)} ${t("module_cases", n)}` })),
+          tr.id === cur && h("span", { class: "tag", text: t("profile_current") })));
+      }))),
+    current && (tx(current.goals) || []).length > 0 && h("div", { class: "row" },
+      h("h2", { class: "label", text: t("lesson_goals") }),
+      h("ul", { class: "sq" }, tx(current.goals).map((g) => h("li", { text: g })))),
+    current?.focus?.length > 0 && h("div", { class: "row" },
+      h("h2", { class: "label", text: t("profile_focus") }),
+      h("div", { role: "group", "aria-label": t("profile_focus"), class: "focus-btns" }, current.focus.map((f) =>
+        h("button", { type: "button", class: "btn", "aria-pressed": String((store.focus || current.focus[0].id) === f.id), text: tx(f.name),
+          onclick: () => {
+            store.setFocus(f.id);
+            session = null;
+            render(false);
+          } })))),
+    h("div", { class: "row" }, h("div"), h("p", { class: "cap", text: t("profile_note") })),
+  ));
 }
 
 /* ---------------------------------------------------------------- lessons */
@@ -799,67 +757,87 @@ function courseLessons(course) {
   return (DATA.lessons || []).filter((l) => courseOf(l) === course && lessonFit(l) !== "skip");
 }
 
-function viewLearn() {
-  const courses = COURSES.map((id) => [id, courseLessons(id)]).filter(([, list]) => list.length);
-  put(
-    h("h1", { text: t("nav_learn") }),
-    tier() && h("p", { class: "tr-note", text: t("learn_profile", tx(tier().name)) }),
-    courses.map(([id, list]) => h("section", { class: `tr-section ls-course ls-course-${id}` },
-      h("h2", { text: id === "basics" ? t("course_basics") : courses.length > 1 ? t("course_full") : t("learn_title") }),
-      h("p", { class: "tr-intro", text: id === "basics" ? t("course_basics_intro") : t("learn_intro") }),
-      h("p", { class: "tr-score", text: t("learn_progress", list.filter((l) => store.lesson(l.id)?.done).length, list.length) }),
-      lessonRows(list))),
-  );
+/* "Pasul 4: unda P" -> "Unda P": the step number stands beside the name, as on the site home. */
+function stepName(title) {
+  const name = String(title || "").replace(/^(Pasul|Step) \d+:\s*/, "");
+  return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
-function lessonRows(list) {
-  return h("ol", { class: "ls-list" }, list.map((l) => {
-      const st = store.lesson(l.id);
-      const fitL = lessonFit(l);
-      return h("li", null, h("a", { class: "tr-row", href: `#lesson-${l.id}` },
-        h("span", { class: "tr-row-title" },
-          l.step != null && courseOf(l) === "basics" && h("span", { class: "ls-step-tag", text: t("reading_step", l.step) }),
-          h("span", { class: "ls-title", text: tx(l.title) }),
-          h("span", { class: "ls-sub", text: tx(l.summary) })),
-        h("span", { class: "tr-row-meta" },
-          h("span", { class: "tr-row-level", text: t("minutes", l.minutes) }),
-          fitL === "optional" && h("span", { class: "tag", text: t("lesson_optional") }),
-          st?.done ? h("span", { class: "chip chip-ok", text: t("lesson_done") }) : null,
-          reviewTag(`lesson-${l.id}`))));
-    }));
+const lessonDone = (l) => !!store.lesson(l.id)?.done;
+
+/* The Lecții view: the eight reading steps (as on the site home), then the full course when
+   its lessons are live. Done lessons are muted with a tick. */
+function viewLearn() {
+  const basics = courseLessons("basics");
+  const full = courseLessons("full");
+  const intro = basics.find((l) => !l.step);
+  const steps = basics.filter((l) => l.step).sort((a, b) => a.step - b.step);
+  const link = (l, label) => h("a", { href: `#lesson-${l.id}`, class: lessonDone(l) ? "done" : null, text: label });
+  put(h("div", { class: "learn-view" },
+    h("div", { class: "row first" }, h("div"), h("div", null,
+      h("h1", { text: t("nav_learn") }),
+      tier() && h("p", { class: "meta", text: t("learn_profile", tx(tier().name)) }))),
+    basics.length > 0 && h("div", { class: "row", "data-course": "basics" },
+      h("h2", { class: "label" }, t("learn_steps_label"), h("span", { class: "sub", text: t("learn_steps_sub", steps.length) })),
+      h("div", null,
+        intro && h("p", null, link(intro, stepName(tx(intro.title)))),
+        h("ol", { class: "steps" }, steps.map((l) =>
+          h("li", null, h("span", { class: "n", text: String(l.step) }), link(l, stepName(tx(l.title)))))))),
+    full.length > 0 && h("div", { class: "row", "data-course": "full" },
+      h("h2", { class: "label" }, t("learn_full_label"),
+        h("span", { class: "sub", text: t("learn_progress", full.filter(lessonDone).length, full.length) })),
+      h("div", null,
+        h("p", { text: t("learn_intro") }),
+        h("ol", { class: "steps full" }, full.map((l, i) => {
+          const meta = [tx(l.summary), t("minutes", l.minutes), lessonFit(l) === "optional" ? t("lesson_optional") : null].filter(Boolean).join(" · ");
+          return h("li", null, h("span", { class: "n", text: String(i + 1) }),
+            h("span", null, link(l, tx(l.title)), " ", reviewTag(`lesson-${l.id}`), h("span", { class: "cap", text: meta })));
+        })))),
+  ));
+}
+
+/* A row of a lesson: the step's heading in the margin, its text beside it. */
+function lessonRow(heading, ...body) {
+  return h("div", { class: "row" }, heading ? h("h2", { class: "label", text: heading }) : h("div"), h("div", null, ...body));
 }
 
 function viewLesson(id, reviewing = false) {
   const l = LESSONS.get(id);
   if (!l) return viewLearn();
+  const basics = courseOf(l) === "basics";
   const list = (DATA.lessons || []).filter((x) => courseOf(x) === courseOf(l) && (lessonFit(x) !== "skip" || x.id === id));
   const i = list.findIndex((x) => x.id === id);
   const next = list[i + 1];
   const finish = h("button", { type: "button", class: "btn",
-    text: next ? t("lesson_finish_next") : t("lesson_finish"),
+    text: next ? t(basics ? "lesson_next" : "lesson_finish_next") : t("lesson_finish"),
     onclick: () => {
       store.finishLesson(l.id);
       location.hash = next ? `#lesson-${next.id}` : "#learn";
     } });
+  const nav = h("ol", { class: "steps lesson-nav", "aria-label": t(basics ? "learn_steps_label" : "learn_full_label") }, list.map((x, k) =>
+    h("li", { class: x.id === id ? "cur" : null },
+      h("span", { class: "n", text: basics ? (x.step ? String(x.step) : "") : String(k + 1) }),
+      h("a", { href: `#lesson-${x.id}`, class: lessonDone(x) ? "done" : null, "aria-current": x.id === id ? "page" : null,
+        text: basics ? stepName(tx(x.title)) : tx(x.title) }))));
+  const objectives = tx(l.objectives) || [];
   put(
-    h("article", { class: "ls" },
-      h("div", { class: "cs-bar" },
-        h("a", { class: "cs-back", href: "#learn", text: `← ${t("nav_learn")}` }),
-        h("span", { class: "cs-count", text: t("lesson_of", i + 1, list.length) }),
-        h("div", { class: "cs-progress", "aria-hidden": "true" },
-          h("span", { style: `width:${(100 * (i + 1)) / list.length}%` }))),
-      l.step != null && courseOf(l) === "basics" && h("p", { class: "ls-step-tag", text: t("reading_step", l.step) }),
-      h("h1", { class: "cs-q", text: tx(l.title) }),
-      h("div", { class: "ls-goals" },
-        h("p", { class: "fu-kind", text: t("lesson_goals") }),
-        h("ul", { class: "cs-list" }, (tx(l.objectives) || []).map((o) => h("li", { text: o })))),
+    h("article", { class: "lesson" },
+      h("div", { class: "row first" },
+        h("div", { class: "label" },
+          h("a", { class: "plain", href: "#learn", text: `← ${t("nav_learn")}` }),
+          h("span", { class: "sub", text: basics && l.step ? t("reading_step", l.step) : t("lesson_of", i + 1, list.length) }),
+          nav),
+        h("div", null, h("h1", { text: tx(l.title) }),
+          objectives.length > 0 && h("div", { class: "goals" },
+            h("p", { class: "meta", text: t("lesson_goals") }),
+            h("ul", { class: "sq" }, objectives.map((o) => h("li", { text: o })))))),
       l.steps.filter((step) => reviewing || !step.only || !tier() || step.only.includes(tier().id))
         .map((step) => [
-          reviewing && step.only && h("p", { class: "tag ls-only", text: t("lesson_only", step.only.map((x) => tx(TIERS.get(x)?.name) || x).join(", ")) }),
+          reviewing && step.only && h("p", { class: "cap ls-only", text: t("lesson_only", step.only.map((x) => tx(TIERS.get(x)?.name) || x).join(", ")) }),
           lessonStep(l, step)]),
-      !reviewing && h("div", { class: "ls-end" },
-        store.lesson(l.id)?.done && h("p", { class: "tr-note", text: t("lesson_done_note") }),
-        h("p", { class: "tr-actions" }, finish, h("a", { class: "btn btn-quiet", href: "#learn", text: t("learn_all") }))),
+      !reviewing && h("div", { class: "row lesson-end" }, h("div"), h("div", null,
+        lessonDone(l) && h("p", { class: "cap", text: t("lesson_done_note") }),
+        h("p", { class: "lesson-actions" }, finish, h("a", { href: "#learn", text: t("learn_all") })))),
     ),
   );
 }
@@ -870,28 +848,20 @@ function paragraphs(v) {
 }
 
 function lessonStep(l, step) {
-  if (step.type === "text") {
-    return h("section", { class: "ls-step ls-text" },
-      step.heading && h("h2", { text: tx(step.heading) }), paragraphs(step.body));
-  }
+  if (step.type === "text") return h("section", { class: "ls-step ls-text" }, lessonRow(tx(step.heading), paragraphs(step.body)));
   if (step.type === "diagram") {
-    return h("figure", { class: "ls-step ls-diagram" },
+    return h("section", { class: "ls-step" }, lessonRow(null, h("figure", { class: "ls-diagram" },
       diagram(step.name, lang),
-      step.caption && h("figcaption", { text: tx(step.caption) }));
+      step.caption && h("figcaption", { class: "cap", text: tx(step.caption) }))));
   }
   if (step.type === "figure") return lessonFigure(step);
   if (step.type === "guided") return lessonGuided(l, step);
   if (step.type === "task") return lessonTask(l, step);
   if (step.type === "check") return lessonCheck(l, step);
   if (step.type === "cases") {
-    return h("section", { class: "ls-step ls-cases" },
-      step.heading && h("h2", { text: tx(step.heading) }), paragraphs(step.body),
-      h("ul", { class: "tr-rows" }, step.cases.filter((cid) => CASES.has(cid)).map((cid) => {
-        const c = CASES.get(cid);
-        return h("li", null, h("a", { class: "tr-row", href: `#case-${cid}` },
-          h("span", { class: "tr-row-title", text: dxName(c.answer) }),
-          h("span", { class: "tr-row-meta" }, statusTag(cid))));
-      })));
+    return h("section", { class: "ls-step ls-cases" }, lessonRow(tx(step.heading), paragraphs(step.body),
+      h("ul", { class: "sq" }, step.cases.filter((cid) => CASES.has(cid)).map((cid) =>
+        h("li", null, h("a", { href: `#case-${cid}`, text: dxName(CASES.get(cid).answer) }), " ", statusTag(cid))))));
   }
   return null;
 }
@@ -907,7 +877,7 @@ function lessonFigure(step) {
     look: step.look || [], revealed: !!step.look, annotations: setAnns(sets[0]), annOn: true,
   });
   let current = 0;
-  const btns = sets.map((set, k) => h("button", { type: "button", class: "vw-btn", "aria-pressed": String(k === 0), text: tx(set.label),
+  const btns = sets.map((set, k) => h("button", { type: "button", class: "btn", "aria-pressed": String(k === 0), text: tx(set.label),
     onclick: () => {
       current = k;
       btns.forEach((b, j) => b.setAttribute("aria-pressed", String(j === current)));
@@ -915,15 +885,12 @@ function lessonFigure(step) {
       viewer.setAnnotations(setAnns(set));
       note.textContent = tx(set.note) || "";
     } }));
-  const note = h("p", { class: "ls-note", "aria-live": "polite", text: sets.length ? tx(sets[0].note) || "" : "" });
+  const note = h("p", { class: "cap ls-note", "aria-live": "polite", text: sets.length ? tx(sets[0].note) || "" : "" });
   return h("section", { class: "ls-step ls-figure" },
-    step.heading && h("h2", { text: tx(step.heading) }),
-    paragraphs(step.body),
-    btns.length > 1 && h("div", { class: "vw-group ls-sets", role: "group", "aria-label": t("lesson_show") },
-      h("span", { class: "vw-label", text: t("lesson_show") }), h("span", { class: "vw-seg" }, btns)),
+    lessonRow(tx(step.heading), paragraphs(step.body),
+      btns.length > 1 && h("div", { class: "sets", role: "group", "aria-label": t("lesson_show") }, btns)),
     viewer.el,
-    note,
-    step.caption && h("p", { class: "cs-small", text: tx(step.caption) }));
+    (sets.length > 0 || step.caption) && lessonRow(null, note, step.caption && h("p", { class: "cap", text: tx(step.caption) })));
 }
 
 /* One tracing explained frame by frame: each frame adds its own arrows, labels and lead
@@ -936,14 +903,14 @@ function lessonGuided(l, step) {
     marks: frames[0]?.marks || [], annotations: frames[0]?.annotations || [], annOn: true,
   });
   let k = 0;
-  const count = h("span", { class: "gd-count" });
+  const count = h("p", { class: "cap gd-count" });
   const title = h("h3", { class: "gd-title" });
   const text = h("div", { class: "gd-text" });
-  const prev = h("button", { type: "button", class: "btn btn-quiet", text: `← ${t("guided_prev")}`, onclick: () => go(k - 1) });
+  const prev = h("button", { type: "button", class: "btn", text: `← ${t("guided_prev")}`, onclick: () => go(k - 1) });
   const next = h("button", { type: "button", class: "btn", text: `${t("guided_next")} →`, onclick: () => go(k + 1) });
-  const dots = frames.map((f, i) => h("button", { type: "button", class: "gd-dot", "aria-label": `${t("guided_goto", i + 1)}: ${tx(f.title)}`,
-    onclick: () => go(i) }));
-  const body = h("div", { class: "gd-frame", "aria-live": "polite" }, h("p", { class: "gd-kicker" }, count), title, text);
+  const dots = frames.map((f, i) => h("button", { type: "button", class: "gd-dot", text: String(i + 1),
+    "aria-label": `${t("guided_goto", i + 1)}: ${tx(f.title)}`, onclick: () => go(i) }));
+  const body = h("div", { class: "gd-frame", "aria-live": "polite" }, count, title, text);
   function go(i, first = false) {
     k = Math.max(0, Math.min(frames.length - 1, i));
     const f = frames[k];
@@ -964,12 +931,12 @@ function lessonGuided(l, step) {
   }
   go(0, true);
   return h("section", { class: "ls-step ls-guided" },
-    step.heading && h("h2", { text: tx(step.heading) }),
-    paragraphs(step.body),
+    lessonRow(tx(step.heading), paragraphs(step.body)),
     viewer.el,
-    h("div", { class: "gd-nav" }, prev, h("div", { class: "gd-dots" }, dots), next),
-    body,
-    step.caption && h("p", { class: "cs-small", text: tx(step.caption) }));
+    lessonRow(null,
+      h("div", { class: "gd-nav" }, prev, h("div", { class: "gd-dots" }, dots), next),
+      body,
+      step.caption && h("p", { class: "cap", text: tx(step.caption) })));
 }
 
 /* Measure something with the calipers; checked against the reference with a tolerance. */
@@ -992,7 +959,7 @@ function lessonTask(l, step) {
   const result = h("div", { class: "dr-result", "aria-live": "polite" });
   const prior = store.lesson(l.id)?.checks?.[step.id];
   const check = h("button", { type: "button", class: "btn", text: t("drill_submit") });
-  const useCal = mode === "off" ? null : h("button", { type: "button", class: "btn btn-quiet", text: t("drill_use_calipers"),
+  const useCal = mode === "off" ? null : h("button", { type: "button", class: "btn", text: t("drill_use_calipers"),
     onclick: () => {
       const v = fromCal(viewer.reading());
       if (Number.isFinite(v)) input.value = v;
@@ -1008,7 +975,7 @@ function lessonTask(l, step) {
     store.logCheck(l.id, step.id, ok);
     const u = { bpm: t("per_min"), mm: " mm", count: "", ms: " ms" }[unit] ?? ` ${unit}`;
     result.replaceChildren(
-      h("p", { class: `dr-verdict ${ok ? "good" : "off"}` }, markIcon(ok), t(ok ? "drill_good" : "drill_off")),
+      h("p", { class: `dr-verdict ${ok ? "good" : "off"}`, text: t(ok ? "drill_good" : "drill_off") }),
       h("dl", { class: "dr-nums" },
         h("div", null, h("dt", { text: t("drill_reference") }), h("dd", { text: `${num(step.ref)}${u}` })),
         h("div", null, h("dt", { text: t("drill_yours") }), h("dd", { text: `${num(mode === "volt" ? v : Math.round(v))}${u}` }))),
@@ -1018,53 +985,34 @@ function lessonTask(l, step) {
     if (e.key === "Enter") check.click();
   });
   return h("section", { class: "ls-step ls-task" },
-    h("p", { class: "fu-kind", text: t("lesson_task") }),
-    h("h2", { text: tx(step.prompt) }),
-    paragraphs(step.body),
+    lessonRow(t("lesson_task"), h("p", { class: "task-q", text: tx(step.prompt) }), paragraphs(step.body)),
     viewer.el,
-    h("div", { class: "dr-inputs" },
+    lessonRow(null,
       h("div", { class: "dr-row" }, input, useCal, check),
-      h("p", { class: "cs-small", text: t(mode === "off" ? "lesson_count_hint" : mode === "volt" ? "lesson_volt_hint" : "lesson_task_hint") })),
-    prior != null && !result.childNodes.length ? h("p", { class: "cs-small", text: t(prior ? "lesson_task_done" : "lesson_task_tried") }) : null,
-    result);
+      h("p", { class: "cap", text: t(mode === "off" ? "lesson_count_hint" : mode === "volt" ? "lesson_volt_hint" : "lesson_task_hint") }),
+      prior != null ? h("p", { class: "cap", text: t(prior ? "lesson_task_done" : "lesson_task_tried") }) : null,
+      result));
 }
 
 function lessonCheck(l, step) {
   const out = h("div", { class: "fu-result", "aria-live": "polite" });
-  const btns = [];
   const f = step.figure;
   const viewer = f ? makeViewer({ ecg_id: f.ecg, strips: f.strips, source: f.source, layout: f.monitor ? "monitor" : null, gain: f.gain }, {
     strip: f.layout === "standard" ? null : { leads: f.leads || ["II"], window: f.window },
     annotations: f.annotations || [], annOn: false, look: f.look || [],
   }) : null;
-  const mark = (i) => {
+  const rows = answerRows(step.options.map(tx), (i) => {
+    store.logCheck(l.id, step.id, i === step.answer);
     viewer?.reveal();
-    btns.forEach((b, k) => {
-      b.disabled = true;
-      b.classList.add(k === step.answer ? "is-correct" : k === i ? "is-wrong" : "is-dim");
-      if (k === step.answer || k === i) markOption(b, k === step.answer);
-    });
-    const ok = i === step.answer;
+    rows.mark(i, step.answer);
     out.replaceChildren(...[
-      h("p", { class: `cs-verdict ${ok ? "ok" : "bad"}` }, markIcon(ok), h("strong", { text: t(ok ? "correct" : "wrong") })),
-      h("p", { text: tx(step.explain) }),
-      f?.annotations?.length && h("p", { class: "cs-small", text: t("check_marks") })].filter(Boolean));
-  };
-  const ol = h("ol", { class: "cs-options fu-options" }, step.options.map((o, i) => {
-    const b = h("button", { type: "button", class: "cs-option",
-      onclick: () => {
-        store.logCheck(l.id, step.id, i === step.answer);
-        mark(i);
-      } },
-    h("span", { class: "cs-letter", "aria-hidden": "true", text: "ABCD"[i] }),
-    h("span", { text: tx(o) }));
-    btns.push(b);
-    return h("li", null, b);
-  }));
-  return h("section", { class: "ls-step ls-check fu" },
-    h("p", { class: "fu-kind", text: t("lesson_check") }),
-    h("h2", { class: "fu-q", text: tx(step.question) }),
-    viewer?.el, ol, out);
+      h("p", null, h("b", { text: `${t(i === step.answer ? "correct" : "wrong")}.` }), " ", tx(step.explain)),
+      f?.annotations?.length && h("p", { class: "cap", text: t("check_marks") })].filter(Boolean));
+  });
+  return h("section", { class: "ls-step ls-check" },
+    h("div", { class: "row" }, h("h2", { class: "label", text: t("lesson_check") }), h("div", null, h("h3", { class: "q", text: tx(step.question) }))),
+    viewer?.el,
+    lessonRow(null, rows.el, out));
 }
 
 /* ---------------------------------------------------------------- practice */
@@ -1091,10 +1039,10 @@ function newSession(key, module, mode) {
 function viewPractice(module) {
   if (module && !MODULES.has(module)) module = null;
   const key = `${store.tier}:${module || "all"}`;
-  if (!session || session.key !== key || session.finished) session = newSession(key, module, pendingMode);
+  if (!session || session.key !== key || session.finished) session = newSession(key, module, module ? null : pendingMode);
   pendingMode = null;
   if (!session.items.length) {
-    put(h("h1", { text: t("nav_practice") }), h("p", { class: "tr-note", text: t("progress_none") }));
+    put(h("div", { class: "row first" }, h("div"), h("div", null, h("h1", { text: t("nav_practice") }), h("p", { text: t("progress_none") }))));
     return;
   }
   if (session.pos >= session.items.length) return sessionDone();
@@ -1144,21 +1092,22 @@ function sessionDone() {
   const s = session;
   s.finished = true;
   const right = [...s.first.values()].filter(Boolean).length;
-  put(
-    h("section", { class: "tr-done" },
-      h("h1", { text: t("session_done") }),
-      h("p", { class: "tr-score", text: t("session_score", right, s.first.size) }),
-      h("p", { class: "tr-note", text: t("session_next_due") }),
-      h("p", { class: "tr-actions" },
-        h("a", { class: "btn", href: "#cases", text: t("back_home") }),
-        h("button", { type: "button", class: "btn btn-quiet", text: t("session_more"),
-          onclick: () => {
-            session = null;
-            render(true);
-          } }),
-      ),
-    ),
-  );
+  put(doneView(t("session_score", right, s.first.size), t("session_next_due"),
+    h("a", { class: "btn", href: "#cases", text: t("back_home") }),
+    h("button", { type: "button", class: "btn", text: t("session_more"),
+      onclick: () => {
+        session = null;
+        render(true);
+      } })));
+}
+
+/* The end of a practice session or a drill: the score, what comes next, two buttons. */
+function doneView(score, note, ...buttons) {
+  return h("div", { class: "done-view" },
+    h("div", { class: "row first" }, h("div"), h("div", null, h("h1", { text: t("session_done") }), h("p", { class: "lead", text: score }))),
+    h("div", { class: "row" }, h("div"), h("div", null,
+      note && h("p", { text: note }),
+      h("p", { class: "rate" }, buttons))));
 }
 
 /* Answer rows: a dot and the text; once answered, a word on the right row and on the
@@ -1378,7 +1327,7 @@ function followups(c, item, onDone) {
       onDone?.();
     } });
   const blocks = list.map((f) => {
-    const out = h("p", { class: "hint", "aria-live": "polite" });
+    const out = h("p", { class: "fu-out", "aria-live": "polite" });
     const rows = answerRows(f.options.map(tx), (i) => {
       if (f.id in answers) return;
       answers[f.id] = i;
@@ -1539,23 +1488,24 @@ function drillPairs(type) {
 
 function viewDrills() {
   const stats = store.drills();
-  put(
-    h("h1", { text: t("drills_title") }),
-    h("p", { class: "tr-intro", text: t("drills_intro") }),
-    myDrills().length < DRILLS.length && h("p", { class: "tr-note", text: t("drills_profile", tx(tier().name)) }),
-    h("ul", { class: "tr-modules" }, [...myDrills(), ...(myDrills().length > 1 ? ["mixed"] : [])].map((type) => {
+  const kinds = [...myDrills(), ...(myDrills().length > 1 ? ["mixed"] : [])];
+  put(h("div", { class: "drills-view" },
+    h("div", { class: "row first" }, h("div"), h("div", null,
+      h("h1", { text: t("drills_title") }),
+      h("p", { class: "meta", text: t("drills_intro") }),
+      myDrills().length < DRILLS.length && h("p", { class: "meta", text: t("drills_profile", tx(tier().name)) }))),
+    kinds.map((type) => {
       const n = type === "mixed" ? new Set(drillPairs("mixed").map((p) => p.id)).size : drillPairs(type).length;
       const mine = stats.filter((d) => type === "mixed" || d.type === type);
       const ok = mine.filter((d) => d.ok).length;
-      return h("li", { class: "tr-module" },
-        h("div", { class: "tr-module-top" }, h("span", { class: "tr-module-icon" }, icon("drills")), h("h3", { text: t(`drill_${type}`) })),
-        type !== "mixed" && h("p", { class: "tr-module-blurb", text: t(`drill_task_${type}`) }),
-        h("p", { class: "tr-module-meta" }, t("drill_count", n),
-          mine.length ? ` · ${t("drill_session", ok, mine.length)}` : ""),
-        h("a", { class: "btn btn-quiet tr-module-go", href: `#drill-${type}` }, t("drill_start"), icon("arrow")),
-      );
-    })),
-  );
+      return h("div", { class: "row", "data-drill": type },
+        h("h2", { class: "label" }, t(`drill_${type}`),
+          h("span", { class: "sub", text: t("drill_count", n) + (mine.length ? ` · ${t("drill_session", ok, mine.length)}` : "") })),
+        h("div", null,
+          type !== "mixed" && h("p", { text: t(`drill_task_${type}`) }),
+          h("p", null, h("a", { class: "btn", href: `#drill-${type}`, text: t("drill_start") }))));
+    }),
+  ));
 }
 
 function newDrill(type) {
@@ -1589,7 +1539,7 @@ function viewDrill(type) {
   const dial = kind === "axis" ? axisDial((v) => { input.value = v; }) : null;
   if (dial) input.addEventListener("input", () => dial.set(parseFloat(input.value)));
   const useCal = kind === "axis" ? null : h("button", {
-    type: "button", class: "btn btn-quiet", text: t("drill_use_calipers"),
+    type: "button", class: "btn", text: t("drill_use_calipers"),
     onclick: () => {
       const r = viewer.reading();
       if (r?.mode === "time") input.value = Math.round(r.ms);
@@ -1611,17 +1561,17 @@ function viewDrill(type) {
     if (kind === "qt" && c.measure.rr) {
       const rr = c.measure.rr / 1000;
       extra.push(h("p", { text: t("drill_qtc", Math.round(v / Math.sqrt(rr)), Math.round(v / Math.cbrt(rr))) }));
-      if (c.measure.qtc_b) extra.push(h("p", { class: "cs-small", text: `${t("drill_reference")}: QTc ${c.measure.qtc_b} ms (Bazett), ${c.measure.qtc_f} ms (Fridericia)` }));
+      if (c.measure.qtc_b) extra.push(h("p", { class: "cap", text: `${t("drill_reference")}: QTc ${c.measure.qtc_b} ms (Bazett), ${c.measure.qtc_f} ms (Fridericia)` }));
     }
     const last = d.pos + 1 >= d.items.length;
     result.replaceChildren(
-      h("p", { class: `dr-verdict ${verdict}` }, verdict !== "close" && markIcon(verdict === "good"), t(`drill_${verdict}`)),
+      h("p", { class: `dr-verdict ${verdict}`, text: t(`drill_${verdict}`) }),
       h("dl", { class: "dr-nums" },
         h("div", null, h("dt", { text: t("drill_reference") }), h("dd", { text: fmt(ref) })),
         h("div", null, h("dt", { text: t("drill_yours") }), h("dd", { text: fmt(v) })),
         h("div", null, h("dt", { text: t("drill_diff") }), h("dd", { text: signed(diff, unit.trim() === "ms" ? " ms" : "°") })),
       ),
-      h("p", { class: "cs-small", text: `${t("drill_tolerance", `${good}${unit}`)} · ${t(kind === "axis" ? "axis_ref_note" : "drill_interval_note")}` }),
+      h("p", { class: "cap", text: `${t("drill_tolerance", `${good}${unit}`)} · ${t(kind === "axis" ? "axis_ref_note" : "drill_interval_note")}` }),
       ...extra,
       h("p", { class: "dr-actions" },
         h("button", { type: "button", class: "btn", text: t(last ? "drill_done" : "drill_next"),
@@ -1655,25 +1605,25 @@ function viewDrill(type) {
   });
 
   put(
-    h("article", { class: "cs dr" },
-      h("div", { class: "cs-bar" },
-        h("span", { class: "cs-count", text: t("session_of", d.pos + 1, d.items.length) }),
-        h("span", { class: "tag", text: t(`drill_${kind}`) }),
-        h("div", { class: "cs-progress", "aria-hidden": "true" },
-          h("span", { style: `width:${(100 * d.pos) / d.items.length}%` })),
-        h("a", { class: "cs-quit", href: "#drills", text: t("session_quit") })),
-      h("h1", { class: "cs-q", text: t(`drill_task_${kind}`) }),
-      h("p", { class: "cs-patient" }, patientLine(c)),
+    h("article", { class: "drill-view" },
+      h("div", { class: "row first" },
+        h("div", { class: "label" },
+          h("p", { class: "cs-bar" },
+            h("span", { class: "cs-count", text: t("session_of", d.pos + 1, d.items.length) }),
+            h("a", { class: "cs-quit", href: "#drills", text: t("session_quit") }))),
+        h("div", null,
+          h("h1", { text: t(`drill_${kind}`) }),
+          h("p", { text: t(`drill_task_${kind}`) }),
+          h("p", { class: "meta", text: `${patientLine(c)}.` }))),
       viewer.el,
-      h("div", { class: "dr-form" },
-        dial && dial.el,
-        h("div", { class: "dr-inputs" },
-          h("label", { for: "dr-value", text: t(kind === "axis" ? "drill_axis_value" : "drill_value") }),
-          h("div", { class: "dr-row" }, input, useCal, check),
-          h("p", { class: "cs-small", text: t(`drill_tip_${kind}`) }),
-        ),
-      ),
-      result,
+      h("div", { class: "row" },
+        h("label", { class: "label", for: "dr-value", text: t(kind === "axis" ? "drill_axis_value" : "drill_value") }),
+        h("div", { class: "dr-form" },
+          dial && dial.el,
+          h("div", { class: "dr-inputs" },
+            h("div", { class: "dr-row" }, input, useCal, check),
+            h("p", { class: "cap", text: t(`drill_tip_${kind}`) }),
+            result))),
     ),
   );
   if (item.done != null) {
@@ -1688,20 +1638,13 @@ function drillDone() {
   d.finished = true;
   const recent = store.drills().slice(-d.items.length);
   const ok = recent.filter((r) => r.ok).length;
-  put(
-    h("section", { class: "tr-done" },
-      h("h1", { text: t("session_done") }),
-      h("p", { class: "tr-score", text: t("drill_session", ok, recent.length) }),
-      h("p", { class: "tr-actions" },
-        h("a", { class: "btn", href: "#drills", text: t("nav_drills") }),
-        h("button", { type: "button", class: "btn btn-quiet", text: t("session_more"),
-          onclick: () => {
-            drill = null;
-            render(true);
-          } }),
-      ),
-    ),
-  );
+  put(doneView(t("drill_session", ok, recent.length), null,
+    h("a", { class: "btn", href: "#drills", text: t("nav_drills") }),
+    h("button", { type: "button", class: "btn", text: t("session_more"),
+      onclick: () => {
+        drill = null;
+        render(true);
+      } })));
 }
 
 /* Hexaxial reference system. Click or drag to set an axis; 0° is lead I and
@@ -1774,77 +1717,76 @@ function axisDial(onPick) {
 
 /* ---------------------------------------------------------------- progress */
 function viewProgress() {
-  const answers = store.answers();
   const drills = store.drills();
-  put(h("h1", { text: t("progress_title") }));
-  if (!store.persistent) put(h("p", { class: "tr-note", text: t("progress_storage_off") }));
-  if (!answers.length && !drills.length && !Object.keys(store.lessons()).length) {
-    put(h("p", { class: "tr-note", text: t("progress_none") }),
-      h("p", null, h("a", { class: "btn", href: "#practice-rhythm", text: t("home_start") })));
-    return;
-  }
+  const solved = new Set(store.answers().filter((a) => a.correct === true).map((a) => a.id));
+  const mine = ORDER.filter((c) => shown(c) && c.num != null);
+  const themes = DATA.modules.map((m) => {
+    const list = mine.filter((c) => c.module === m.id);
+    if (!list.length) return null;
+    return h("tr", null,
+      h("td", null, h("a", { href: `#practice-${m.id}`, text: tx(m.title) })),
+      h("td", { text: t("progress_of", list.filter((c) => solved.has(c.id)).length, list.length) }));
+  });
+  const lessons = [...courseLessons("basics"), ...courseLessons("full")];
   const streak = store.streak();
-  if (streak) put(h("p", { class: "tr-score", text: t("home_streak", streak) }));
-  // one line per course, named as on the Lessons page
-  const courses = COURSES.map((id) => [id, courseLessons(id)]).filter(([, list]) => list.length);
-  for (const [id, list] of courses) {
-    const done = list.filter((l) => store.lesson(l.id)?.done).length;
-    put(h("section", { class: "tr-section" },
-      h("h2", { text: id === "basics" ? t("course_basics") : courses.length > 1 ? t("course_full") : t("learn_title") }),
-      h("p", null, t("learn_progress", done, list.length), " ", h("a", { href: "#learn", text: t("learn_open") }))));
-  }
-
-  put(h("section", { class: "tr-section" },
-    h("h2", { text: t("progress_cases") }),
-    h("div", { class: "tr-table-wrap" }, h("table", { class: "tr-table" },
-      h("thead", null, h("tr", null, [t("prog_module"), t("prog_seen"), t("prog_mastered"), t("prog_correct")].map((x) => h("th", { scope: "col", text: x })))),
-      h("tbody", null, DATA.modules.map((m) => {
-        const s = moduleStats(m.id);
-        if (!s.total) return null;
-        return h("tr", null,
-          h("th", { scope: "row", text: tx(m.title) }),
-          h("td", { text: `${s.seen}/${s.total}` }),
-          h("td", { text: `${s.mastered}/${s.total}` }),
-          h("td", { text: s.acc == null ? "–" : `${s.acc}% (${s.answers})` }));
-      })))),
-  ));
-
-  put(h("section", { class: "tr-section" },
-    h("h2", { text: t("progress_drills") }),
-    h("div", { class: "tr-table-wrap" }, h("table", { class: "tr-table" },
-      h("thead", null, h("tr", null, [t("prog_measure"), t("prog_attempts"), t("prog_within"), t("prog_mean_err")].map((x) => h("th", { scope: "col", text: x })))),
-      h("tbody", null, DRILLS.map((k) => {
-        const list = drills.filter((d) => d.type === k);
-        const ok = list.filter((d) => d.ok).length;
-        const err = list.length ? Math.round(list.reduce((a, d) => a + Math.abs(d.err), 0) / list.length) : null;
-        return h("tr", null,
-          h("th", { scope: "row", text: t(`drill_${k}`) }),
-          h("td", { text: String(list.length) }),
-          h("td", { text: list.length ? `${Math.round((100 * ok) / list.length)}%` : "–" }),
-          h("td", { text: err == null ? "–" : k === "axis" ? `${err}°` : `${err} ms` }));
-      })))),
-  ));
-
-  const confirmRow = h("p", { class: "tr-actions", hidden: true },
+  const anything = solved.size > 0 || drills.length > 0 || Object.keys(store.lessons()).length > 0 || Object.keys(store.cards()).length > 0;
+  const confirmRow = h("p", { class: "rate", hidden: true },
     h("span", { text: t("progress_reset_confirm") }),
-    h("button", { type: "button", class: "btn btn-small", text: t("progress_reset"),
+    h("button", { type: "button", class: "btn", text: t("progress_reset"),
       onclick: () => {
         store.reset();
         session = null;
         drill = null;
         render(true);
       } }),
-    h("button", { type: "button", class: "btn btn-quiet btn-small", text: t("cancel"),
+    h("button", { type: "button", class: "btn", text: t("cancel"),
       onclick: () => {
         confirmRow.hidden = true;
         resetBtn.hidden = false;
       } }));
-  const resetBtn = h("button", { type: "button", class: "btn btn-quiet btn-small", text: t("progress_reset"),
+  const resetBtn = h("button", { type: "button", class: "btn", text: t("progress_reset"),
     onclick: () => {
       confirmRow.hidden = false;
       resetBtn.hidden = true;
     } });
-  put(h("section", { class: "tr-section" }, resetBtn, confirmRow));
+  put(h("div", { class: "progress-view" },
+    h("div", { class: "row first" }, h("div"), h("h1", { text: t("progress_title") })),
+    h("div", { class: "row", "data-progress-row": "cases" },
+      h("h2", { class: "label", text: t("progress_label_cases") }),
+      h("div", null,
+        h("p", { class: "lead", text: t("nav_solved", solved.size, mine.length) }),
+        streak > 0 && h("p", { text: t("home_streak", streak) }),
+        h("table", { class: "cases" }, themes),
+        h("p", null, h("a", { href: "#cases", text: t("progress_open_cases") })))),
+    lessons.length > 0 && h("div", { class: "row", "data-progress-row": "lessons" },
+      h("h2", { class: "label", text: t("progress_label_lessons") }),
+      h("p", null, t("learn_progress", lessons.filter(lessonDone).length, lessons.length), " ",
+        h("a", { href: "#learn", text: t("learn_open") }))),
+    h("div", { class: "row", "data-progress-row": "drills" },
+      h("h2", { class: "label", text: t("progress_label_drills") }),
+      h("div", null,
+        h("table", { class: "cases drills-table" },
+          h("thead", null, h("tr", null, [t("prog_measure"), t("prog_attempts"), t("prog_within"), t("prog_mean_err")].map((x) => h("th", { scope: "col", text: x })))),
+          h("tbody", null, myDrills().map((k) => {
+            const list = drills.filter((d) => d.type === k);
+            const ok = list.filter((d) => d.ok).length;
+            const err = list.length ? Math.round(list.reduce((a, d) => a + Math.abs(d.err), 0) / list.length) : null;
+            return h("tr", null,
+              h("td", null, h("a", { href: `#drill-${k}`, text: t(`drill_${k}`) })),
+              h("td", { text: String(list.length) }),
+              h("td", { text: list.length ? `${Math.round((100 * ok) / list.length)}%` : "–" }),
+              h("td", { text: err == null ? "–" : k === "axis" ? `${err}°` : `${err} ms` }));
+          }))))),
+    DATA.tiers?.length > 0 && tier() && h("div", { class: "row", "data-progress-row": "profile" },
+      h("h2", { class: "label", text: t("profile_current") }),
+      h("p", null, tx(tier().name), " ", h("a", { href: "#profile", text: t("profile_change") }))),
+    h("div", { class: "row", "data-progress-row": "data" },
+      h("h2", { class: "label", text: t("progress_label_data") }),
+      h("div", null,
+        h("p", { text: t("progress_data_note") }),
+        !store.persistent && h("p", { text: t("progress_storage_off") }),
+        anything && h("p", null, resetBtn, confirmRow))),
+  ));
 }
 
 /* ---------------------------------------------------------------- review */
