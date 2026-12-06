@@ -5,8 +5,8 @@
   "free_launch": true,
   "signup": false,
   "approved_only": true,
-  "site_url": "https://[domeniu].ro",
-  "contact_email": "salut@[domeniu].ro",
+  "site_url": "https://ecgcompass.com",
+  "contact_email": "salut@ecgcompass.com",
   "company": {
     "name": "[Denumire] SRL",
     "cui": "[CUI]",

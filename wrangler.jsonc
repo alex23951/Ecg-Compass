@@ -5,6 +5,16 @@
   "name": "ecg-compass",
   "main": "website/worker.js",
   "compatibility_date": "2026-10-01",
+  // Domain (Alex registered ecgcompass.com at Cloudflare, 2026-12-06). Custom domains: Cloudflare
+  // creates the DNS records and the HTTPS certificates itself on deploy. www redirects to the bare
+  // domain in website/worker.js. Keep workers_dev and preview_urls on: with routes set they would
+  // default to off, and the testers' old link and the PR preview links live on workers.dev.
+  "routes": [
+    { "pattern": "ecgcompass.com", "custom_domain": true },
+    { "pattern": "www.ecgcompass.com", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "preview_urls": true,
   // Test lock (Alex, 2026-11-03): SHA-256 of "ecg-compass:" + password. Delete this block to open the site.
   "vars": {
     "SITE_PASSWORD_SHA256": "0366518e38bba538ad150010e306f9925a56fb16f916c97c051bb5d2df9f90dd"

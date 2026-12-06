@@ -37,8 +37,25 @@ export async function allowed(request, env) {
   return true;
 }
 
+// http -> https and www.ecgcompass.com -> ecgcompass.com (same path and query), before the
+// password box, so the password never travels unencrypted and visitors type it once, on the
+// address they stay on. Local `wrangler dev` (http://localhost) is left alone.
+const LOCAL = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+export function canonicalRedirect(request) {
+  const url = new URL(request.url);
+  if (LOCAL.has(url.hostname)) return null;
+  const www = url.hostname.startsWith("www.");
+  if (!www && url.protocol === "https:") return null;
+  if (www) url.hostname = url.hostname.slice(4);
+  url.protocol = "https:";
+  return new Response(null, { status: 301, headers: { Location: url.toString() } });
+}
+
 export default {
   async fetch(request, env) {
+    const moved = canonicalRedirect(request);
+    if (moved) return moved;
     const locked = Boolean(env.SITE_PASSWORD || env.SITE_PASSWORD_SHA256);
     if (!(await allowed(request, env))) {
       return new Response("Password required / Este necesară parola", {
