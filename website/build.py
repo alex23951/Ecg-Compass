@@ -566,7 +566,10 @@ class Site:
             self.render("sources.html", lang, "sources")
             for key in ("privacy", "terms"):
                 self.render("legal.html", lang, key, which=key, body=self.legal(lang, key))
-        self.render("simple.html", "ro", "notfound", out_slug="404.html", which="notfound")
+        # Cloudflare serves 404.html at whatever path was missing (/a/b/c): on the live site its
+        # relative links must resolve from the root. The file-based preview has no root to point at.
+        self.render("simple.html", "ro", "notfound", out_slug="404.html", which="notfound",
+                    root_base=not self.preview)
         if not self.free or self.config.get("pocket_guide_approved"):
             self.copy_downloads()
         self.copy_app()

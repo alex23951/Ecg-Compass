@@ -117,3 +117,12 @@ def test_az_index_rows_and_entry_panels(dist):
     assert 'class="pair even"' in entry and entry.count('class="panel"') == 2 and 'class="dots"' in entry
     assert re.search(r'<a class="btn" href="[^"]*#case-[^"]+">Exersează pe acest ECG: Cazul 12</a>', entry)
     assert 'class="rows read"' in entry
+
+
+def test_404_resolves_links_from_the_root(dist):
+    """Cloudflare serves 404.html at the missing path, so the live page needs <base href="/">."""
+    html = (dist / "404.html").read_text(encoding="utf-8")
+    if dist.name.startswith("live"):
+        assert '<base href="/">' in html
+    else:
+        assert "<base " not in html
