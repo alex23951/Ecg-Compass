@@ -540,6 +540,8 @@ class Site:
                 self.render("simple.html", lang, "thanks", which="thanks")
                 self.render("simple.html", lang, "confirmed", which="confirmed")
             self.build_search(lang)
+            self.render("about.html", lang, "about")
+            self.render("sources.html", lang, "sources")
             for key in ("privacy", "terms"):
                 self.render("legal.html", lang, key, which=key, body=self.legal(lang, key))
         self.render("simple.html", "ro", "notfound", out_slug="404.html", which="notfound")
@@ -575,7 +577,7 @@ class Site:
                         f.unlink()
         site_links = {l: {"home": "../" + self.strings[l]["slugs"]["home"],
                           **{k: "../" + self.strings[l]["slugs"][k]
-                             for k in ("privacy", "terms", "az", "search") if k in self.strings[l]["slugs"]},
+                             for k in ("privacy", "terms", "about", "sources", "az", "search") if k in self.strings[l]["slugs"]},
                           **({"digest": "../" + self.strings[l]["slugs"]["digest"]} if self.free and self.issues else {})}
                       for l in LANGS}
         html = html.replace("@@SITE@@", html_lib.escape(json.dumps(site_links), quote=True))
@@ -597,8 +599,8 @@ class Site:
                     shutil.copy2(src, target)
 
     def sitemap(self):
-        keys = (["home", "az", "digest", "search", "privacy", "terms"] if self.free
-                else ["home", "founding", "search", "privacy", "terms"])
+        keys = (["home", "az", "digest", "search", "about", "sources", "privacy", "terms"] if self.free
+                else ["home", "founding", "search", "about", "sources", "privacy", "terms"])
         urls = []
         for key in keys:
             alts = "".join(

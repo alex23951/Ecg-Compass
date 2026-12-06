@@ -36,7 +36,6 @@
     "measure_cta": "Practise the measurements"
   },
   "digest": {
-    "eyebrow": "ECG of the week",
     "heading": "One ECG a week, plus the papers that matter",
     "intro": "Every issue: a real ECG to read, three new papers summed up in two minutes and a practical tip for nurses and paramedics.",
     "empty": "The first issue is coming soon.",
@@ -44,13 +43,13 @@
     "open": "Open",
     "back": "All issues",
     "ecg_heading": "The ECG",
-    "papers_heading": "Three papers in brief",
     "practice": "In practice",
     "read_source": "The paper",
-    "tip_heading": "For nurses and paramedics",
     "sample_tag": "sample issue",
     "sample_note": "Sample issue, not yet checked by the doctor. It appears only in the preview.",
-    "ai_note": "Paper summaries are drafted with the help of AI and checked by a doctor, with a link to the source."
+    "ai_note": "Paper summaries are drafted with the help of AI and checked by a doctor, with a link to the source.",
+    "papers_label": "This week's studies",
+    "tip_label": "For nurses"
   },
   "footer": {
     "free_line": "A free educational project by a cardiologist trained in electrophysiology.",
@@ -74,5 +73,45 @@
     "alt": "12-lead ECG: {name}",
     "back": "ECG A to Z",
     "letters": "Letters"
+  },
+  "about": {
+    "lead": "Real ECGs to read, with the answer explained step by step by a cardiologist trained in electrophysiology. No account, no payment, right in your browser.",
+    "who_eyebrow": "Who it's for",
+    "who_heading": "For anyone who reads ECGs on call, on the ward or in the ambulance",
+    "who": [
+      "Medical students",
+      "Nurses",
+      "Paramedics",
+      "Residents",
+      "Specialists"
+    ],
+    "faq": [
+      {
+        "q": "What does it cost?",
+        "a": "Nothing. The ECG trainer and the ECG of the week are free and need no account."
+      },
+      {
+        "q": "What data do you keep about me?",
+        "a": "None. There are no forms and no accounts. Your progress in the trainer is saved only in your browser, and you can clear it at any time."
+      },
+      {
+        "q": "Can I send you my own ECG or a patient's?",
+        "a": "No. The content is for education only and doesn't replace medical care. For a real ECG, please see your own doctor."
+      },
+      {
+        "q": "Do I get CME credits?",
+        "a": "No, not for now."
+      },
+      {
+        "q": "I found a mistake. Who do I tell?",
+        "a": "Email us at {email} with the case code shown in the trainer. We fix things quickly."
+      }
+    ],
+    "privacy_line": "Your progress stays in this browser. We ask for no account, email or other personal data.",
+    "faq_label": "Questions"
+  },
+  "sources": {
+    "intro": "Every ECG on the site comes from an open database, under its own licence. The source of each tracing is shown beside it.",
+    "label": "Databases"
   }
 }

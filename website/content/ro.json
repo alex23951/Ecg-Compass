@@ -247,6 +247,8 @@
   },
   "footer": {
     "disclaimer": "Conținut exclusiv educațional, pentru profesioniști din sănătate și studenți. Nu înlocuiește consultul medical și nu interpretează ECG-uri personale.",
+    "about": "Despre",
+    "sources": "Sursele ECG-urilor",
     "privacy": "Confidențialitate",
     "terms": "Termeni și condiții",
     "contact": "Contact",
@@ -275,6 +277,8 @@
     "privacy": "confidentialitate/",
     "terms": "termeni/",
     "search": "cauta/",
+    "about": "despre/",
+    "sources": "surse-ecg/",
     "guide_pdf": "descarcari/ghid-ecg-de-buzunar.pdf",
     "guide_sheet_pdf": "descarcari/ghid-ecg-de-buzunar-a4.pdf"
   }

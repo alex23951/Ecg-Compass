@@ -1,4 +1,4 @@
-{% from "icons.html" import icon, mark %}{% from "chrome.html" import pulse, progress_link with context %}{% if not fragment %}<!doctype html>
+{% from "chrome.html" import pulse, progress_link with context %}{% if not fragment %}<!doctype html>
 <html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
@@ -16,7 +16,7 @@
 <meta property="og:title" content="{{ self.title() }}">
 <meta property="og:description" content="{{ self.description() }}">
 <meta property="og:url" content="{{ canonical }}">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="{{ url('static/img/icon.svg') }}" type="image/svg+xml">
 <link rel="stylesheet" href="{{ url('static/css/fonts.css') }}">
 <link rel="stylesheet" href="{{ url('static/css/base.css') }}">
@@ -68,6 +68,8 @@
     {% if c.free_launch %}<span class="credits">{{ s.free.footer.credits_prefix }} {{ credits | join('; ') }}.</span>
     {% else %}<span class="credits">{{ s.footer.credits }}</span>
     <span>{{ f(s.footer.company) }}</span>{% endif %}
+    <a href="{{ link('about') }}">{{ s.footer.about }}</a>
+    <a href="{{ link('sources') }}">{{ s.footer.sources }}</a>
     <a href="{{ link('privacy') }}">{{ s.footer.privacy }}</a>
     <a href="{{ link('terms') }}">{{ s.footer.terms }}</a>
     <a href="mailto:{{ c.contact_email }}">{{ s.footer.contact }}</a>

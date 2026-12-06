@@ -2,14 +2,16 @@
 {% block title %}{{ s.footer[which] }} · {{ c.brand }}{% endblock %}
 {% block description %}{{ s.footer[which] }} · {{ c.brand }}{% endblock %}
 {% block main %}
-<section class="page-head">
-  <div class="wrap narrow">
-    <h1>{{ s.footer[which] }}{% if preview and not c.legal_pages_reviewed %} <span class="tag">{{ s.draft_tag }}</span>{% endif %}</h1>
+<div class="wrap legal">
+  <div class="row first page-first">
+    <div></div>
+    <h1>{{ s.footer[which] }}{% if preview and not c.legal_pages_reviewed %} <span class="cap">({{ s.draft_tag }})</span>{% endif %}</h1>
   </div>
-</section>
-<section class="section prose-section">
-  <div class="wrap narrow prose">
-    {{ body }}
+  <div class="row">
+    <div></div>
+    <div class="prose">
+      {{ body }}
+    </div>
   </div>
-</section>
+</div>
 {% endblock %}

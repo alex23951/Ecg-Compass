@@ -420,7 +420,7 @@ function renderChrome(view) {
   });
   const foot = (k) => root.querySelector(`[data-foot="${k}"]`);
   root.querySelector("[data-foot-text]").textContent = t("foot_text");
-  for (const k of ["privacy", "terms"]) {
+  for (const k of ["about", "sources", "privacy", "terms"]) {
     foot(k).textContent = t(`foot_${k}`);
     if (site[k]) foot(k).href = site[k];
   }

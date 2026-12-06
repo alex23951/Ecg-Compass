@@ -181,6 +181,8 @@
   },
   "footer": {
     "disclaimer": "Education only, for healthcare professionals and students. It doesn't replace medical care and never reads personal ECGs.",
+    "about": "About",
+    "sources": "ECG sources",
     "privacy": "Privacy",
     "terms": "Terms",
     "contact": "Contact",
@@ -209,6 +211,8 @@
     "privacy": "en/privacy/",
     "terms": "en/terms/",
     "search": "en/search/",
+    "about": "en/about/",
+    "sources": "en/ecg-sources/",
     "guide_pdf": "downloads/ecg-pocket-guide.pdf",
     "guide_sheet_pdf": "downloads/ecg-pocket-guide-a4.pdf"
   }

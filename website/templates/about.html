@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{# Despre / About: the who-it-is-for, privacy and FAQ strings that used to sit on the free home. #}
+{% set a = s.free.about %}
+{% block title %}{{ s.footer.about }} · {{ c.brand }}{% endblock %}
+{% block description %}{{ a.who_heading }}{% endblock %}
+{% block main %}
+<div class="wrap">
+  <div class="row first page-first">
+    <div></div>
+    <div>
+      <h1>{{ s.footer.about }}</h1>
+      <p class="lead">{{ a.lead }}</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <h2 class="label">{{ a.who_eyebrow }}</h2>
+    <div>
+      <p>{{ a.who_heading }}</p>
+      <ul class="sq">{% for x in a.who %}<li>{{ x }}</li>{% endfor %}</ul>
+    </div>
+  </div>
+
+  <div class="row">
+    <h2 class="label">{{ s.footer.privacy }}</h2>
+    <p>{{ a.privacy_line }} <a href="{{ link('privacy') }}">{{ s.footer.privacy }}</a></p>
+  </div>
+
+  <div class="row">
+    <h2 class="label">{{ a.faq_label }}</h2>
+    <dl class="why">
+      {% for item in a.faq %}<dt>{{ item.q }}</dt><dd>{{ f(item.a) }}</dd>
+      {% endfor %}
+    </dl>
+  </div>
+</div>
+{% endblock %}
