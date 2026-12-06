@@ -1,7 +1,7 @@
 /* The trainer: lessons from scratch, practice sessions, measurement drills, library,
    progress and the review screen where Alex approves each case. Plain JavaScript, no
-   build step. Views follow the URL hash: #home, #profile, #learn, #lesson-waves,
-   #practice, #practice-blocks, #case-blocks-01, #drills, #drill-qt, #library, #progress,
+   build step. Views follow the URL hash: #cases, #profile, #learn, #lesson-waves,
+   #practice, #practice-blocks, #case-blocks-01, #drills, #drill-qt, #progress,
    #review, #review-blocks-01, #review-dx-LBBB, #review-lesson-waves.
 
    Every learner picks a profile (tier): student, nurse, paramedic, resident,
@@ -46,7 +46,7 @@ const CASES = new Map();
 const MODULES = new Map();
 const TIERS = new Map();
 const LESSONS = new Map();
-let showAll = false; // library: also the cases of other profiles
+let showAll = false; // case table: also the cases of other profiles (preview)
 
 /* ---------------------------------------------------------------- helpers */
 function t(key, ...args) {
@@ -348,7 +348,7 @@ async function connect() {
 function onShared() {
   const [view, arg] = parseHash();
   if (view === "review" && arg && reviewRefresh) reviewRefresh();
-  else if ((view === "review" && !arg) || view === "library") render(false);
+  else if ((view === "review" && !arg) || view === "library" || view === "cases" || view === "home") render(false);
 }
 
 function reviewStatus(id) {
@@ -446,7 +446,7 @@ function render(scroll = true) {
     return;
   }
   const views = {
-    home: viewHome,
+    home: viewCases,
     profile: viewProfile,
     learn: viewLearn,
     lesson: viewLesson,
@@ -454,12 +454,12 @@ function render(scroll = true) {
     case: viewCase,
     drills: viewDrills,
     drill: viewDrill,
-    cases: viewHome, // replaced by the case table in a later task
-    library: viewLibrary,
+    cases: viewCases,
+    library: viewCases,
     progress: viewProgress,
     review: viewReview,
   };
-  (views[view] || viewHome)(arg);
+  (views[view] || viewCases)(arg);
   if (scroll) {
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
@@ -668,92 +668,57 @@ function moduleStats(id) {
   return { total: list.length, stretch, seen, mastered, acc, answers: ans.length };
 }
 
-function viewHome() {
+/* The Cazuri view: where the trainer starts. A Continuă row once there is progress, then the
+   case table by theme (the same table as the site home). Solved cases are muted with a tick. */
+function viewCases() {
   if (DATA.tiers?.length && !tier()) return viewProfile();
   const cards = store.cards();
   const now = Date.now();
   const pool = practicePool(null);
-  const due = pool.filter((c) => isDue(cards[c.id], now)).length;
-  const fresh = pool.filter((c) => !cards[c.id]).length;
-  const planDue = Math.min(due, SESSION_MAX);
-  const planNew = Math.min(fresh, SESSION_NEW, SESSION_MAX - planDue);
-  const answers = store.answers();
-  const acc = answers.length ? Math.round((100 * answers.filter((a) => a.correct).length) / answers.length) : null;
-  const mine = ORDER.filter(shown);
-  const seen = mine.filter((c) => cards[c.id]).length;
-  const streak = store.streak();
-
-  const stats = [t("home_due", planDue), t("home_new", planNew)];
-  if (streak) stats.push(t("home_streak", streak));
-  if (seen) stats.push(t("home_seen", seen, mine.length));
-  if (acc != null) stats.push(t("home_accuracy", acc));
-
-  const tr = tier();
-  const basics = courseLessons("basics");
-  const basicsLeft = basics.filter((l) => !store.lesson(l.id)?.done);
-  const lessons = courseLessons("full");
-  const required = lessons.filter((l) => lessonFit(l) === "required");
-  const left = required.filter((l) => !store.lesson(l.id)?.done);
-  // the full course waits only while required beginner lessons remain (optional ones never block it)
-  const nextLesson = basicsLeft.some((l) => lessonFit(l) === "required") ? null : left[0] || null;
-  put(
-    tr && h("p", { class: "tr-profile" },
-      t("profile_line", tx(tr.name)), " ",
-      h("a", { href: "#profile", text: t("profile_change") })),
-    basicsLeft.length > 0 && h("section", { class: "tr-section tr-teaser tr-learn-teaser tr-basics-teaser" },
-      h("span", { class: "tr-module-icon" }, icon("learn")),
+  const planDue = Math.min(pool.filter((c) => isDue(cards[c.id], now)).length, SESSION_MAX);
+  const planNew = Math.min(pool.filter((c) => !cards[c.id]).length, SESSION_NEW, SESSION_MAX - planDue);
+  const solved = new Set(store.answers().filter((a) => a.correct === true).map((a) => a.id));
+  const mine = ORDER.filter((c) => shown(c) && c.num != null);
+  const next = mine.filter((c) => !solved.has(c.id)).sort((a, b) => a.num - b.num)[0];
+  const started = solved.size > 0 || Object.keys(cards).length > 0;
+  const start = (mode) => () => {
+    session = null;
+    pendingMode = mode;
+  };
+  const hiddenCount = ORDER.filter((c) => !shown(c)).length;
+  const themes = DATA.modules.map((m) => {
+    const list = ORDER.filter((c) => c.module === m.id && c.num != null && (showAll || shown(c))).sort((a, b) => a.num - b.num);
+    if (!list.length) return null;
+    return h("tr", null,
+      h("td", null, h("a", { href: `#practice-${m.id}`, text: tx(m.title) })),
+      h("td", null, h("div", { class: "nums" }, list.map((c) =>
+        h("a", { href: `#case-${c.id}`, class: solved.has(c.id) ? "done" : null,
+          "data-case": c.id, "data-num": c.num, text: String(c.num) })))));
+  });
+  put(h("div", { class: "cases-view" },
+    h("div", { class: "row first" }, h("div"), h("h1", { text: t("cases_title") })),
+    started && (planDue + planNew > 0 || next) && h("div", { class: "row", "data-continue": "" },
+      h("div", { class: "label", text: t("cases_continue") }),
       h("div", null,
-        h("h2", { text: t("basics_teaser_title") }),
-        h("p", { text: t("basics_teaser_text", basics.length - basicsLeft.length, basics.length) }),
-      ),
-      h("a", { class: "btn", href: `#lesson-${basicsLeft[0].id}`,
-        text: basicsLeft.length === basics.length ? t("learn_start") : t("learn_continue") })),
-    nextLesson && h("section", { class: "tr-section tr-teaser tr-learn-teaser" },
+        next && h("p", null, t("cases_continue_text", solved.size, mine.length), " ",
+          h("a", { href: `#case-${next.id}`, text: t("cases_continue_next", next.num) }), "."),
+        planDue + planNew > 0 && h("p", { class: "tr-start" },
+          planDue ? h("a", { class: "btn", href: "#practice", onclick: start("due"), text: t("cases_review", planDue) }) : null,
+          planNew ? h("a", { class: "btn", href: "#practice", onclick: start("new"), text: t("cases_new") }) : null))),
+    h("div", { class: "row" },
+      h("h2", { class: "label" }, t("cases_label"), h("span", { class: "sub", text: t("cases_sub") })),
       h("div", null,
-        h("h2", { text: t("learn_teaser_title") }),
-        h("p", { text: t("learn_teaser_text", required.length - left.length, required.length) }),
-      ),
-      h("a", { class: "btn", href: `#lesson-${nextLesson.id}`,
-        text: required.length === left.length ? t("learn_start") : t("learn_continue") })),
-    h("section", { class: "tr-today" },
-      h("h1", { text: t("home_title") }),
-      h("ul", { class: "tr-stats" }, stats.map((s) => h("li", { text: s }))),
-      planDue + planNew
-        ? h("p", null, h("a", { class: "btn btn-lg", href: "#practice" }, t("home_start"), icon("arrow")))
-        : h("p", { class: "tr-note", text: t("home_nothing_due") }),
-      !store.persistent && h("p", { class: "tr-note", text: t("progress_storage_off") }),
-    ),
-    h("section", { class: "tr-section" },
-      h("h2", { text: t("home_modules") }),
-      h("ul", { class: "tr-modules" }, DATA.modules.map((m) => {
-        const s = moduleStats(m.id);
-        if (!s.total) return null;
-        return h("li", { class: "tr-module" },
-          h("div", { class: "tr-module-top" },
-            h("span", { class: "tr-module-icon" }, icon(m.id)),
-            h("h3", { text: tx(m.title) }),
-            m.free && h("span", { class: "tag", text: t("badge_free") }),
-            m.signature && h("span", { class: "tag tag-accent", text: t("badge_signature") }),
-          ),
-          h("p", { class: "tr-module-blurb", text: tx(m.blurb) }),
-          h("div", { class: "tr-bar", role: "img", "aria-label": t("module_mastered", s.mastered, s.total) },
-            h("span", { class: "tr-bar-seen", style: `width:${(100 * s.seen) / s.total}%` }),
-            h("span", { class: "tr-bar-done", style: `width:${(100 * s.mastered) / s.total}%` }),
-          ),
-          h("p", { class: "tr-module-meta" }, `${t("module_cases", s.total)}${s.stretch ? ` · ${t("module_stretch", s.stretch)}` : ""} · ${t("module_mastered", s.mastered, s.total)}`),
-          h("a", { class: "btn btn-quiet tr-module-go", href: `#practice-${m.id}` }, t("home_start_module"), icon("arrow")),
-        );
-      })),
-    ),
-    h("section", { class: "tr-section tr-teaser tr-drills-teaser" },
-      h("span", { class: "tr-module-icon" }, icon("drills")),
-      h("div", null,
-        h("h2", { text: t("home_drills_title") }),
-        h("p", { text: t("home_drills_text") }),
-      ),
-      h("a", { class: "btn btn-quiet", href: "#drills", text: t("home_drills_go") }),
-    ),
-  );
+        h("table", { class: "cases" }, themes),
+        h("p", { class: "cap cases-note", text: t("cases_note") }),
+        hiddenCount ? h("p", { class: "cap" },
+          h("button", { type: "button", class: "btn", "aria-pressed": String(showAll),
+            text: t("library_show_all", hiddenCount),
+            onclick: () => {
+              showAll = !showAll;
+              render(false);
+            } })) : null)),
+    !store.persistent && h("div", { class: "row" }, h("div"), h("p", { class: "cap", text: t("progress_storage_off") })),
+  ));
 }
 
 /* ---------------------------------------------------------------- profile */
@@ -780,14 +745,14 @@ function viewProfile() {
             } })))) : null,
         tr.id === cur
           ? h("p", { class: "tier-mine" }, h("span", { class: "chip chip-ok", text: t("profile_current") }), " ",
-            h("a", { href: "#home", text: t("back_home") }))
+            h("a", { href: "#cases", text: t("back_home") }))
           : h("button", { type: "button", class: "btn", text: t("profile_pick"),
             onclick: () => {
               store.setTier(tr.id);
               session = null;
               drill = null;
               const first = (DATA.lessons || []).find((l) => lessonFit(l) === "required" && !store.lesson(l.id)?.done);
-              location.hash = cur || !first ? "#home" : "#learn";
+              location.hash = cur || !first ? "#cases" : "#learn";
               render(true);
             } }));
     })),
@@ -1080,10 +1045,16 @@ function lessonCheck(l, step) {
 
 /* ---------------------------------------------------------------- practice */
 let session = null;
+let pendingMode = null; // "due" or "new": set by the buttons on the Cazuri view for the next session only
 
-function newSession(key, module) {
-  const { ids, extra } = buildSession(practicePool(module), store.cards(), Date.now(), {
-    max: SESSION_MAX, newMax: module ? SESSION_MAX : SESSION_NEW,
+function newSession(key, module, mode) {
+  const cards = store.cards();
+  const now = Date.now();
+  let pool = practicePool(module);
+  if (mode === "due") pool = pool.filter((c) => isDue(cards[c.id], now));
+  if (mode === "new") pool = pool.filter((c) => !cards[c.id]);
+  const { ids, extra } = buildSession(pool, cards, now, {
+    max: SESSION_MAX, newMax: mode === "due" ? 0 : module ? SESSION_MAX : SESSION_NEW,
   });
   return {
     key, extra, pos: 0, finished: false,
@@ -1096,7 +1067,8 @@ function newSession(key, module) {
 function viewPractice(module) {
   if (module && !MODULES.has(module)) module = null;
   const key = `${store.tier}:${module || "all"}`;
-  if (!session || session.key !== key || session.finished) session = newSession(key, module);
+  if (!session || session.key !== key || session.finished) session = newSession(key, module, pendingMode);
+  pendingMode = null;
   if (!session.items.length) {
     put(h("h1", { text: t("nav_practice") }), h("p", { class: "tr-note", text: t("progress_none") }));
     return;
@@ -1116,7 +1088,7 @@ function viewPractice(module) {
     module && h("span", { class: "tag", text: tx(MODULES.get(module).title) }),
     h("div", { class: "cs-progress", "aria-hidden": "true" },
       h("span", { style: `width:${(100 * done) / unique}%` })),
-    h("a", { class: "cs-quit", href: "#home", text: t("session_quit") }),
+    h("a", { class: "cs-quit", href: "#cases", text: t("session_quit") }),
   );
 
   const advance = () => {
@@ -1159,7 +1131,7 @@ function sessionDone() {
       h("p", { class: "tr-score", text: t("session_score", right, s.first.size) }),
       h("p", { class: "tr-note", text: t("session_next_due") }),
       h("p", { class: "tr-actions" },
-        h("a", { class: "btn", href: "#home", text: t("back_home") }),
+        h("a", { class: "btn", href: "#cases", text: t("back_home") }),
         h("button", { type: "button", class: "btn btn-quiet", text: t("session_more"),
           onclick: () => {
             session = null;
@@ -1501,11 +1473,11 @@ function reportForm(c) {
 /* ---------------------------------------------------------------- library */
 function viewCase(id) {
   const c = CASES.get(id);
-  if (!c) return viewLibrary();
+  if (!c) return viewCases();
   caseScreen(c, {
     mode: "study",
     header: h("div", { class: "cs-bar" },
-      h("a", { class: "cs-back", href: "#library", text: `← ${t("nav_library")}` }),
+      h("a", { class: "cs-back", href: "#cases", text: `← ${t("nav_cases")}` }),
       h("span", { class: "tag", text: tx(MODULES.get(c.module).title) })),
   });
 }
@@ -1521,35 +1493,6 @@ function reviewTag(id) {
   if (st === "approved") return h("span", { class: "chip chip-ok", text: t("status_approved") });
   if (st === "changes") return h("span", { class: "chip chip-bad", text: t("review_filter_changes") });
   return h("span", { class: "chip", text: t("status_draft") });
-}
-
-function viewLibrary() {
-  const hidden = ORDER.filter((c) => !shown(c)).length;
-  put(
-    h("h1", { text: t("library_title") }),
-    h("p", { class: "tr-intro", text: t("library_intro") }),
-    hidden ? h("p", { class: "tr-actions" },
-      h("button", { type: "button", class: "vw-btn", "aria-pressed": String(showAll),
-        text: t("library_show_all", hidden),
-        onclick: () => {
-          showAll = !showAll;
-          render(false);
-        } })) : null,
-    DATA.modules.map((m) => {
-      const list = ORDER.filter((c) => c.module === m.id && (showAll || shown(c)));
-      if (!list.length) return null;
-      return h("section", { class: "tr-section" },
-        h("h2", { text: tx(m.title) }),
-        h("ul", { class: "tr-rows" }, list.map((c) =>
-          h("li", null, h("a", { class: "tr-row", href: `#case-${c.id}` },
-            h("span", { class: "tr-row-title", text: dxName(c.answer) }),
-            h("span", { class: "tr-row-meta" },
-              h("span", { class: "tr-row-level", text: t("level", c.level) }),
-              fitTag(c),
-              statusTag(c.id),
-              reviewTag(c.id)))))));
-    }),
-  );
 }
 
 /* ---------------------------------------------------------------- drills */
