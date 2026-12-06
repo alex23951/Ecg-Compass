@@ -245,7 +245,7 @@ class Site:
             "credits": self.credits(),
             "fragment": self.fragment_root and self.page_file(slug) == "index.html",
             "has_quiz": self.issue is not None,
-            "has_search": False,  # the search page arrives with its own task
+            "has_search": True,
             "case_total": sum(len(m["cases"]) for m in self.case_table(lang)),
             **extra,
         }
@@ -402,6 +402,43 @@ class Site:
         out.sort(key=lambda e: strip_accents(e["name"]).lower())
         return out
 
+    def index_url(self, target):
+        """A site path as the search page links to it: relative to the site root, and with
+        index.html on folders in the preview (which opens from plain files)."""
+        path, hash_ = (target.split("#", 1) + [""])[:2]
+        if self.preview and (path == "" or path.endswith("/")):
+            path += "index.html"
+        return path + ("#" + hash_ if hash_ else "")
+
+    def search_index(self, lang):
+        """What the search page can find: diagnoses (A to Z), live lessons and live weekly ECGs.
+
+        Never cases: no case id, finding or answer goes in here.
+        """
+        out = []
+        if self.free:
+            for e in self.az[lang]:
+                out.append({"t": e["name"], "x": e["tell"],
+                            "u": self.index_url(self.az_path(lang, e)), "k": "dx"})
+        for l in self.app_data["lessons"]["lessons"]:
+            out.append({"t": l["title"][lang], "x": l.get("summary", {}).get(lang, ""),
+                        "u": self.index_url("app/" + ("?lang=en" if lang == "en" else "") + "#lesson-" + l["id"]),
+                        "k": "lesson"})
+        if self.free:
+            for issue in self.issues:
+                data = issue["data"]
+                out.append({"t": data.get("subject", {}).get(lang, ""),
+                            "x": data.get("preheader", {}).get(lang, ""),
+                            "u": self.index_url(DIGEST_SLUGS[lang] + issue["folder"].name + "/"), "k": "digest"})
+        return [e for e in out if e["t"]]
+
+    def build_search(self, lang):
+        data_dir = DIST / "static" / "data"
+        data_dir.mkdir(parents=True, exist_ok=True)
+        (data_dir / f"search.{lang}.json").write_text(
+            json.dumps(self.search_index(lang), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        self.render("search.html", lang, "search")
+
     def az_confused_with(self, entry, by_key):
         """Other diagnoses that appear beside this one among the answer options of a case."""
         count = {}
@@ -502,6 +539,7 @@ class Site:
             if self.signup:
                 self.render("simple.html", lang, "thanks", which="thanks")
                 self.render("simple.html", lang, "confirmed", which="confirmed")
+            self.build_search(lang)
             for key in ("privacy", "terms"):
                 self.render("legal.html", lang, key, which=key, body=self.legal(lang, key))
         self.render("simple.html", "ro", "notfound", out_slug="404.html", which="notfound")
@@ -537,7 +575,7 @@ class Site:
                         f.unlink()
         site_links = {l: {"home": "../" + self.strings[l]["slugs"]["home"],
                           **{k: "../" + self.strings[l]["slugs"][k]
-                             for k in ("privacy", "terms", "az") if k in self.strings[l]["slugs"]},
+                             for k in ("privacy", "terms", "az", "search") if k in self.strings[l]["slugs"]},
                           **({"digest": "../" + self.strings[l]["slugs"]["digest"]} if self.free and self.issues else {})}
                       for l in LANGS}
         html = html.replace("@@SITE@@", html_lib.escape(json.dumps(site_links), quote=True))
@@ -559,8 +597,8 @@ class Site:
                     shutil.copy2(src, target)
 
     def sitemap(self):
-        keys = (["home", "az", "digest", "privacy", "terms"] if self.free
-                else ["home", "founding", "privacy", "terms"])
+        keys = (["home", "az", "digest", "search", "privacy", "terms"] if self.free
+                else ["home", "founding", "search", "privacy", "terms"])
         urls = []
         for key in keys:
             alts = "".join(

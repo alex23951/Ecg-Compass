@@ -394,6 +394,13 @@ function renderChrome(view) {
     const href = target.startsWith("#") ? target : site[target];
     return href ? [h("a", { href, "aria-current": views.includes(view) ? "page" : null, text: t(key) })] : [];
   });
+  for (const a of root.querySelectorAll(".tr-search, .tr-menu-search")) {
+    a.hidden = !site.search;
+    if (site.search) {
+      a.href = site.search;
+      a.textContent = t("nav_search");
+    }
+  }
   navEl.setAttribute("aria-label", t("nav_label"));
   navEl.replaceChildren(...links());
   const menuLang = h("button", { type: "button", class: "menu-lang", lang: lang === "ro" ? "en" : "ro",

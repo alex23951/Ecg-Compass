@@ -123,6 +123,26 @@ await app.click(".tr-lang");
 check((await app.getAttribute(".top .logo", "href")) === "../en/", "trainer logo follows the language: ../en/");
 check((await navTexts(app)).includes("ECG A to Z") && (await app.textContent(".tools [data-progress]")).trim() === "1 of 28 solved", "trainer header in English");
 
+// 6. Search: typing finds diagnoses without diacritics, never cases; ?q= prefills; header link on site and trainer.
+const srch = await open("/cauta/");
+await srch.fill("#search-q", "fibrilatie");
+await srch.waitForSelector("#search-results li");
+const found = await srch.$$eval("#search-results li a", (a) => a.map((x) => x.textContent.trim()));
+check(found.includes("Fibrilație atrială"), "search 'fibrilatie' lists Fibrilație atrială");
+check((await srch.textContent("#search-results h2")).trim() === "Diagnostice", "results grouped under 'Diagnostice'");
+await srch.fill("#search-q", "isch-01");
+check((await srch.textContent("#search-results")).includes("Nimic găsit pentru „isch-01”"), "empty state names the query");
+const pre = await open("/cauta/?q=stemi");
+await pre.waitForSelector("#search-results li");
+check((await pre.inputValue("#search-q")) === "stemi", "?q= prefills the input");
+check((await site.getAttribute(".tools a[href$='cauta/']", "href")) === "cauta/", "site header has Caută");
+await app.goto(base + "/app/#cases");
+await app.waitForSelector(".top .nav a");
+const trSearch = (await app.textContent(".tools .tr-search")).trim() + " " + (await app.getAttribute(".tools .tr-search", "href"));
+check(trSearch === "Search ../en/search/" || trSearch === "Caută ../cauta/", "trainer header has the search link: " + trSearch);
+const ph = await open("/cauta/", 390);
+check(await ph.isVisible(".menu-search") && await ph.isHidden(".tools"), "390px shows Caută beside Meniu");
+
 check(errors.length === 0, "no script errors" + (errors.length ? ": " + errors.join(" | ") : ""));
 await browser.close();
 server.close();

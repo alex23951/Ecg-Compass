@@ -254,6 +254,19 @@
     "credits": "ECG-uri: PTB-XL (Wagner și colab., 2020), PhysioNet, licență CC BY 4.0.",
     "company": "{company_name} · CUI {cui} · {trade_register} · {address}"
   },
+  "search": {
+    "title": "Caută · {brand}",
+    "description": "Caută în diagnosticele ECG, în lecții și în ECG-ul săptămânii.",
+    "heading": "Caută",
+    "label": "Caută un diagnostic, o lecție sau un ECG al săptămânii",
+    "placeholder": "de ex. fibrilație, bloc, STEMI",
+    "groups": {"dx": "Diagnostice", "lesson": "Lecții", "digest": "ECG-ul săptămânii"},
+    "none_before": "Nimic găsit pentru „{q}”. Încearcă alt cuvânt sau caută în ",
+    "none_after": ".",
+    "count": "{n} rezultate",
+    "count_one": "1 rezultat",
+    "enable_js": "Căutarea are nevoie de JavaScript. Poți răsfoi diagnosticele în ECG de la A la Z."
+  },
   "slugs": {
     "home": "",
     "founding": "fondatori/",
@@ -261,6 +274,7 @@
     "confirmed": "confirmat/",
     "privacy": "confidentialitate/",
     "terms": "termeni/",
+    "search": "cauta/",
     "guide_pdf": "descarcari/ghid-ecg-de-buzunar.pdf",
     "guide_sheet_pdf": "descarcari/ghid-ecg-de-buzunar-a4.pdf"
   }

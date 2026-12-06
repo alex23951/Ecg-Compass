@@ -188,6 +188,19 @@
     "credits": "ECGs: PTB-XL (Wagner et al., 2020), PhysioNet, CC BY 4.0 licence.",
     "company": "{company_name} · Tax ID (CUI) {cui} · {trade_register} · {address}"
   },
+  "search": {
+    "title": "Search · {brand}",
+    "description": "Search the ECG diagnoses, the lessons and the ECG of the week.",
+    "heading": "Search",
+    "label": "Search for a diagnosis, a lesson or an ECG of the week",
+    "placeholder": "e.g. atrial fibrillation, block, STEMI",
+    "groups": {"dx": "Diagnoses", "lesson": "Lessons", "digest": "ECG of the week"},
+    "none_before": "Nothing found for “{q}”. Try another word or look in ",
+    "none_after": ".",
+    "count": "{n} results",
+    "count_one": "1 result",
+    "enable_js": "Search needs JavaScript. You can browse the diagnoses in ECG A to Z."
+  },
   "slugs": {
     "home": "en/",
     "founding": "en/founding/",
@@ -195,6 +208,7 @@
     "confirmed": "en/confirmed/",
     "privacy": "en/privacy/",
     "terms": "en/terms/",
+    "search": "en/search/",
     "guide_pdf": "downloads/ecg-pocket-guide.pdf",
     "guide_sheet_pdf": "downloads/ecg-pocket-guide-a4.pdf"
   }
