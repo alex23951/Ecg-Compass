@@ -1,0 +1,57 @@
+/* Header count, ticks on solved cases, the "Continuă" row, and the phone menu.
+   Reads the trainer's progress from localStorage; blocked or broken storage means no progress. */
+(function () {
+  "use strict";
+
+  function solvedIds() {
+    var ids = {};
+    try {
+      var state = JSON.parse(localStorage.getItem("ecggym.trainer.v1"));
+      var answers = state && Array.isArray(state.answers) ? state.answers : [];
+      answers.forEach(function (a) { if (a && a.correct === true && a.id) ids[a.id] = true; });
+    } catch (e) { /* storage blocked or not JSON */ }
+    return ids;
+  }
+
+  function showProgress() {
+    var solved = solvedIds();
+    var n = Object.keys(solved).length;
+    document.querySelectorAll("[data-progress]").forEach(function (el) {
+      var tpl = n === 1 ? el.dataset.tplOne : el.dataset.tpl;
+      el.textContent = tpl ? tpl.replace("{n}", n).replace("{m}", el.dataset.total) : "";
+      el.hidden = n === 0;
+    });
+    document.querySelectorAll("a[data-case]").forEach(function (a) {
+      a.classList.toggle("done", !!solved[a.dataset.case]);
+    });
+    var next = null, nextNum = Infinity;
+    document.querySelectorAll("a[data-case]").forEach(function (a) {
+      var num = Number(a.dataset.num);
+      if (!solved[a.dataset.case] && num < nextNum) { next = a; nextNum = num; }
+    });
+    document.querySelectorAll("[data-continue]").forEach(function (box) {
+      var slot = box.querySelector("[data-next]");
+      if (!next || !slot || n === 0) return;
+      slot.href = next.href;
+      slot.textContent = next.textContent;
+      box.hidden = false;
+    });
+  }
+
+  function setupMenu() {
+    var btn = document.querySelector(".menu-btn");
+    var panel = document.querySelector(".menu-panel");
+    if (!btn || !panel) return;
+    function set(open) {
+      if (open) panel.setAttribute("data-open", ""); else panel.removeAttribute("data-open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    btn.addEventListener("click", function () { set(!panel.hasAttribute("data-open")); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && panel.hasAttribute("data-open")) { set(false); btn.focus(); }
+    });
+  }
+
+  showProgress();
+  setupMenu();
+})();

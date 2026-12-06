@@ -27,9 +27,13 @@ const MEASURES = ["hr", "rr", "pr", "qrs", "qt", "qtc_b", "qtc_f", "axis"];
 const root = document.querySelector("[data-trainer]");
 const PREVIEW = root.dataset.mode === "preview";
 const main = root.querySelector(".tr-main");
-const navEl = root.querySelector(".tr-nav");
+const navEl = root.querySelector(".top .nav");
 const langBtn = root.querySelector(".tr-lang");
-const suffixEl = root.querySelector(".tr-brand-suffix");
+const logoEl = root.querySelector("[data-logo]");
+const progressEl = root.querySelector("[data-progress]");
+const menuBtn = root.querySelector(".menu-btn");
+const menuPanel = root.querySelector(".menu-panel");
+const SITE = JSON.parse(root.dataset.site || "{}"); // links to the site pages, by language
 const previewEl = root.querySelector(".tr-preview");
 
 // ?lang=en (a link from the English site) wins over the saved choice once, then is saved.
@@ -363,51 +367,54 @@ function parseHash() {
   return i < 0 ? [raw, null] : [raw.slice(0, i), raw.slice(i + 1)];
 }
 
+/* Header links: [key, hash or site page, views that mark it current]. */
 const NAV = [
-  ["home", "nav_home", ["home", "profile"]],
-  ["learn", "nav_learn", ["learn", "lesson"]],
-  ["practice", "nav_practice", ["practice"]],
-  ["drills", "nav_drills", ["drills", "drill"]],
-  ["library", "nav_library", ["library", "case"]],
-  ["progress", "nav_progress", ["progress"]],
+  ["nav_learn", "#learn", ["learn", "lesson"]],
+  ["nav_cases", "#cases", ["cases", "home", "profile", "library", "case", "practice", "drills", "drill"]],
+  ["nav_az", "az", []],
+  ["nav_digest", "digest", []],
 ];
-if (PREVIEW) NAV.push(["review", "nav_review", ["review"]]);
+if (PREVIEW) NAV.push(["nav_review", "#review", ["review"]]);
+
+function solvedCount() {
+  const ids = new Set(store.answers().filter((a) => a.correct === true).map((a) => a.id));
+  return ids.size;
+}
 
 function renderChrome(view) {
   document.documentElement.lang = lang;
-  suffixEl.textContent = t("brand_suffix");
+  const site = SITE[lang] || {};
+  logoEl.href = site.home || "../";
   langBtn.textContent = t("lang_switch");
   langBtn.setAttribute("aria-label", t("lang_switch_label"));
   langBtn.setAttribute("lang", lang === "ro" ? "en" : "ro");
   previewEl.hidden = !PREVIEW;
   previewEl.textContent = t("preview_note");
-  navEl.replaceChildren(
-    ...NAV.map(([href, key, views]) =>
-      h("a", { href: `#${href}`, "aria-current": views.includes(view) ? "page" : null }, icon(href), h("span", { text: t(key) })),
-    ),
-  );
-  revealNavItem(navEl.querySelector("[aria-current]"));
-  navEdges();
+  const links = () => NAV.flatMap(([key, target, views]) => {
+    const href = target.startsWith("#") ? target : site[target];
+    return href ? [h("a", { href, "aria-current": views.includes(view) ? "page" : null, text: t(key) })] : [];
+  });
+  navEl.setAttribute("aria-label", t("nav_label"));
+  navEl.replaceChildren(...links());
+  menuPanel.replaceChildren(...links(), h("a", { href: "#progress", "data-progress": "", hidden: true }));
+  menuBtn.textContent = t("nav_menu");
+  const n = solvedCount();
+  const text = t("nav_solved", n, DATA ? DATA.cases.length : Number(progressEl.dataset.total));
+  document.querySelectorAll("[data-progress]").forEach((el) => {
+    el.textContent = text;
+    el.hidden = n === 0;
+    if (view === "progress") el.setAttribute("aria-current", "page");
+    else el.removeAttribute("aria-current");
+  });
+  const foot = (k) => root.querySelector(`[data-foot="${k}"]`);
+  root.querySelector("[data-foot-text]").textContent = t("foot_text");
+  for (const k of ["privacy", "terms"]) {
+    foot(k).textContent = t(`foot_${k}`);
+    if (site[k]) foot(k).href = site[k];
+  }
+  foot("contact").textContent = t("foot_contact");
+  if (root.dataset.contact) foot("contact").href = `mailto:${root.dataset.contact}`;
 }
-
-// scroll the nav row sideways only (never the page) so an item clears the edge fades
-function revealNavItem(a) {
-  if (!a || navEl.scrollWidth <= navEl.clientWidth) return;
-  const n = navEl.getBoundingClientRect();
-  const r = a.getBoundingClientRect();
-  const pad = 52;
-  if (r.right > n.right - pad) navEl.scrollLeft += r.right - n.right + pad;
-  else if (r.left < n.left + pad) navEl.scrollLeft -= n.left + pad - r.left;
-}
-navEl.addEventListener("focusin", (e) => revealNavItem(e.target.closest("a")));
-
-function navEdges() {
-  const max = navEl.scrollWidth - navEl.clientWidth;
-  navEl.classList.toggle("is-more-left", max > 1 && navEl.scrollLeft > 1);
-  navEl.classList.toggle("is-more-right", max > 1 && navEl.scrollLeft < max - 1);
-}
-navEl.addEventListener("scroll", navEdges, { passive: true });
-window.addEventListener("resize", navEdges, { passive: true });
 
 function render(scroll = true) {
   cleanups.splice(0).forEach((fn) => {
@@ -435,6 +442,7 @@ function render(scroll = true) {
     case: viewCase,
     drills: viewDrills,
     drill: viewDrill,
+    cases: viewHome, // replaced by the case table in a later task
     library: viewLibrary,
     progress: viewProgress,
     review: viewReview,

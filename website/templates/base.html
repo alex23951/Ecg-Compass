@@ -1,4 +1,4 @@
-{% from "icons.html" import icon, mark %}{% if not fragment %}<!doctype html>
+{% from "icons.html" import icon, mark %}{% from "chrome.html" import pulse, progress_link with context %}{% if not fragment %}<!doctype html>
 <html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
@@ -17,15 +17,9 @@
 <meta property="og:description" content="{{ self.description() }}">
 <meta property="og:url" content="{{ canonical }}">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e1318" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="{{ url('static/img/icon.svg') }}" type="image/svg+xml">
-{% if preview %}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=IBM+Plex+Mono:wght@500&display=swap">
-{% else %}
 <link rel="stylesheet" href="{{ url('static/css/fonts.css') }}">
-{% endif %}
+<link rel="stylesheet" href="{{ url('static/css/base.css') }}">
 <link rel="stylesheet" href="{{ url('static/css/site.css') }}">
 {% if not fragment %}
 </head>
@@ -36,64 +30,48 @@
 {% if preview %}
 <p class="preview-banner" role="note">{{ s.free.preview_banner if c.free_launch else s.preview_banner }}</p>
 {% endif %}
-<header class="masthead">
-  <div class="wrap masthead-row">
-    <a class="brand" href="{{ link('home') }}" aria-label="{{ c.brand }}">
-      <span class="brand-tile">{{ mark() }}</span>
-      <span class="brand-name">{{ c.brand }}</span>
-    </a>
-    <nav class="nav" aria-label="Main">
-      {% block nav %}
-      {% if c.free_launch %}
-      <a href="{{ app_url() }}">{{ s.free.nav.trainer }}</a>
-      <a href="{{ link('az') }}"{% if page_key == 'az' %} aria-current="page"{% endif %}>{{ s.free.nav.az }}</a>
-      {% if has_digest %}<a href="{{ link('digest') }}"{% if page_key == 'digest' %} aria-current="{{ 'true' if issue is defined else 'page' }}"{% endif %}>{{ s.free.nav.digest }}</a>{% endif %}
-      {% else %}
-      {% if has_quiz %}<a href="{{ link('home') }}#weekly">{{ s.nav.weekly }}</a>{% endif %}
-      <a href="{{ link('home') }}#app">{{ s.nav.app }}</a>
-      <a href="{{ link('founding') }}">{{ s.nav.founding }}</a>
-      {% endif %}
-      {% endblock %}
+{% set nav_items = [
+  (app_url('#learn'), s.nav.lessons, none),
+  (app_url('#cases'), s.nav.cases, none)] %}
+{% if s.slugs.az is defined %}{% set nav_items = nav_items + [(link('az'), s.nav.az, 'az')] %}{% endif %}
+{% if has_digest %}{% set nav_items = nav_items + [(link('digest'), s.nav.digest, 'digest')] %}{% endif %}
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="{{ link('home') }}" aria-label="{{ c.brand }}">{{ pulse() }}{{ c.brand }}</a>
+    <nav class="nav" aria-label="{{ s.nav.label }}">
+      {% for href, text, key in nav_items %}
+      <a href="{{ href }}"{% if key and page_key == key %} aria-current="{{ 'true' if issue is defined else 'page' }}"{% endif %}>{{ text }}</a>
+      {% endfor %}
     </nav>
-    <a class="lang" href="{{ other_url }}" hreflang="{{ other_lang }}" lang="{{ other_lang }}" title="{{ s.other_lang_label }}">{{ icon("globe") }}{{ s.other_lang_short }}</a>
+    <div class="tools">
+      {{ progress_link(app_url('#progress')) }}
+      {% if has_search %}<a href="{{ link('search') }}">{{ s.nav.search }}</a>{% endif %}
+      <a href="{{ other_url }}" hreflang="{{ other_lang }}" lang="{{ other_lang }}" title="{{ s.other_lang_label }}">{{ s.other_lang_short }}</a>
+    </div>
+    {% if has_search %}<a class="menu-search" href="{{ link('search') }}">{{ s.nav.search }}</a>{% endif %}
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-panel">{{ s.nav.menu }}</button>
+  </div>
+  <div class="menu-panel" id="menu-panel">
+    {% for href, text, key in nav_items %}
+    <a href="{{ href }}"{% if key and page_key == key %} aria-current="{{ 'true' if issue is defined else 'page' }}"{% endif %}>{{ text }}</a>
+    {% endfor %}
+    {{ progress_link(app_url('#progress')) }}
+    <a href="{{ other_url }}" hreflang="{{ other_lang }}" lang="{{ other_lang }}">{{ s.other_lang_label }}</a>
   </div>
 </header>
 <main id="main">
 {% block main %}{% endblock %}
 </main>
-<footer class="footer">
-  <div class="wrap footer-grid">
-    <div class="footer-brand">
-      <p class="brand-name"><span class="brand-tile">{{ mark() }}</span>{{ c.brand }}</p>
-      <p class="footer-disclaimer">{{ s.footer.disclaimer }}</p>
-      {% if c.free_launch %}<p class="footer-disclaimer">{{ s.free.footer.free_line }}</p>{% endif %}
-    </div>
-    <ul class="footer-links">
-      {% if c.free_launch %}
-      <li><a href="{{ app_url() }}">{{ s.free.nav.trainer }}</a></li>
-      <li><a href="{{ link('az') }}">{{ s.free.nav.az }}</a></li>
-      <li><a href="{{ link('home') }}#about">{{ s.free.nav.about }}</a></li>
-      {% if has_digest %}<li><a href="{{ link('digest') }}">{{ s.free.nav.digest }}</a></li>{% endif %}
-      {% else %}
-      <li><a href="{{ link('founding') }}">{{ s.nav.founding }}</a></li>
-      {% endif %}
-      <li><a href="{{ link('privacy') }}">{{ s.footer.privacy }}</a></li>
-      <li><a href="{{ link('terms') }}">{{ s.footer.terms }}</a></li>
-      <li>{{ s.footer.contact }}: <span class="selectable">{{ c.contact_email }}</span></li>
-    </ul>
-    <div class="footer-small">
-      {% if c.free_launch %}
-      <p>{{ s.free.footer.credits_prefix }} {{ credits | join('; ') }}.</p>
-      <p>© {{ year }} {{ c.brand }}</p>
-      {% else %}
-      <p>{{ s.footer.credits }}</p>
-      <p>{{ f(s.footer.company) }}</p>
-      <p>© {{ year }} {{ c.company.name }}</p>
-      {% endif %}
-    </div>
+<footer class="foot">
+  <div class="wrap">
+    <span>{{ s.footer.line }}</span>
+    <a href="{{ link('privacy') }}">{{ s.footer.privacy }}</a>
+    <a href="{{ link('terms') }}">{{ s.footer.terms }}</a>
+    <a href="mailto:{{ c.contact_email }}">{{ s.footer.contact }}</a>
   </div>
 </footer>
 </div>
+<script src="{{ url('static/js/progress.js') }}" defer></script>
 <script src="{{ url('static/js/site.js') }}" defer></script>
 {% if not fragment %}
 </body>

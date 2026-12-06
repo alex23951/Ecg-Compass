@@ -1,0 +1,112 @@
+// The shared header and footer on the site and in the trainer, and the progress script.
+// Run after `python3 build.py`:  node tests/e2e_chrome.mjs
+import http from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+
+const DIST = fileURLToPath(new URL("../dist/", import.meta.url));
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
+const server = http.createServer(async (req, res) => {
+  let path = decodeURIComponent(req.url.split("?")[0]);
+  if (path.endsWith("/")) path += "index.html";
+  try {
+    const body = await readFile(join(DIST, path));
+    res.writeHead(200, { "content-type": types[extname(path)] || "application/octet-stream" });
+    res.end(body);
+  } catch { res.writeHead(404); res.end("not found"); }
+});
+await new Promise((r) => server.listen(0, r));
+const base = `http://localhost:${server.address().port}`;
+
+const browser = await chromium.launch();
+const errors = [];
+let failed = 0;
+const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) failed++; };
+async function open(url, width = 1440) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(url + ": " + e));
+  await page.goto(base + url);
+  return page;
+}
+const navTexts = (page) => page.$$eval(".top .nav a", (a) => a.map((x) => x.textContent.trim()));
+const THREE = ["Lecții", "Cazuri", "ECG de la A la Z"]; // the weekly-ECG link joins only when an issue exists
+
+// 1. Same header links on the site and in the trainer, no icons in the nav.
+const site = await open("/");
+const app = await open("/app/#cases");
+await app.waitForSelector(".top .nav a");
+const siteNav = await navTexts(site);
+check(THREE.every((x, i) => siteNav[i] === x) && siteNav.length <= 4, "site header links: " + siteNav.join(" | "));
+check(JSON.stringify(await navTexts(app)) === JSON.stringify(siteNav), "trainer header links match the site");
+for (const href of await app.$$eval(".top .nav a, [data-foot]", (a) => a.map((x) => x.getAttribute("href")).filter((h) => h && !h.startsWith("#") && !h.startsWith("mailto:")))) {
+  const r = await app.request.get(new URL(href, base + "/app/").href);
+  check(r.ok(), "trainer link resolves: " + href);
+}
+check((await site.$$("nav svg")).length === 0 && (await app.$$("nav svg")).length === 0, "no svg inside nav");
+check((await app.getAttribute(".top .logo", "href")) === "../", "trainer logo links to the site home");
+check((await app.$$(".tr-brand-suffix, .tr-nav")).length === 0, "trainer has no old brand suffix or nav");
+check((await site.$$("footer.foot")).length === 1 && (await app.$$("footer.foot")).length === 1, "footer on both");
+check((await site.textContent("footer.foot")).includes("nu înlocuiește evaluarea medicală a unui pacient"), "site footer text");
+
+// 2. Empty storage: count hidden. With one solved case: "1 din 28 rezolvate".
+check(await site.isHidden(".tools [data-progress]"), "progress hidden with empty storage");
+await site.evaluate(() => localStorage.setItem("ecggym.trainer.v1", JSON.stringify({ answers: [{ id: "isch-01", correct: true }, { id: "isch-01", correct: false }, { id: "x", correct: false }] })));
+await site.reload();
+check((await site.textContent(".tools [data-progress]")).trim() === "1 din 28 rezolvate", "site shows '1 din 28 rezolvate'");
+check(await site.isVisible(".tools [data-progress]"), "progress visible when solved");
+await app.evaluate(() => localStorage.setItem("ecggym.trainer.v1", JSON.stringify({ answers: [{ id: "isch-01", correct: true }] })));
+await app.reload();
+await app.waitForSelector(".top .nav a");
+check((await app.textContent(".tools [data-progress]")).trim() === "1 din 28 rezolvate", "trainer shows '1 din 28 rezolvate'");
+// Broken storage must not throw.
+await site.evaluate(() => localStorage.setItem("ecggym.trainer.v1", "{not json"));
+await site.reload();
+check(await site.isHidden(".tools [data-progress]"), "invalid JSON leaves count hidden");
+
+// 3. Trainer routes still render.
+for (const h of ["home", "learn", "progress", "cases", "library"]) {
+  await app.goto(base + "/app/#" + h);
+  await app.reload();
+  await app.waitForSelector(".tr-main h1, .tr-main h2");
+}
+check(true, "trainer routes render");
+
+// 4. Phone: nav hidden, menu button opens the panel, Escape closes it.
+const phone = await open("/", 390);
+check(await phone.isHidden(".top .nav"), "390px: nav hidden");
+check(await phone.isVisible(".menu-btn"), "390px: menu button visible");
+check(await phone.isHidden(".menu-panel"), "390px: panel closed");
+await phone.click(".menu-btn");
+check((await phone.getAttribute(".menu-btn", "aria-expanded")) === "true", "aria-expanded true");
+const panel = await phone.locator(".menu-panel a:visible").allInnerTexts();
+check(THREE.every((t) => panel.includes(t)), "panel has the links: " + panel.join(" | "));
+await phone.keyboard.press("Escape");
+check(await phone.isHidden(".menu-panel"), "Escape closes the panel");
+check(await phone.evaluate(() => document.activeElement === document.querySelector(".menu-btn")), "focus returns to the button");
+check(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "390px: no horizontal scroll");
+const phoneApp = await open("/app/#cases", 390);
+await phoneApp.waitForSelector(".menu-panel a", { state: "attached" });
+await phoneApp.click(".menu-btn");
+check((await phoneApp.locator(".menu-panel a:visible").count()) >= 3, "trainer menu opens at 390px");
+await phoneApp.keyboard.press("Escape");
+check(await phoneApp.isHidden(".menu-panel"), "trainer menu closes with Escape");
+
+// 5. English.
+const en = await open("/en/");
+check((await navTexts(en)).includes("ECG A to Z"), "EN header shows 'ECG A to Z'");
+check((await en.getAttribute(".tools a[hreflang]", "href")) === "../", "EN language link goes to the Romanian home");
+
+await app.goto(base + "/app/#cases");
+await app.click(".tr-lang");
+check((await app.getAttribute(".top .logo", "href")) === "../en/", "trainer logo follows the language: ../en/");
+check((await navTexts(app)).includes("ECG A to Z") && (await app.textContent(".tools [data-progress]")).trim() === "1 of 28 solved", "trainer header in English");
+
+check(errors.length === 0, "no script errors" + (errors.length ? ": " + errors.join(" | ") : ""));
+await browser.close();
+server.close();
+process.exit(failed ? 1 : 0);

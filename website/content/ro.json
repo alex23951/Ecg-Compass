@@ -9,7 +9,16 @@
     "app": "Aplicația",
     "founding": "Membri fondatori",
     "about": "Despre",
-    "signup": "Abonare gratuită"
+    "signup": "Abonare gratuită",
+    "lessons": "Lecții",
+    "cases": "Cazuri",
+    "az": "ECG de la A la Z",
+    "digest": "ECG-ul săptămânii",
+    "search": "Caută",
+    "solved": "{n} din {m} rezolvate",
+    "solved_one": "{n} din {m} rezolvate",
+    "menu": "Meniu",
+    "label": "Meniu principal"
   },
   "meta": {
     "home_title": "{brand}: locul unde exersezi ECG-uri",
@@ -241,6 +250,7 @@
     "privacy": "Confidențialitate",
     "terms": "Termeni și condiții",
     "contact": "Contact",
+    "line": "ECG Compass. Material educațional: nu înlocuiește evaluarea medicală a unui pacient.",
     "credits": "ECG-uri: PTB-XL (Wagner și colab., 2020), PhysioNet, licență CC BY 4.0.",
     "company": "{company_name} · CUI {cui} · {trade_register} · {address}"
   },

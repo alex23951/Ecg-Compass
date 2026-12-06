@@ -9,7 +9,16 @@
     "app": "The app",
     "founding": "Founding members",
     "about": "About",
-    "signup": "Free sign-up"
+    "signup": "Free sign-up",
+    "lessons": "Lessons",
+    "cases": "Cases",
+    "az": "ECG A to Z",
+    "digest": "ECG of the week",
+    "search": "Search",
+    "solved": "{n} of {m} solved",
+    "solved_one": "{n} of {m} solved",
+    "menu": "Menu",
+    "label": "Main menu"
   },
   "meta": {
     "home_title": "{brand}: the place you practice ECGs",
@@ -175,6 +184,7 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "contact": "Contact",
+    "line": "ECG Compass. Educational material: it does not replace the medical assessment of a patient.",
     "credits": "ECGs: PTB-XL (Wagner et al., 2020), PhysioNet, CC BY 4.0 licence.",
     "company": "{company_name} · Tax ID (CUI) {cui} · {trade_register} · {address}"
   },

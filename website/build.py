@@ -11,6 +11,7 @@ Needs: Python 3.10+ and Jinja2 (pip install jinja2).
 """
 import argparse
 import datetime as dt
+import html as html_lib
 import json
 import posixpath
 import re
@@ -212,6 +213,8 @@ class Site:
             "credits": self.credits(),
             "fragment": self.fragment_root and self.page_file(slug) == "index.html",
             "has_quiz": self.issue is not None,
+            "has_search": False,  # the search page arrives with its own task
+            "case_total": sum(len(m["cases"]) for m in self.case_table(lang)),
             **extra,
         }
         html = self.env.get_template(template).render(**ctx)
@@ -457,6 +460,13 @@ class Site:
                 for f in (data_dir / "signals").glob("*.json"):
                     if f.name not in kept:
                         f.unlink()
+        site_links = {l: {"home": "../" + self.strings[l]["slugs"]["home"],
+                          **{k: "../" + self.strings[l]["slugs"][k]
+                             for k in ("privacy", "terms", "az") if k in self.strings[l]["slugs"]},
+                          **({"digest": "../" + self.strings[l]["slugs"]["digest"]} if self.free and self.issues else {})}
+                      for l in LANGS}
+        html = html.replace("@@SITE@@", html_lib.escape(json.dumps(site_links), quote=True))
+        html = html.replace("@@TOTAL@@", str(len(self.app_data["cases"]["cases"])))
         for name in ("cases", "lessons"):  # the published data, with case numbers
             (data_dir / f"{name}.json").write_text(
                 json.dumps(self.app_data[name], ensure_ascii=False, separators=(",", ":")),

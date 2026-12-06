@@ -6,29 +6,38 @@
 <title>ECG Compass Trainer</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e1318" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="../static/img/icon.svg" type="image/svg+xml">
-<!-- fonts: the preview swaps this line for Google Fonts -->
 <link rel="stylesheet" href="../static/css/fonts.css">
+<link rel="stylesheet" href="../static/css/base.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <!-- trainer:start -->
-<div class="tr" data-trainer data-lang="ro" data-mode="live">
+<div class="tr" data-trainer data-lang="ro" data-site="@@SITE@@" data-mode="live">
   <p class="tr-preview" role="note" hidden></p>
-  <header class="tr-head">
-    <div class="tr-wrap tr-head-row">
-      <a class="tr-brand" href="#home">
-        <svg viewBox="0 0 40 24" aria-hidden="true"><path d="M1 15h9l3-4 3 4h3l3-13 4 21 3-8h11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
-        <span class="tr-brand-name">ECG Compass</span>
-        <span class="tr-brand-suffix"></span>
-      </a>
-      <nav class="tr-nav" aria-label="Trainer"></nav>
-      <button class="tr-lang" type="button"></button>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="../" data-logo><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><path d="M1 15h4V3h7v12h11" fill="none" stroke="#c4302b" stroke-width="2.2"/></svg>ECG Compass</a>
+      <nav class="nav" aria-label="Trainer"></nav>
+      <div class="tools">
+        <a href="#progress" data-progress hidden data-total="@@TOTAL@@" data-tpl-one="" data-tpl=""></a>
+        <button class="tr-lang" type="button"></button>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-panel"></button>
     </div>
+    <div class="menu-panel" id="menu-panel"></div>
   </header>
   <main class="tr-wrap tr-main" tabindex="-1"><p class="tr-msg">Se încarcă…</p></main>
+  <footer class="foot">
+    <div class="wrap">
+      <span data-foot-text></span>
+      <a data-foot="privacy" href="../"></a>
+      <a data-foot="terms" href="../"></a>
+      <a data-foot="contact" href="mailto:"></a>
+    </div>
+  </footer>
 </div>
+<script src="../static/js/progress.js" defer></script>
 <script type="module" src="js/main.js"></script>
 <!-- trainer:end -->
 </body>
