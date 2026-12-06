@@ -171,6 +171,7 @@ check((await cs.$$eval("main .crumbs .nums a", (a) => a.map((x) => x.textContent
 check((await cs.getAttribute("main .crumbs .nums a.cur", "aria-current")) === "page" && (await cs.textContent("main .crumbs .nums a.cur")) === "12", "current case is a.cur");
 check((await cs.$$eval("main .crumbs .nums a.done", (a) => a.map((x) => x.textContent))).join(",") === "13", "solved case is a.done");
 check(/PTB-XL/.test(await cs.textContent("main .vw .credit")), "source credit under the figure");
+check((await cs.textContent("main .vw .credit .vw-scale")) === "25\u00a0mm/s, 10\u00a0mm/mV.", "paper speed and gain stated under the figure");
 check((await cs.$$eval("main .answers .answer .k", (k) => k.map((x) => x.textContent))).join("") === "ABCD", "4 answer tiles with letter discs A-D");
 // nothing of the answer before answering: no verdict, no tile state, no tag text, no explanation, no marks
 check(!/\bInterpretare\b/.test(await cs.textContent("main")) && (await afterLabels(cs)).length === 0, "no Interpretare before answering");
@@ -234,6 +235,7 @@ await cs.click("main .vw button:text-is('Evidențiază derivațiile')");
 // gain redraws the paper
 await cs.click("main .vw button[aria-label='20 mm/mV']");
 check((await cs.getAttribute("main .vw button[aria-label='20 mm/mV']", "aria-pressed")) === "true" && (await cs.getAttribute("main .vw button[aria-label='10 mm/mV']", "aria-pressed")) === "false" && (await paperNow()) !== hlOn, "Amplificare 20 redraws the ECG and presses 20");
+check((await cs.textContent("main .vw .credit .vw-scale")) === "25\u00a0mm/s, 20\u00a0mm/mV.", "the stated gain follows the buttons");
 await cs.click("main .vw button[aria-label='10 mm/mV']");
 await cs.locator("main .concl").scrollIntoViewIfNeeded();
 await cs.screenshot({ path: process.env.CASE_SHOT || "/tmp/case-1440.png" });

@@ -506,10 +506,13 @@ function makeViewer(c, { look = [], revealed = false, calipers = "off", span = 0
   const zoomFit = segBtn(t("tool_fit"), { "aria-pressed": String(st.zoom === ZOOMS[0]), onclick: () => setZoom(ZOOMS[0]) });
   zoomOut.disabled = st.zoom <= ZOOMS[0];
 
+  // paper speed and gain, stated under the tracing and kept in step with the gain buttons
+  const scale = h("span", { class: "vw-scale", text: t("ecg_scale", st.gain) });
   const gainBtns = [5, 10, 20].map((g) => [g, segBtn(String(g), { "aria-label": `${g} mm/mV`, "aria-pressed": String(g === st.gain),
     onclick: () => {
       st.gain = g;
       gainBtns.forEach(([k, b]) => pressed(b, k === g));
+      scale.textContent = t("ecg_scale", g);
       view?.setGain(g);
     } })]);
 
@@ -553,7 +556,7 @@ function makeViewer(c, { look = [], revealed = false, calipers = "off", span = 0
         h("div", { class: "right" }, tools, hlBtn, annBtn)),
       hint,
       host),
-    h("p", { class: "credit", text: creditLine(c) }),
+    h("p", { class: "credit" }, scale, " ", creditLine(c)),
     strip && h("p", { class: "small vw-rotate", text: t("rotate_hint") }),
   );
 

@@ -133,6 +133,7 @@ main{padding-bottom:64px}
 .seg button + button{border-left:1px solid var(--line-2)}
 .seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
 .seg button:disabled{opacity:.45;cursor:default}
+.seg button:focus-visible{outline-offset:-3px;border-radius:5px}
 .toolbar .right{margin-left:auto;display:flex;gap:8px}
 .credit{margin-top:8px;font-size:.8125rem;color:var(--muted)}
 
