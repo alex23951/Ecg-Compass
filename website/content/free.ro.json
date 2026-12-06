@@ -14,130 +14,26 @@
     "az": "ECG de la A la Z"
   },
   "home": {
-    "title": "Locul unde exersezi ECG-uri. Gratuit.",
-    "lead": "ECG-uri reale de citit, cu răspunsul explicat pas cu pas de un cardiolog cu pregătire în electrofiziologie. Fără cont, fără plată, direct din browser.",
-    "cta_trainer": "Începe să exersezi",
-    "cta_digest": "ECG-ul săptămânii",
-    "hero_note": "Versiune beta: adăugăm module noi pe măsură ce sunt verificate.",
-    "basics_eyebrow": "Pentru începători",
-    "basics_heading": "Citește primul tău ECG, pas cu pas",
-    "basics_intro": "Opt pași scurți, în ordinea în care se citește orice ECG. Pe trasee reale, săgeți și etichete îți arată unde să te uiți și ce înseamnă ce vezi.",
-    "basics_points": [
-      "Săgeți, etichete și intervale marcate pe ECG-uri reale",
-      "Un pas pe lecție, câteva minute fiecare",
-      "Întrebări scurte la fiecare pas"
-    ],
-    "basics_cta": "Începe modulul pentru începători",
-    "basics_all": "Toate lecțiile",
-    "basics_figure_alt": "O bătaie pe hârtie ECG, cu săgeți spre unda P, complexul QRS, punctul J și unda T, și cu intervalele PR și QT marcate.",
-    "steps_cta": "Învață cei 8 pași pe ECG-uri marcate",
-    "weekly_heading": "ECG-ul săptămânii, nr. {n}",
-    "weekly_intro": "Un traseu real, patru variante și răspunsul explicat pas cu pas. Un ECG nou în fiecare săptămână.",
-    "weekly_cta": "Toate numerele",
-    "trainer_eyebrow": "Antrenorul ECG · beta",
-    "trainer_heading": "Exersează, nu doar privi.",
-    "trainer_intro": "Cursurile îți arată traseele. Aici le citești tu: alegi diagnosticul, măsori pe hârtie la scară reală și primești imediat explicația.",
-    "modules_heading": "Ce poți exersa acum",
-    "module_count": "{n} ECG-uri",
-    "trainer_cta": "Deschide antrenorul",
-    "features": [
-      {
-        "title": "ECG-uri reale, explicate",
-        "text": "Trasee din baze de date deschise, cu licență. Fiecare răspuns și fiecare explicație sunt verificate de medic înainte de publicare."
-      },
-      {
-        "title": "Compas digital și exerciții de măsurare",
-        "text": "PR, QRS, QT și QTc, axul QRS. Măsori direct pe traseu și vezi cât de aproape ai fost de valoarea de referință."
-      },
-      {
-        "title": "Repetiție spațiată",
-        "text": "Revezi fiecare ECG exact când ești pe cale să-l uiți. Zece minute pe zi ajung."
-      },
-      {
-        "title": "Pacemaker și stimulare cardiacă",
-        "text": "Spike-uri, captură, moduri de stimulare. Ce lipsește din majoritatea cursurilor, explicat de un electrofiziolog."
-      }
-    ],
-    "privacy_line": "Progresul tău rămâne în acest browser. Nu cerem cont, email sau alte date personale.",
-    "who_eyebrow": "Pentru cine",
-    "who_heading": "Pentru cei care citesc ECG-uri în gardă, pe secție sau pe ambulanță",
-    "who": [
-      "Studenți la medicină",
-      "Asistenți medicali",
-      "Paramedici",
-      "Medici rezidenți",
-      "Medici specialiști"
-    ],
-    "faq": [
-      {
-        "q": "Cât costă?",
-        "a": "Nimic. Antrenorul ECG și ECG-ul săptămânii sunt gratuite și nu au nevoie de cont."
-      },
-      {
-        "q": "Ce date păstrați despre mine?",
-        "a": "Niciuna. Nu avem formulare și nici conturi. Progresul din antrenor se salvează doar în browserul tău și îl poți șterge oricând."
-      },
-      {
-        "q": "Pot trimite ECG-ul meu sau al unui pacient?",
-        "a": "Nu. Conținutul este exclusiv educațional și nu înlocuiește consultul medical. Pentru un ECG real, adresează-te medicului curant."
-      },
-      {
-        "q": "Primesc credite EMC?",
-        "a": "Nu, deocamdată nu."
-      },
-      {
-        "q": "Am găsit o greșeală. Cui îi spun?",
-        "a": "Scrie-ne la {email}, cu codul cazului afișat în antrenor. Corectăm repede."
-      }
-    ],
-    "stats": [
-      "{cases} ECG-uri reale",
-      "{dx} diagnostice explicate",
-      "Verificat de un electrofiziolog",
-      "Gratuit, fără cont"
-    ],
-    "chips_label": "Începe direct cu:",
-    "steps_eyebrow": "Metoda",
-    "steps_heading": "Citește fiecare ECG în aceeași ordine",
-    "steps_intro": "Antrenorul te obișnuiește cu citirea sistematică folosită în clinicile din România: aceiași pași, în aceeași ordine, la fiecare traseu.",
-    "steps": [
-      [
-        "Ritm",
-        "Sinusal sau nu? Regulat sau neregulat?"
-      ],
-      [
-        "Frecvență",
-        "Câte complexe pe minut? Bradicardie, normal, tahicardie."
-      ],
-      [
-        "Ax QRS",
-        "Normal, deviat la stânga sau la dreapta."
-      ],
-      [
-        "Unda P și intervalul PR",
-        "Există unde P? Fiecare e urmată de un QRS? PR normal, scurt sau alungit?"
-      ],
-      [
-        "Complexul QRS",
-        "Îngust sau larg? Bloc de ramură, hipertrofie, unde Q?"
-      ],
-      [
-        "Segmentul ST și unda T",
-        "Supra- sau subdenivelare ST, unde T negative, modificări în oglindă."
-      ],
-      [
-        "QT și QTc",
-        "Măsurat și corectat pentru frecvență."
-      ],
-      [
-        "Concluzie",
-        "Totul într-un rând, ca în foaia de observație."
-      ]
-    ],
-    "az_eyebrow": "ECG de la A la Z",
-    "az_heading": "Fiecare diagnostic, pe scurt",
-    "az_intro": "Criteriile, capcanele și un ECG real de exersat pentru fiecare diagnostic din antrenor.",
-    "az_cta": "Deschide lista"
+    "intro": "ECG-uri reale de citit, cu interpretarea scrisă de un cardiolog cu pregătire în electrofiziologie. Gratuit și fără cont.",
+    "continue_label": "Continuă",
+    "continue_text": "Ai rezolvat {n} din {total} de cazuri. Următorul este {link}.",
+    "continue_case": "Cazul {num}",
+    "steps_label": "Citește un ECG pas cu pas",
+    "steps_sub": "8 lecții scurte, pentru început",
+    "cases_label": "Cazuri",
+    "cases_sub": "Alegi diagnosticul, apoi citești interpretarea.",
+    "cases_note": "Bifa arată ce ai rezolvat. Progresul rămâne doar în acest browser.",
+    "az_label": "ECG de la A la Z",
+    "az_sub": "Criteriile și capcanele fiecărui diagnostic",
+    "az_examples": "De exemplu:",
+    "weekly_label": "ECG-ul săptămânii",
+    "weekly_sub": "Un traseu nou în fiecare săptămână",
+    "weekly_line": "Nr. {n}. {prompt}",
+    "weekly_try": "Încearcă-l",
+    "weekly_all": "Numerele anterioare",
+    "measure_label": "Măsurători",
+    "measure_text": "PR, QRS, QT și axul, măsurate cu compasul direct pe traseu.",
+    "measure_cta": "Exersează măsurătorile"
   },
   "digest": {
     "eyebrow": "ECG-ul săptămânii",

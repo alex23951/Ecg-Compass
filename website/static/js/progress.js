@@ -33,7 +33,8 @@
       var slot = box.querySelector("[data-next]");
       if (!next || !slot || n === 0) return;
       slot.href = next.href;
-      slot.textContent = next.textContent;
+      slot.textContent = slot.dataset.tpl ? slot.dataset.tpl.replace("{num}", next.textContent) : next.textContent;
+      box.querySelectorAll("[data-n]").forEach(function (el) { el.textContent = n; });
       box.hidden = false;
     });
   }

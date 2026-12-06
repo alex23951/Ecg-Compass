@@ -28,7 +28,8 @@ LANGS = ["ro", "en"]
 UPDATED = "2026-10-12"
 UPDATED_FREE = "2026-11-03"
 DIGEST_SLUGS = {"ro": "ecg-saptamanii/", "en": "en/ecg-of-the-week/"}
-AZ_SAMPLE = {"AF", "AFL", "LBBB", "RBBB", "STEMI_INF", "WPW", "CHB", "MOBITZ1", "VT", "LVH"}
+# The three diagnoses named on the home page.
+AZ_EXAMPLES = ("MOBITZ1", "AFL", "STEMI_INF")
 AZ_SLUGS = {"ro": "ecg-a-z/", "en": "en/ecg-a-z/"}
 
 
@@ -61,6 +62,12 @@ def strip_accents(text):
 def fill(text, values):
     """Replace {name} placeholders without tripping over other braces."""
     return re.sub(r"\{(\w+)\}", lambda m: str(values.get(m.group(1), m.group(0))), text)
+
+
+def step_name(title):
+    """"Pasul 4: unda P" -> "Unda P" (the list shows the step number beside it)."""
+    name = re.sub(r"^(Pasul|Step) \d+:\s*", "", title)
+    return name[:1].upper() + name[1:]
 
 
 def load_issues(config, preview):
@@ -414,12 +421,17 @@ class Site:
         for lang in LANGS:
             if self.free:
                 az = self.build_az(lang)
-                sample = [e["name"] for e in az if e["key"] in AZ_SAMPLE]
                 basics = self.basics(lang)
+                by_key = {e["key"]: e for e in az}
+                examples = [by_key[k] for k in AZ_EXAMPLES if k in by_key]
                 self.render("home_free.html", lang, "home", quiz=self.quiz(lang),
-                            trace_json=trace_json, modules=self.modules(lang),
-                            totals=self.totals(), az_sample=sample, basics=basics,
-                            basics_by_step={b["step"]: b for b in basics if b.get("step")})
+                            trace_json=trace_json, case_table=self.case_table(lang),
+                            intro_lesson=next((b for b in basics if not b["step"]), None),
+                            lesson_steps=sorted(({**b, "title": step_name(b["title"])}
+                                                for b in basics if b["step"]), key=lambda b: b["step"]),
+                            az_letters=sorted({strip_accents(e["name"][0]).upper() for e in az}),
+                            az_examples=examples,
+                            weekly_slug=(DIGEST_SLUGS[lang] + self.issues[0]["folder"].name + "/") if self.issues else "")
                 self.build_digest(lang)
             else:
                 self.render("home.html", lang, "home", quiz=self.quiz(lang), trace_json=trace_json)
