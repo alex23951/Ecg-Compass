@@ -17,7 +17,7 @@
   </div>
 
   <div class="row">
-    <div class="label">{{ fh.steps_label }}<span class="sub">{{ fh.steps_sub }}</span></div>
+    <div class="label">{{ fh.steps_label }}<span class="sub">{{ f(fh.steps_sub, n=lesson_steps | length + (1 if intro_lesson else 0)) }}</span></div>
     <div>
       {% if intro_lesson %}<p><a href="{{ app_url('#lesson-' + intro_lesson.id) }}">{{ intro_lesson.title }}</a></p>{% endif %}
       <ol class="steps">

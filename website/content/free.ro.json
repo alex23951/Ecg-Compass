@@ -2,9 +2,9 @@
   "_note": "Textele site-ului gratuit (free_launch: true în site.config.json). Urmează trainer/STYLE-RO.md.",
   "meta": {
     "home_title": "{brand}: exersează ECG-uri, gratuit",
-    "home_description": "ECG-uri reale de citit, cu explicații verificate de un cardiolog cu pregătire în electrofiziologie, compas digital și repetiție spațiată. Gratuit, fără cont, în română și engleză.",
+    "home_description": "ECG-uri reale de citit, cu explicații verificate de un cardiolog cu pregătire în electrofiziologie, compas digital și recapitulări programate. Gratuit, fără cont, în română și engleză.",
     "digest_title": "ECG-ul săptămânii · {brand}",
-    "digest_description": "În fiecare săptămână: un ECG real de citit, trei studii noi pe scurt și un sfat pentru asistenți medicali."
+    "digest_description": "În fiecare săptămână: un ECG real de citit, trei studii noi pe scurt și un sfat pentru asistenți medicali și paramedici."
   },
   "preview_banner": "Previzualizare a site-ului gratuit. Textele marcate „ciornă” așteaptă verificarea medicului.",
   "nav": {
@@ -17,9 +17,9 @@
     "intro": "ECG-uri reale de citit, cu interpretarea scrisă de un cardiolog cu pregătire în electrofiziologie. Gratuit și fără cont.",
     "continue_label": "Continuă",
     "continue_text": "Ai rezolvat {n} din {total} de cazuri. Următorul este {link}.",
-    "continue_case": "Cazul {num}",
+    "continue_case": "cazul {num}",
     "steps_label": "Citește un ECG pas cu pas",
-    "steps_sub": "8 lecții scurte, pentru început",
+    "steps_sub": "{n} lecții scurte, pentru începători",
     "cases_label": "Cazuri",
     "cases_sub": "Alegi diagnosticul, apoi citești interpretarea.",
     "cases_note": "Bifa arată ce ai rezolvat. Progresul rămâne doar în acest browser.",
@@ -36,20 +36,20 @@
     "measure_cta": "Exersează măsurătorile"
   },
   "digest": {
-    "heading": "Un ECG pe săptămână, plus ce s-a publicat important",
+    "heading": "Un ECG pe săptămână și cele mai importante studii noi",
     "intro": "În fiecare număr: un ECG real de citit, trei studii noi rezumate în două minute și un sfat practic pentru asistenți medicali și paramedici.",
     "empty": "Primul număr apare în curând.",
     "issue_title": "Nr. {n}",
     "open": "Deschide",
     "back": "Toate numerele",
     "ecg_heading": "ECG-ul",
-    "practice": "Pentru practică",
-    "read_source": "Articolul",
+    "practice": "În practică",
+    "read_source": "Citește articolul",
     "sample_tag": "număr de probă",
-    "sample_note": "Număr de probă, neverificat încă de medic. Apare doar în previzualizare.",
-    "ai_note": "Rezumatele de studii sunt redactate cu ajutorul AI și verificate de medic, cu link spre sursă.",
+    "sample_note": "Număr de probă, încă neverificat de medic. Apare doar în previzualizare.",
+    "ai_note": "Rezumatele studiilor sunt scrise cu ajutorul AI și verificate de medic; fiecare are link spre sursă.",
     "papers_label": "Studiile săptămânii",
-    "tip_label": "Pentru asistenți"
+    "tip_label": "Pentru asistenți și paramedici"
   },
   "footer": {
     "free_line": "Proiect educațional gratuit, realizat de un medic cardiolog cu pregătire în electrofiziologie.",
@@ -88,15 +88,15 @@
     "faq": [
       {
         "q": "Cât costă?",
-        "a": "Nimic. Antrenorul ECG și ECG-ul săptămânii sunt gratuite și nu au nevoie de cont."
+        "a": "Nimic. Cazurile, lecțiile și ECG-ul săptămânii sunt gratuite și nu cer cont."
       },
       {
         "q": "Ce date păstrați despre mine?",
-        "a": "Niciuna. Nu avem formulare și nici conturi. Progresul din antrenor se salvează doar în browserul tău și îl poți șterge oricând."
+        "a": "Niciuna. Nu avem formulare și nici conturi. Progresul se salvează doar în browserul tău și îl poți șterge oricând."
       },
       {
         "q": "Pot trimite ECG-ul meu sau al unui pacient?",
-        "a": "Nu. Conținutul este exclusiv educațional și nu înlocuiește consultul medical. Pentru un ECG real, adresează-te medicului curant."
+        "a": "Nu. Site-ul este doar educațional și nu interpretează ECG-uri personale sau ale pacienților."
       },
       {
         "q": "Primesc credite EMC?",
@@ -104,14 +104,14 @@
       },
       {
         "q": "Am găsit o greșeală. Cui îi spun?",
-        "a": "Scrie-ne la {email}, cu codul cazului afișat în antrenor. Corectăm repede."
+        "a": "Scrie-ne la {email} și spune-ne numărul cazului, de exemplu „Cazul 12”. Corectăm repede."
       }
     ],
     "privacy_line": "Progresul tău rămâne în acest browser. Nu cerem cont, email sau alte date personale.",
     "faq_label": "Întrebări frecvente"
   },
   "sources": {
-    "intro": "Fiecare ECG de pe site vine dintr-o bază de date deschisă, cu licența ei. Sursa fiecărui traseu este afișată lângă el.",
+    "intro": "Toate ECG-urile de pe site provin din baze de date deschise, fiecare cu licența ei. Sursa fiecărui traseu este trecută lângă el.",
     "label": "Bazele de date"
   }
 }

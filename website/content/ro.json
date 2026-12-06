@@ -57,7 +57,7 @@
     "done_title": "Verifică-ți emailul",
     "done_text": "Ți-am trimis un link de confirmare. După ce confirmi, primești ghidul ECG de buzunar. Nu-l găsești? Uită-te în Spam sau în Promoții.",
     "done_title_founding": "Locul e rezervat",
-    "done_text_founding": "Mulțumim! Confirmă adresa din emailul pe care ți l-am trimis. Îți scriem când se deschide beta, cu linkul de acces.",
+    "done_text_founding": "Mulțumim. Confirmă adresa din emailul pe care ți l-am trimis. Îți scriem când se deschide beta, cu linkul de acces.",
     "done_title_known": "Ești deja pe listă",
     "done_text_known": "Ți-am actualizat datele. Următorul ECG ajunge în inbox ca de obicei.",
     "preview_done": "Previzualizare: în versiunea publică, aici se trimite formularul. Acum nu s-a trimis nimic."
@@ -263,7 +263,7 @@
     "label": "Caută un diagnostic, o lecție sau un ECG al săptămânii",
     "placeholder": "de ex. fibrilație, bloc, STEMI",
     "groups": {"dx": "Diagnostice", "lesson": "Lecții", "digest": "ECG-ul săptămânii"},
-    "none_before": "Nimic găsit pentru „{q}”. Încearcă alt cuvânt sau caută în ",
+    "none_before": "Nu am găsit nimic pentru „{q}”. Încearcă alt cuvânt sau caută în ",
     "none_after": ".",
     "count": "{n} rezultate",
     "count_one": "1 rezultat",

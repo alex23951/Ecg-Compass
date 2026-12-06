@@ -59,7 +59,7 @@ await page.selectOption("#hero-role", "nurse");
 await page.check("#hero-consent");
 await page.click('form[data-kind="newsletter"] button[type="submit"]');
 await page.waitForSelector(".form-done:not([hidden])");
-check((await page.textContent(".form-done-title")).includes("Verificați-vă emailul"), "RO sign-up shows 'check your inbox'");
+check((await page.textContent(".form-done-title")).includes("Verifică-ți emailul"), "RO sign-up shows 'check your inbox'");
 const doi = brevoCalls.find((c) => c.url.endsWith("doubleOptinConfirmation"));
 check(doi && doi.body.email === "ana@example.ro" && doi.body.attributes.EMAIL_VERSION === "nurse", "Brevo got the double opt-in with the nurse version");
 

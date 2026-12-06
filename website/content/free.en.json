@@ -1,10 +1,10 @@
 {
   "_note": "Text for the free site (free_launch: true in site.config.json).",
   "meta": {
-    "home_title": "{brand}: practice ECGs, free",
-    "home_description": "Real ECGs to read, with explanations checked by a cardiologist trained in electrophysiology, digital calipers and spaced repetition. Free, no account, in English and Romanian.",
+    "home_title": "{brand}: practise ECGs, free",
+    "home_description": "Real ECGs to read, with explanations checked by a cardiologist trained in electrophysiology, digital calipers and scheduled reviews. Free, no account, in English and Romanian.",
     "digest_title": "ECG of the week · {brand}",
-    "digest_description": "Every week: a real ECG to read, three new papers in brief and a tip for nurses."
+    "digest_description": "Every week: a real ECG to read, three new papers in brief and a tip for nurses and paramedics."
   },
   "preview_banner": "Preview of the free site. Text marked \"draft\" is waiting for the doctor's check.",
   "nav": {
@@ -17,9 +17,9 @@
     "intro": "Real ECGs to read, with the interpretation written by a cardiologist trained in electrophysiology. Free, no account.",
     "continue_label": "Continue",
     "continue_text": "You've solved {n} of {total} cases. Next is {link}.",
-    "continue_case": "Case {num}",
+    "continue_case": "case {num}",
     "steps_label": "Read an ECG step by step",
-    "steps_sub": "8 short lessons, to start",
+    "steps_sub": "{n} short lessons for beginners",
     "cases_label": "Cases",
     "cases_sub": "Pick the diagnosis, then read the interpretation.",
     "cases_note": "A tick shows what you've solved. Progress stays only in this browser.",
@@ -36,7 +36,7 @@
     "measure_cta": "Practise the measurements"
   },
   "digest": {
-    "heading": "One ECG a week, plus the papers that matter",
+    "heading": "One ECG a week and the most important new papers",
     "intro": "Every issue: a real ECG to read, three new papers summed up in two minutes and a practical tip for nurses and paramedics.",
     "empty": "The first issue is coming soon.",
     "issue_title": "No. {n}",
@@ -44,12 +44,12 @@
     "back": "All issues",
     "ecg_heading": "The ECG",
     "practice": "In practice",
-    "read_source": "The paper",
+    "read_source": "Read the paper",
     "sample_tag": "sample issue",
     "sample_note": "Sample issue, not yet checked by the doctor. It appears only in the preview.",
-    "ai_note": "Paper summaries are drafted with the help of AI and checked by a doctor, with a link to the source.",
+    "ai_note": "Paper summaries are drafted with the help of AI and checked by a doctor; each links to its source.",
     "papers_label": "This week's studies",
-    "tip_label": "For nurses"
+    "tip_label": "For nurses and paramedics"
   },
   "footer": {
     "free_line": "A free educational project by a cardiologist trained in electrophysiology.",
@@ -57,9 +57,9 @@
   },
   "az": {
     "title": "ECG A to Z · {brand}",
-    "description": "ECG diagnoses in brief: criteria, pitfalls and a real ECG to practice on for each. Checked by a cardiologist trained in electrophysiology.",
+    "description": "ECG diagnoses in brief: criteria, pitfalls and a real ECG to practise on for each. Checked by a cardiologist trained in electrophysiology.",
     "heading": "ECG diagnoses, in brief",
-    "intro": "For each diagnosis: what you see at a glance, the criteria and the pitfalls. Then practice on a real ECG.",
+    "intro": "For each diagnosis: what you see at a glance, the criteria and the pitfalls. Then practise on a real ECG.",
     "search": "Search for a diagnosis",
     "search_placeholder": "e.g. block, STEMI, flutter",
     "none": "No diagnosis matches your search.",
@@ -88,15 +88,15 @@
     "faq": [
       {
         "q": "What does it cost?",
-        "a": "Nothing. The ECG trainer and the ECG of the week are free and need no account."
+        "a": "Nothing. The cases, the lessons and the ECG of the week are free and need no account."
       },
       {
         "q": "What data do you keep about me?",
-        "a": "None. There are no forms and no accounts. Your progress in the trainer is saved only in your browser, and you can clear it at any time."
+        "a": "None. There are no forms and no accounts. Your progress is saved only in your browser, and you can clear it at any time."
       },
       {
         "q": "Can I send you my own ECG or a patient's?",
-        "a": "No. The content is for education only and doesn't replace medical care. For a real ECG, please see your own doctor."
+        "a": "No. The site is for education only and does not read personal or patients' ECGs."
       },
       {
         "q": "Do I get CME credits?",
@@ -104,14 +104,14 @@
       },
       {
         "q": "I found a mistake. Who do I tell?",
-        "a": "Email us at {email} with the case code shown in the trainer. We fix things quickly."
+        "a": "Email us at {email} and tell us the case number, for example “Case 12”. We fix things quickly."
       }
     ],
     "privacy_line": "Your progress stays in this browser. We ask for no account, email or other personal data.",
     "faq_label": "Questions"
   },
   "sources": {
-    "intro": "Every ECG on the site comes from an open database, under its own licence. The source of each tracing is shown beside it.",
+    "intro": "Every ECG on the site comes from an open database, each under its own licence. The source of each tracing is given beside it.",
     "label": "Databases"
   }
 }

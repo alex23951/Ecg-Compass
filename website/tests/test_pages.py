@@ -74,3 +74,20 @@ def test_about_and_sources(dist):
             assert "PTB-XL" in html
         else:
             assert "class=\"sq\"" in html
+
+
+def test_home_lesson_count_is_true(dist):
+    """The steps row says how many lessons it lists (the intro plus the 8 steps)."""
+    for slug, word in (("", "lecții"), ("en/", "lessons")):
+        html = (dist / slug / "index.html").read_text(encoding="utf-8")
+        said = re.search(r'<span class="sub">(\d+) (?:short )?' + word, html)
+        if not said:  # the paid home has no lesson list
+            continue
+        assert int(said.group(1)) == len(re.findall(r'href="[^"]*#lesson-', html)), slug
+
+
+def test_sample_note_reads_once(dist):
+    """A sample digest issue says "număr de probă" once, not as a tag and again in the note."""
+    for page in (dist / "ecg-saptamanii").glob("*/index.html") if (dist / "ecg-saptamanii").exists() else []:
+        main = page.read_text(encoding="utf-8").split('<footer class="foot">')[0]
+        assert main.lower().count("număr de probă") <= 1, page

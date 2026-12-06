@@ -131,7 +131,7 @@ const found = await srch.$$eval("#search-results li a", (a) => a.map((x) => x.te
 check(found.includes("Fibrilație atrială"), "search 'fibrilatie' lists Fibrilație atrială");
 check((await srch.textContent("#search-results h2")).trim() === "Diagnostice", "results grouped under 'Diagnostice'");
 await srch.fill("#search-q", "isch-01");
-check((await srch.textContent("#search-results")).includes("Nimic găsit pentru „isch-01”"), "empty state names the query");
+check((await srch.textContent("#search-results")).includes("Nu am găsit nimic pentru „isch-01”"), "empty state names the query");
 const pre = await open("/cauta/?q=stemi");
 await pre.waitForSelector("#search-results li");
 check((await pre.inputValue("#search-q")) === "stemi", "?q= prefills the input");

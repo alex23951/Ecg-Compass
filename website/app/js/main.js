@@ -778,7 +778,7 @@ function viewLearn() {
       h("h1", { text: t("nav_learn") }),
       tier() && h("p", { class: "meta", text: t("learn_profile", tx(tier().name)) }))),
     basics.length > 0 && h("div", { class: "row", "data-course": "basics" },
-      h("h2", { class: "label" }, t("learn_steps_label"), h("span", { class: "sub", text: t("learn_steps_sub", steps.length) })),
+      h("h2", { class: "label" }, t("learn_steps_label"), h("span", { class: "sub", text: t("learn_steps_sub", basics.length) })),
       h("div", null,
         intro && h("p", null, link(intro, stepName(tx(intro.title)))),
         h("ol", { class: "steps" }, steps.map((l) =>
@@ -1374,10 +1374,11 @@ function reportForm(c) {
   // Live site without a database: no form, no stored data, just an email link.
   const contact = root.dataset.contact;
   if (!PREVIEW && contact) {
-    const subject = encodeURIComponent(`${t("report_error")}: ${c.id}`);
+    // the case number for the reader, the internal code for the owner
+    const subject = encodeURIComponent(t("report_subject", c.num, c.id));
     return h("p", { class: "cap report" }, t("report_by_email"), " ",
       h("a", { href: `mailto:${contact}?subject=${subject}`, text: contact }),
-      ` (${t("report_case_id")}: ${c.id}).`);
+      ` ${t("report_case_id", c.num, c.id)}.`);
   }
   const ta = h("textarea", { rows: "3", placeholder: t("report_placeholder"), "aria-label": t("report_error") });
   const msg = h("span", { class: "cap", "aria-live": "polite" });
@@ -1639,7 +1640,7 @@ function drillDone() {
   const recent = store.drills().slice(-d.items.length);
   const ok = recent.filter((r) => r.ok).length;
   put(doneView(t("drill_session", ok, recent.length), null,
-    h("a", { class: "btn", href: "#drills", text: t("nav_drills") }),
+    h("a", { class: "btn", href: "#drills", text: t("drills_back") }),
     h("button", { type: "button", class: "btn", text: t("session_more"),
       onclick: () => {
         drill = null;
@@ -1755,7 +1756,8 @@ function viewProgress() {
       h("h2", { class: "label", text: t("progress_label_cases") }),
       h("div", null,
         h("p", { class: "lead", text: t("nav_solved", solved.size, mine.length) }),
-        streak > 0 && h("p", { text: t("home_streak", streak) }),
+        // one day is not yet a run of days
+        streak > 1 && h("p", { text: t("home_streak", streak) }),
         h("table", { class: "cases" }, themes),
         h("p", null, h("a", { href: "#cases", text: t("progress_open_cases") })))),
     lessons.length > 0 && h("div", { class: "row", "data-progress-row": "lessons" },
