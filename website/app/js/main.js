@@ -324,9 +324,14 @@ const NAV = [
 ];
 if (PREVIEW) NAV.push(["nav_review", "#review", ["review"]]);
 
+// Cases answered correctly at least once, counting only cases this build publishes
+// (an answer saved for a case that was later withdrawn must not inflate the count).
+function solvedSet() {
+  const published = new Set((DATA ? DATA.cases : []).map((c) => c.id));
+  return new Set(store.answers().filter((a) => a.correct === true && published.has(a.id)).map((a) => a.id));
+}
 function solvedCount() {
-  const ids = new Set(store.answers().filter((a) => a.correct === true).map((a) => a.id));
-  return ids.size;
+  return solvedSet().size;
 }
 
 function renderChrome(view) {
@@ -647,7 +652,7 @@ function viewCases() {
   const pool = practicePool(null);
   const planDue = Math.min(pool.filter((c) => isDue(cards[c.id], now)).length, SESSION_MAX);
   const planNew = Math.min(pool.filter((c) => !cards[c.id]).length, SESSION_NEW, SESSION_MAX - planDue);
-  const solved = new Set(store.answers().filter((a) => a.correct === true).map((a) => a.id));
+  const solved = solvedSet();
   const mine = ORDER.filter((c) => shown(c) && c.num != null);
   const next = mine.filter((c) => !solved.has(c.id)).sort((a, b) => a.num - b.num)[0];
   const started = solved.size > 0 || Object.keys(cards).length > 0;
@@ -1279,8 +1284,9 @@ function findingsList(c, onFinding) {
   return [h("ol", { class: "findings" }, items)];
 }
 
-/* What a case teaches once it is answered, as rows: the interpretation, why not each other
-   option (the reader's wrong pick first), what to do, the measurements and the deeper note.
+/* What a case teaches once it is answered, as rows: the interpretation, what to do, the ECG
+   criteria and pitfalls of the right diagnosis (with a link to its A to Z page), why not each
+   other option (the reader's wrong pick first), the measurements and the deeper note.
    A row with nothing to show is left out. The profile sets the depth: what to do is a row of
    its own for nurses and paramedics (folded under the conclusion for everyone else), and the
    deeper note is for specialists only. */
@@ -1292,7 +1298,10 @@ function explainRows(c, chosen, order, { onFinding = null } = {}) {
     (c.annotations || []).some((a) => a.finding != null) && onFinding ? t("findings_tap") : "",
     c.look?.length ? t("look_here") : "",
   ].filter(Boolean);
-  const azHref = DATA.diagnoses[c.answer]?.az?.[lang]; // set by the build when the diagnosis has an A to Z page
+  const dx = DATA.diagnoses[c.answer] || {};
+  const list = (v) => (v ? v[lang] || v.ro || [] : []);
+  const criteria = list(dx.criteria), pitfalls = list(dx.pitfalls); // the same approved text as the A to Z page
+  const azHref = dx.az?.[lang]; // set by the build when the diagnosis has an A to Z page
   const others = order.filter((k) => k !== c.answer).sort((a, b) => (b === chosen) - (a === chosen));
   return [
     caseRow(t("case_interpretation"), null,
@@ -1300,10 +1309,12 @@ function explainRows(c, chosen, order, { onFinding = null } = {}) {
       findingsList(c, onFinding),
       caps.length > 0 && h("p", { class: "cap", text: caps.join(" ") }),
       h("div", { class: "concl" }, h("b", { text: t("case_conclusion") }), " ", tx(c.takeaway)),
-      azHref && h("p", { class: "cap" }, h("a", { href: azHref, text: t("case_az", dxName(c.answer)) })),
       action && depth !== "action" && h("details", { class: "case-more" },
         h("summary", { class: "cap", text: t("action_title") }), actionBody())),
     action && depth === "action" && caseRow(t("action_title"), null, actionBody()),
+    criteria.length > 0 && caseRow(t("case_criteria"), null, h("ul", { class: "sq" }, criteria.map((x) => h("li", { text: x })))),
+    pitfalls.length > 0 && caseRow(t("case_pitfalls"), null, h("ul", { class: "sq" }, pitfalls.map((x) => h("li", { text: x }))),
+      azHref && h("p", { class: "cap" }, h("a", { href: azHref, text: t("case_az", dxName(c.answer)) }))),
     caseRow(t("case_why_not"), null,
       h("dl", { class: "why" }, others.map((k) => [
         h("dt", null, dxName(k), k === chosen && h("span", { class: "yours", text: t("answer_yours") })),
@@ -1429,7 +1440,7 @@ function viewCase(id) {
     studyItem = { id, order: shuffle(optionsFor(c)), retry: false, chosen: null, scheduled: !card || isDue(card) };
   }
   const item = studyItem;
-  const solved = new Set(store.answers().filter((a) => a.correct === true).map((a) => a.id));
+  const solved = solvedSet();
   const list = themeCases(c);
   const i = list.indexOf(c);
   const prev = i > 0 ? list[i - 1] : null;
@@ -1721,7 +1732,7 @@ function axisDial(onPick) {
 /* ---------------------------------------------------------------- progress */
 function viewProgress() {
   const drills = store.drills();
-  const solved = new Set(store.answers().filter((a) => a.correct === true).map((a) => a.id));
+  const solved = solvedSet();
   const mine = ORDER.filter((c) => shown(c) && c.num != null);
   const themes = DATA.modules.map((m) => {
     const list = mine.filter((c) => c.module === m.id);

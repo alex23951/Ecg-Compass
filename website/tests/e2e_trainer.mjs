@@ -150,6 +150,7 @@ check((await noOverflow(ph)) === "", "no horizontal scroll at 390");
 // 6. The case screen (Task 9).
 const DATA = JSON.parse(await readFile(join(DIST, "app/data/cases.json"), "utf8"));
 const isch01 = DATA.cases.find((c) => c.id === "isch-01");
+const isch01Dx = DATA.diagnoses[isch01.answer];
 const afterLabels = (page) => page.$$eval("main h2.label", (l) => l.map((x) => x.childNodes[0].textContent.trim()));
 const optClass = (page, name) => page.$eval(`main .opt:has-text("${name}")`, (b) => b.className);
 const canvasBox = (page) => page.$eval("main .figure canvas", (c) => { const r = c.getBoundingClientRect(); return { w: r.width, h: r.height }; });
@@ -176,13 +177,15 @@ check(Math.abs(zoomed.w - 1.5 * big.w) < 4 && (await noSideScroll(cs)), "Măreș
 await cs.click("main .figbar button:text-is('Micșorează')");
 await cs.click('main .opt:has-text("STEMI inferior acut")');
 check(/\bright\b/.test(await optClass(cs, "STEMI inferior acut")), "correct option gets class right");
-check(JSON.stringify(await afterLabels(cs)) === JSON.stringify(["Interpretare", "De ce nu celelalte", "Măsurători", "Cum ți-a mers?"]), "labels after answering: " + (await afterLabels(cs)).join(" | "));
+check(JSON.stringify(await afterLabels(cs)) === JSON.stringify(["Interpretare", "Criterii ECG", "Capcane", "De ce nu celelalte", "Măsurători", "Cum ți-a mers?"]), "labels after answering: " + (await afterLabels(cs)).join(" | "));
 check((await cs.textContent("main .concl")).includes(isch01.takeaway.ro), "takeaway verbatim in .concl");
 check((await cs.textContent("main .concl")).startsWith("Concluzie."), ".concl starts with 'Concluzie.'");
 check((await cs.$$eval("main dl.why dt", (d) => d.length)) === 3, "dl.why lists the three other options");
 check((await cs.evaluate(() => document.activeElement?.textContent)) === "Interpretare", "focus moves to Interpretare");
-const azLink = await cs.$$eval("main .concl ~ p.cap a", (l) => l.map((x) => [x.textContent, x.getAttribute("href")]));
-check(azLink.length === 1 && azLink[0][0] === "Criteriile și capcanele pentru STEMI inferior acut, în ECG de la A la Z" && azLink[0][1] === "../ecg-a-z/stemi-inferior-acut/", "A–Z link under Concluzie: " + JSON.stringify(azLink));
+const azLink = await cs.$$eval("main a[href*='ecg-a-z/']", (l) => l.map((x) => [x.textContent, x.getAttribute("href")]));
+check(azLink.length === 1 && azLink[0][0] === "STEMI inferior acut în ECG de la A la Z" && azLink[0][1] === "../ecg-a-z/stemi-inferior-acut/", "A–Z link under Capcane: " + JSON.stringify(azLink));
+const critShown = await cs.$$eval("main li", (l) => l.map((x) => x.textContent));
+check(critShown.includes(isch01Dx.criteria.ro[0]) && critShown.includes(isch01Dx.pitfalls.ro[0]), "criteria and pitfalls of the right diagnosis shown verbatim");
 await cs.locator("main .concl").scrollIntoViewIfNeeded();
 await cs.screenshot({ path: process.env.CASE_SHOT || "/tmp/case-1440.png" });
 check((await cs.$$eval("main .rate button", (b) => b.map((x) => x.textContent))).join(",") === "Greu,Bine,Ușor", "correct answer offers Greu, Bine, Ușor");

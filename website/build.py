@@ -247,6 +247,7 @@ class Site:
             "has_quiz": self.issue is not None,
             "has_search": True,
             "case_total": sum(len(m["cases"]) for m in self.case_table(lang)),
+            "case_ids": " ".join(c["id"] for c in self.app_data["cases"]["cases"]),
             **extra,
         }
         html = self.env.get_template(template).render(**ctx)

@@ -56,11 +56,12 @@ check((await site.textContent("footer.foot")).includes("nu înlocuiește evaluar
 
 // 2. Empty storage: count hidden. With one solved case: "1 din 28 rezolvate".
 check(await site.isHidden(".tools [data-progress]"), "progress hidden with empty storage");
-await site.evaluate(() => localStorage.setItem("ecggym.trainer.v1", JSON.stringify({ answers: [{ id: "isch-01", correct: true }, { id: "isch-01", correct: false }, { id: "x", correct: false }] })));
+// "gone-99" stands for a case answered earlier and later withdrawn: it must not count.
+await site.evaluate(() => localStorage.setItem("ecggym.trainer.v1", JSON.stringify({ answers: [{ id: "isch-01", correct: true }, { id: "isch-01", correct: false }, { id: "x", correct: false }, { id: "gone-99", correct: true }] })));
 await site.reload();
 check((await site.textContent(".tools [data-progress]")).trim() === "1 din 28 rezolvate", "site shows '1 din 28 rezolvate'");
 check(await site.isVisible(".tools [data-progress]"), "progress visible when solved");
-await app.evaluate(() => localStorage.setItem("ecggym.trainer.v1", JSON.stringify({ answers: [{ id: "isch-01", correct: true }] })));
+await app.evaluate(() => localStorage.setItem("ecggym.trainer.v1", JSON.stringify({ answers: [{ id: "isch-01", correct: true }, { id: "gone-99", correct: true }] })));
 await app.reload();
 await app.waitForSelector(".top .nav a");
 check((await app.textContent(".tools [data-progress]")).trim() === "1 din 28 rezolvate", "trainer shows '1 din 28 rezolvate'");

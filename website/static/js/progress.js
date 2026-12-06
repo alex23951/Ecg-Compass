@@ -3,12 +3,25 @@
 (function () {
   "use strict";
 
+  // Only the cases this build publishes count (the header carries their ids), so an answer
+  // saved for a case that was later withdrawn never inflates "3 din 28".
+  function publishedIds() {
+    var el = document.querySelector("[data-progress][data-ids]");
+    if (!el) return null;
+    var out = {};
+    el.dataset.ids.split(" ").forEach(function (id) { if (id) out[id] = true; });
+    return out;
+  }
+
   function solvedIds() {
     var ids = {};
+    var published = publishedIds();
     try {
       var state = JSON.parse(localStorage.getItem("ecggym.trainer.v1"));
       var answers = state && Array.isArray(state.answers) ? state.answers : [];
-      answers.forEach(function (a) { if (a && a.correct === true && a.id) ids[a.id] = true; });
+      answers.forEach(function (a) {
+        if (a && a.correct === true && a.id && (!published || published[a.id])) ids[a.id] = true;
+      });
     } catch (e) { /* storage blocked or not JSON */ }
     return ids;
   }
