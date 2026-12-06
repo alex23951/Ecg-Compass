@@ -439,7 +439,7 @@ function render(scroll = true) {
    3 x 4 plus rhythm strips on wide screens and 6 x 2 on phones; strips stay strips.
    tools: extra buttons for the bar (the case screen's "12 leads" button). */
 function makeViewer(c, { look = [], revealed = false, calipers = "off", span = 0.2, strip = null, marks = [], init = null,
-  annotations = [], numbered = false, annOn = revealed, onFocusChange = null, tools = [] } = {}) {
+  annotations = [], numbered = false, annOn = revealed, onFocusChange = null, tools = [], lockUntil = false } = {}) {
   // a monitor strip is one unnamed lead, drawn full length like a rhythm strip
   if (!strip && c.layout === "monitor") strip = { leads: ["MON"], window: null, full: true, rowH: 44 };
   const phone = window.matchMedia("(max-width: 820px)");
@@ -458,13 +458,17 @@ function makeViewer(c, { look = [], revealed = false, calipers = "off", span = 0
 
   const readout = h("output", { class: "vw-readout", "aria-live": "polite" });
   const host = h("div", { class: "vw-ecg" }, h("p", { class: "vw-msg", text: t("loading") }));
-  const hint = h("p", { class: "cap vw-hint", text: t("cal_hint"), hidden: st.cal === "off" });
+  const hint = h("p", { class: "small vw-hint", text: t("cal_hint"), hidden: st.cal === "off" });
   const pressed = (b, on) => b.setAttribute("aria-pressed", String(on));
+  const segBtn = (text, props) => h("button", { type: "button", ...props, text });
+  // one labelled group of the toolbar: a caption and a segmented control
+  const tool = (label, ...btns) => h("div", { class: "tool" }, label, " ", h("span", { class: "seg", role: "group", "aria-label": label }, btns));
 
   function setZoom(z) {
     st.zoom = z;
     zoomOut.disabled = z <= ZOOMS[0];
     zoomIn.disabled = z >= ZOOMS[ZOOMS.length - 1];
+    pressed(zoomFit, z === ZOOMS[0]);
     if (!view) return;
     const sc = view.scroller;
     const frac = (sc.scrollLeft + sc.clientWidth / 2) / (sc.scrollWidth || 1);
@@ -478,43 +482,43 @@ function makeViewer(c, { look = [], revealed = false, calipers = "off", span = 0
     else readout.textContent = t("cal_volt", r.mv.toFixed(2), r.mm.toFixed(1));
   }
 
-  // calipers: one button turns them on (time); while on, time or amplitude
+  // calipers: off, time or amplitude
   function setCal(m) {
     st.cal = m;
-    pressed(calBtn, m !== "off");
-    calModes.hidden = m === "off";
-    calModeBtns.forEach(([k, b]) => pressed(b, k === m));
+    calBtns.forEach(([k, b]) => pressed(b, k === m));
     hint.hidden = m === "off";
     if (!view) return;
-    if (m === "off") view.hideCalipers();
-    else {
+    if (m === "off") {
+      view.hideCalipers();
+      showReading(null);
+    } else {
       view.showCalipers(m, m === "time" ? init || [1, 1 + span] : undefined);
       view.overlay.focus({ preventScroll: true });
     }
   }
-  const calBtn = h("button", { type: "button", class: "btn", "aria-pressed": String(st.cal !== "off"), text: t("tool_calipers_on"),
-    onclick: () => setCal(st.cal === "off" ? "time" : "off") });
-  const calModeBtns = [["time", t("tool_calipers_time")], ["volt", t("tool_calipers_volt")]].map(([k, text]) =>
-    [k, h("button", { type: "button", class: "btn", "aria-pressed": String(st.cal === k), text, onclick: () => setCal(k) })]);
-  const calModes = h("span", { class: "vw-modes", role: "group", "aria-label": t("tool_calipers"), hidden: st.cal === "off" },
-    calModeBtns.map(([, b]) => b));
+  const calBtns = [["off", t("tool_cal_off")], ["time", t("tool_calipers_time")], ["volt", t("tool_calipers_volt")]].map(([k, text]) =>
+    [k, segBtn(text, { "aria-pressed": String(st.cal === k), onclick: () => setCal(k) })]);
 
-  const zoomIn = h("button", { type: "button", class: "btn", text: t("tool_zoom_in"),
+  const zoomIn = segBtn("+", { "aria-label": t("tool_zoom_in"),
     onclick: () => setZoom(ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(st.zoom) + 1)]) });
-  const zoomOut = h("button", { type: "button", class: "btn", text: t("tool_zoom_out"),
+  const zoomOut = segBtn("\u2212", { "aria-label": t("tool_zoom_out"),
     onclick: () => setZoom(ZOOMS[Math.max(0, ZOOMS.indexOf(st.zoom) - 1)]) });
+  const zoomFit = segBtn(t("tool_fit"), { "aria-pressed": String(st.zoom === ZOOMS[0]), onclick: () => setZoom(ZOOMS[0]) });
   zoomOut.disabled = st.zoom <= ZOOMS[0];
 
-  const gain = h("label", { class: "vw-gain" }, `${t("tool_gain")} `,
-    h("select", { onchange: (e) => {
-      st.gain = Number(e.target.value);
-      view?.setGain(st.gain);
-    } }, [5, 10, 20].map((g) => h("option", { value: String(g), selected: g === st.gain, text: `${g}\u00a0mm/mV` }))));
+  const gainBtns = [5, 10, 20].map((g) => [g, segBtn(String(g), { "aria-label": `${g} mm/mV`, "aria-pressed": String(g === st.gain),
+    onclick: () => {
+      st.gain = g;
+      gainBtns.forEach(([k, b]) => pressed(b, k === g));
+      view?.setGain(g);
+    } })]);
 
-  // the leads to look at, boxed on the tracing: once the answer is in (or as a profile's hint)
+  // the leads to look at, boxed on the tracing: once the answer is in (or as a profile's hint).
+  // The case screen shows the button disabled until then (lockUntil); a lesson leaves it out.
+  const hlOpen = () => st.revealed || !!tier()?.hints;
   const hlBtn = look.length
     ? h("button", {
-      type: "button", class: "btn", "aria-pressed": String(st.hl), hidden: !st.revealed && !tier()?.hints,
+      type: "button", class: "btn quiet sm", "aria-pressed": String(st.hl), hidden: !lockUntil && !hlOpen(), disabled: lockUntil && !hlOpen(),
       text: t("tool_highlight"),
       onclick: () => {
         st.hl = !st.hl;
@@ -525,9 +529,10 @@ function makeViewer(c, { look = [], revealed = false, calipers = "off", span = 0
     : null;
 
   // arrows and labels on the tracing: on once the answer is in (or straight away in a lesson)
+  const annOpen = () => st.revealed || annOn;
   const annBtn = h("button", {
-    type: "button", class: "btn", "aria-pressed": String(st.ann), hidden: !annotations.length || (!st.revealed && !annOn),
-    text: t("tool_marks"),
+    type: "button", class: "btn quiet sm", "aria-pressed": String(st.ann), hidden: !annotations.length || (!lockUntil && !annOpen()),
+    disabled: lockUntil && !annOpen(), text: t("tool_marks"),
     onclick: () => {
       st.ann = !st.ann;
       pressed(annBtn, st.ann);
@@ -539,13 +544,17 @@ function makeViewer(c, { look = [], revealed = false, calipers = "off", span = 0
     },
   });
 
-  const el = h("figure", { class: c.layout === "monitor" ? "figure vw vw-monitor" : "figure vw" },
-    host,
-    h("div", { class: "figbar" },
-      calBtn, calModes, readout, zoomIn, zoomOut, gain, hlBtn, annBtn, tools,
-      h("span", { class: "cap", text: creditLine(c) }),
+  const el = h("figure", { class: c.layout === "monitor" ? "vw vw-monitor" : "vw" },
+    h("div", { class: "viewer" },
+      h("div", { class: "toolbar" },
+        tool(t("tool_zoom"), zoomOut, zoomFit, zoomIn),
+        tool(t("tool_gain"), gainBtns.map(([, b]) => b)),
+        h("div", { class: "tool" }, t("tool_calipers"), " ", h("span", { class: "seg", role: "group", "aria-label": t("tool_calipers") }, calBtns.map(([, b]) => b)), readout),
+        h("div", { class: "right" }, tools, hlBtn, annBtn)),
       hint,
-      strip && h("p", { class: "cap vw-rotate", text: t("rotate_hint") })),
+      host),
+    h("p", { class: "credit", text: creditLine(c) }),
+    strip && h("p", { class: "small vw-rotate", text: t("rotate_hint") }),
   );
 
   function draw() {
@@ -593,12 +602,14 @@ function makeViewer(c, { look = [], revealed = false, calipers = "off", span = 0
       st.revealed = true;
       if (hlBtn) {
         hlBtn.hidden = false;
+        hlBtn.disabled = false;
         st.hl = true;
         pressed(hlBtn, true);
       }
       view?.setHighlight(look);
       if (st.anns.length) {
         annBtn.hidden = false;
+        annBtn.disabled = false;
         st.ann = true;
         pressed(annBtn, true);
         view?.setAnnotations(shownMarks(), st.focus);
@@ -618,7 +629,8 @@ function makeViewer(c, { look = [], revealed = false, calipers = "off", span = 0
     setAnnotations(list) {
       st.anns = list || [];
       st.focus = null;
-      annBtn.hidden = !st.anns.length || (!st.revealed && !annOn);
+      annBtn.hidden = !st.anns.length || (!lockUntil && !annOpen());
+      annBtn.disabled = lockUntil && !annOpen();
       view?.setAnnotations(shownMarks());
     },
     /* false when this view cannot draw any mark of finding i (a strip of one lead) */
@@ -671,38 +683,35 @@ function viewCases() {
   const themes = DATA.modules.map((m) => {
     const list = ORDER.filter((c) => c.module === m.id && c.num != null && (showAll || shown(c))).sort((a, b) => a.num - b.num);
     if (!list.length) return null;
-    return h("tr", null,
-      h("td", null, h("a", { href: `#practice-${m.id}`, text: tx(m.title) })),
-      h("td", null, h("div", { class: "nums" }, list.map((c) =>
-        h("a", { href: `#case-${c.id}`, class: solved.has(c.id) ? "done" : null,
-          "data-case": c.id, "data-num": c.num, text: String(c.num) })))));
+    return h("div", { class: "topic" },
+      h("div", null, h("h3", null, h("a", { href: `#practice-${m.id}`, text: tx(m.title) })), h("p", { text: tx(m.blurb) })),
+      h("div", { class: "nums" }, list.map((c) =>
+        h("a", { href: `#case-${c.id}`, class: solved.has(c.id) ? "done" : solved.size > 0 && c === next ? "next" : null,
+          "data-case": c.id, "data-num": c.num, text: String(c.num) }))));
   });
   put(h("div", { class: "cases-view" },
-    h("div", { class: "row first" }, h("div"), h("h1", { text: t("cases_title") })),
-    started && (planDue + planNew > 0 || next) && h("div", { class: "row", "data-continue": "" },
-      h("div", { class: "label", text: t("cases_continue") }),
-      h("div", null,
-        next && h("p", null, t("cases_continue_text", solved.size, mine.length), " ",
-          h("a", { href: `#case-${next.id}`, text: t("cases_continue_next", next.num) }), "."),
-        planDue + planNew > 0 && h("p", { class: "tr-start" },
-          planDue ? h("a", { class: "btn", href: "#practice", onclick: start("due"), text: t("cases_review", planDue) }) : null,
-          planNew ? h("a", { class: "btn", href: "#practice", onclick: start("new"), text: t("cases_new") }) : null))),
-    h("div", { class: "row" },
-      h("h2", { class: "label" }, t("cases_label"), h("span", { class: "sub", text: t("cases_sub") })),
-      h("div", null,
-        h("table", { class: "cases" }, themes),
-        h("p", { class: "cap cases-note", text: t("cases_note") }),
-        hiddenCount ? h("p", { class: "cap" },
-          h("button", { type: "button", class: "btn", "aria-pressed": String(showAll),
-            text: t("library_show_all", hiddenCount),
-            onclick: () => {
-              showAll = !showAll;
-              render(false);
-            } })) : null)),
-    !store.persistent && h("div", { class: "row" }, h("div"), h("p", { class: "cap", text: t("progress_storage_off") })),
-    h("div", { class: "row" },
-      h("h2", { class: "label", text: t("cases_measure_label") }),
-      h("p", null, t("cases_measure_text"), " ", h("a", { href: "#drills", text: t("cases_measure_cta") }))),
+    h("div", { class: "page-head" }, h("h1", { text: t("cases_title") }), h("p", { text: t("cases_sub") })),
+    started && (planDue + planNew > 0 || next) && h("div", { class: "panel continue", "data-continue": "" },
+      h("h3", { text: t("cases_continue") }),
+      next && h("p", null, t("cases_continue_text", solved.size, mine.length), " ",
+        h("a", { href: `#case-${next.id}`, text: t("cases_continue_next", next.num) }), "."),
+      planDue + planNew > 0 && h("p", { class: "tr-start" },
+        planDue ? h("a", { class: "btn", href: "#practice", onclick: start("due"), text: t("cases_review", planDue) }) : null,
+        planNew ? h("a", { class: "btn quiet", href: "#practice", onclick: start("new"), text: t("cases_new") }) : null)),
+    h("div", { class: "topics" }, themes),
+    h("p", { class: "small cases-note", text: t("cases_note") }),
+    hiddenCount ? h("p", { class: "small" },
+      h("button", { type: "button", class: "btn quiet sm", "aria-pressed": String(showAll),
+        text: t("library_show_all", hiddenCount),
+        onclick: () => {
+          showAll = !showAll;
+          render(false);
+        } })) : null,
+    !store.persistent && h("p", { class: "small", text: t("progress_storage_off") }),
+    h("section", { class: "measure" },
+      h("h2", { text: t("cases_measure_label") }),
+      h("p", { text: t("cases_measure_text") }),
+      h("a", { class: "btn quiet", href: "#drills", text: t("cases_measure_cta") })),
   ));
 }
 
@@ -1070,13 +1079,11 @@ function viewPractice(module) {
   caseScreen(c, {
     item,
     // the theme only in a theme's session: in a mixed one it would hint at the answer
-    margin: [
-      module && tx(MODULES.get(module).title),
-      h("p", { class: "cs-bar" },
-        h("span", { class: "cs-count", text: t("session_of", Math.min(s.pos + 1, s.items.length), s.items.length) }),
-        h("a", { class: "cs-quit", href: "#cases", text: t("session_quit") })),
-      s.extra && s.pos === 0 && h("span", { class: "sub", text: t("extra_note") }),
-    ],
+    top: h("div", { class: "crumbs" },
+      h("a", { class: "btn quiet sm cs-quit", href: "#cases", text: t("session_quit") }),
+      h("span", { class: "topic-name cs-count", text: t("session_of", Math.min(s.pos + 1, s.items.length), s.items.length) }),
+      module && h("span", { class: "topic-name", text: tx(MODULES.get(module).title) }),
+      s.extra && s.pos === 0 && h("span", { class: "small", text: t("extra_note") })),
     scheduled: !s.extra,
     onAnswer(chosen, ok) {
       store.logAnswer(c.id, chosen, ok);
@@ -1121,20 +1128,24 @@ function doneView(score, note, ...buttons) {
 }
 
 /* Answer rows: a dot and the text; once answered, a word on the right row and on the
-   reader's row, so the result never rests on colour alone. */
-function answerRows(labels, onPick) {
+   reader's row, so the result never rests on colour alone. With tiles = true the rows are the
+   case screen's tiles with a letter disc (A, B, C...). */
+function answerRows(labels, onPick, tiles = false) {
   const rows = labels.map((text, i) => {
     const tag = h("span", { class: "tag" });
-    const b = h("button", { type: "button", class: "opt", onclick: () => onPick(i) },
-      h("span", { class: "dot", "aria-hidden": "true" }), text, " ", tag);
+    const b = tiles
+      ? h("button", { type: "button", class: "answer", onclick: () => onPick(i) },
+        h("span", { class: "k", "aria-hidden": "true" }, String.fromCharCode(65 + i)), text, tag)
+      : h("button", { type: "button", class: "opt", onclick: () => onPick(i) },
+        h("span", { class: "dot", "aria-hidden": "true" }), text, " ", tag);
     return { b, tag };
   });
-  const el = h("ul", { class: "opts" }, rows.map(({ b }) => h("li", null, b)));
+  const el = h("ul", { class: tiles ? "answers" : "opts" }, rows.map(({ b }) => h("li", null, b)));
   return {
     el,
     buttons: rows.map(({ b }) => b),
     mark(chosen, answer) {
-      el.classList.add("answered");
+      el.classList.add(tiles ? "done" : "answered");
       rows.forEach(({ b, tag }, i) => {
         b.disabled = true;
         if (i === answer) {
@@ -1149,30 +1160,30 @@ function answerRows(labels, onPick) {
   };
 }
 
-/* A row of the margin layout: the label (a heading the reader can land on) and its text. */
-function caseRow(label, sub, ...body) {
-  return h("div", { class: "row" },
-    h("h2", { class: "label", tabindex: "-1" }, label, sub && h("span", { class: "sub", text: sub })),
-    h("div", null, ...body));
+/* A heading the reader can land on (focus moves to the first one after an answer). */
+function landing(tag, text, props = null) {
+  return h(tag, { tabindex: "-1", "data-land": "", ...props, text });
 }
 
-/* "Femeie, 67 de ani. ECG în 12 derivații, 25 mm/s, 10 mm/mV." A monitor strip says what it is. */
+/* "Femeie, 67 de ani. Caz ușor." A monitor strip says what it is. */
 function caseMeta(c) {
-  return c.layout === "monitor" ? `${patientLine(c)}.` : `${patientLine(c)}. ${t("case_meta", c.gain || 10)}`;
+  const level = t("case_level", c.level);
+  return `${patientLine(c)}.${level ? ` ${level}.` : ""}`;
 }
 
-/* One case: its number, the ECG, the question with its answer rows and, once answered, what
-   the case teaches and how it went. Used by #case-<id> (with the theme's case numbers and a
-   pager) and by practice sessions (with the session count). margin: the first row's label. */
-function caseScreen(c, { item, margin, pager = null, scheduled = true, onAnswer, onRate, onNext }) {
+/* One case: its number, the ECG, the question with its answer tiles and, once answered, what
+   the case teaches and how it went. Used by #case-<id> (crumbs with the topic's case numbers,
+   and links to the next case) and by practice sessions (crumbs with the session count).
+   top: the crumbs bar. links: the next row's buttons (a session has none and gets "Continuă"). */
+function caseScreen(c, { top, links = [], item, scheduled = true, onAnswer, onRate, onNext }) {
   // nurses and paramedics start on the rhythm strip, as on a monitor; the 12-lead is one tap away
   const stripFirst = tier()?.first_view === "strip" && c.layout !== "monitor";
   // the numbered findings below the answer follow the viewer's focused finding
   const findingWatchers = [];
   const syncFindings = (on) => findingWatchers.forEach((fn) => fn(on));
-  const notes = { annotations: c.annotations || [], numbered: true, onFocusChange: syncFindings };
+  const notes = { annotations: c.annotations || [], numbered: true, onFocusChange: syncFindings, lockUntil: true };
   let locked = !!item.chosen;
-  const full = stripFirst ? h("button", { type: "button", class: "btn", text: t("show_12lead"),
+  const full = stripFirst ? h("button", { type: "button", class: "btn quiet sm", text: t("show_12lead"),
     onclick: () => {
       const v = makeViewer(c, { look: c.look || [], revealed: locked, ...notes });
       viewer.el.replaceWith(v.el);
@@ -1193,25 +1204,26 @@ function caseScreen(c, { item, margin, pager = null, scheduled = true, onAnswer,
   };
   onFinding.watch = (fn) => findingWatchers.push(fn);
 
-  const answers = answerRows(item.order.map(optionLabel), (i) => choose(item.order[i]));
-  const hint = h("p", { class: "hint", "aria-live": "polite", text: t("case_hint") });
-  const back = h("p", { class: "cap case-lesson", hidden: true });
+  const answers = answerRows(item.order.map(optionLabel), (i) => choose(item.order[i]), true);
+  const verdict = h("p", { class: "verdict", "aria-live": "polite", hidden: true });
+  const back = h("p", { class: "small case-lesson", hidden: true });
   const after = h("div", { class: "case-after" });
 
   function showAnswer(chosen, focus) {
     const ok = chosen === c.answer;
     answers.mark(item.order.indexOf(chosen), item.order.indexOf(c.answer));
-    hint.textContent = t(ok ? "case_hint_right" : "case_hint_wrong");
+    verdict.hidden = false;
+    verdict.textContent = ok ? t("case_verdict_right") : t("case_verdict_wrong", dxName(c.answer));
     const lesson = ok ? null : lessonFor(c.answer);
     back.hidden = !lesson;
     if (lesson) back.replaceChildren(`${t("lesson_back")} `, h("a", { href: `#lesson-${lesson.id}`, text: tx(lesson.title) }));
     // follow-up questions come before the explanation, which would give their answers away
-    const rest = h("div", null, explainRows(c, chosen, item.order, { onFinding }));
+    const rest = h("div", { class: "case-rest" }, explainBlocks(c, chosen, item.order, { onFinding }));
     const fu = followups(c, item, () => { rest.hidden = false; });
     rest.hidden = fu.pending;
-    after.replaceChildren(...[fu.el, rest, rateRow(ok)].filter(Boolean));
+    after.replaceChildren(...[fu.el, rest, rateBlock(ok), nextRow(ok)].filter(Boolean));
     // keyboard and screen-reader users land on the result
-    if (focus) after.querySelector(":not([hidden]) > .row h2.label")?.focus();
+    if (focus) [...after.querySelectorAll("[data-land]")].find((x) => x.offsetParent)?.focus();
   }
 
   function choose(key) {
@@ -1224,31 +1236,33 @@ function caseScreen(c, { item, margin, pager = null, scheduled = true, onAnswer,
     showAnswer(key, true);
   }
 
-  function rateRow(ok) {
-    const rate = ok && !item.retry;
-    return h("div", { class: "row" },
-      rate ? h("h2", { class: "label", tabindex: "-1", text: t("rate_title") }) : h("div"),
-      h("div", null,
-        h("div", { class: "rate" }, rate
-          ? ["hard", "good", "easy"].map((r) => h("button", { type: "button", class: "btn", text: t(`rate_${r}`), onclick: () => onRate(r) }))
-          : h("button", { type: "button", class: "btn", text: t("next"), onclick: ok ? () => onRate("good") : onNext })),
-        rate && scheduled && h("p", { class: "cap rate-note", text: t("rate_note") })));
+  const rated = (ok) => ok && !item.retry;
+  function rateBlock(ok) {
+    if (!rated(ok)) return null;
+    return h("section", { class: "block" },
+      landing("h2", t("rate_title")),
+      h("div", { class: "rate" }, ["hard", "good", "easy"].map((r) =>
+        h("button", { type: "button", class: "btn quiet sm", text: t(`rate_${r}`), onclick: () => onRate(r) }))),
+      scheduled && h("p", { class: "small rate-note", text: t("rate_note") }));
+  }
+
+  function nextRow(ok) {
+    const own = !rated(ok) && !links.length
+      ? h("button", { type: "button", class: "btn", text: t("next"), onclick: ok ? () => onRate("good") : onNext })
+      : null;
+    return h("div", { class: "case-next" }, links, own, reportForm(c));
   }
 
   put(
     h("div", { class: "case-view" },
-      h("div", { class: "row first" },
-        h("div", { class: "label" }, margin),
-        h("div", null,
-          h("h1", { text: t("case_title", c.num) }),
-          h("p", { class: "meta", text: caseMeta(c) }),
-          c.vignette && h("p", { class: "meta", text: tx(c.vignette) }))),
+      top,
+      h("div", { class: "case-title" },
+        h("h1", { text: t("case_title", c.num) }),
+        h("p", { text: caseMeta(c) }),
+        c.vignette && h("p", { class: "vignette", text: tx(c.vignette) })),
       viewer.el,
-      h("div", { class: "row case-q" },
-        h("div", { class: "label hide-m", text: t("case_question") }),
-        h("div", null, h("h2", { class: "q", text: questionFor(c) }), answers.el, hint, back)),
+      h("section", { class: "question" }, h("h2", { text: questionFor(c) }), answers.el, verdict, back),
       after,
-      h("div", { class: "row case-end" }, h("div"), h("div", null, pager, reportForm(c))),
     ),
   );
 
@@ -1267,12 +1281,12 @@ function caseScreen(c, { item, margin, pager = null, scheduled = true, onAnswer,
   onCleanup(() => document.removeEventListener("keydown", onKey));
 }
 
-/* The findings of a case. Findings with marks on the tracing get a number (the same as on
-   the ECG) and show their marks when tapped. */
+/* The findings of a case. Findings with marks on the tracing get a button (the same number as
+   on the ECG) and show their marks when tapped. */
 function findingsList(c, onFinding) {
   const list = tx(c.findings) || [];
   const marked = new Set((c.annotations || []).map((a) => a.finding).filter((i) => i != null));
-  if (!marked.size || !onFinding) return [h("ul", { class: "sq" }, list.map((f) => h("li", { text: f })))];
+  if (!marked.size || !onFinding) return [h("ul", { class: "dots" }, list.map((f) => h("li", { text: f })))];
   const btns = [];
   const sync = (on) => btns.forEach(([k, x]) => x.setAttribute("aria-pressed", String(on === k)));
   onFinding.watch?.(sync);
@@ -1289,16 +1303,15 @@ function findingsList(c, onFinding) {
   return [h("ol", { class: "findings" }, items)];
 }
 
-/* What a case teaches once it is answered, as rows: the interpretation, what to do, the ECG
-   criteria and pitfalls of the right diagnosis (with a link to its A to Z page), why not each
-   other option (the reader's wrong pick first), the measurements and the deeper note.
-   A row with nothing to show is left out. The profile sets the depth: what to do is a row of
-   its own for nurses and paramedics (folded under the conclusion for everyone else), and the
-   deeper note is for specialists only. */
-function explainRows(c, chosen, order, { onFinding = null } = {}) {
+/* What a case teaches once it is answered, as blocks: the interpretation beside the
+   measurements and the conclusion; what to do (a panel of its own for nurses and paramedics,
+   folded under the conclusion for everyone else); the ECG criteria and pitfalls of the right
+   diagnosis, with a link to its A to Z page; why not each other option (the reader's wrong pick
+   first); the deeper note (specialists only). A block with nothing to show is left out. */
+function explainBlocks(c, chosen, order, { onFinding = null } = {}) {
   const depth = tier()?.explain || "standard";
   const action = tx(c.action) || tx(DATA.diagnoses[c.answer]?.action);
-  const actionBody = () => [h("p", { text: action }), h("p", { class: "cap", text: t("action_note") })];
+  const actionBody = () => [h("p", { text: action }), h("p", { class: "small", text: t("action_note") })];
   const caps = [
     (c.annotations || []).some((a) => a.finding != null) && onFinding ? t("findings_tap") : "",
     c.look?.length ? t("look_here") : "",
@@ -1308,27 +1321,36 @@ function explainRows(c, chosen, order, { onFinding = null } = {}) {
   const criteria = list(dx.criteria), pitfalls = list(dx.pitfalls); // the same approved text as the A to Z page
   const azHref = dx.az?.[lang]; // set by the build when the diagnosis has an A to Z page
   const others = order.filter((k) => k !== c.answer).sort((a, b) => (b === chosen) - (a === chosen));
+  const panel = (title, ...body) => h("div", { class: "panel" }, h("h3", { text: title }), body);
   return [
-    caseRow(t("case_interpretation"), null,
-      tx(c.rhythm) && h("p", { class: "rhythm", text: tx(c.rhythm) }),
-      findingsList(c, onFinding),
-      caps.length > 0 && h("p", { class: "cap", text: caps.join(" ") }),
-      h("div", { class: "concl" }, h("b", { text: t("case_conclusion") }), " ", tx(c.takeaway)),
-      action && depth !== "action" && h("details", { class: "case-more" },
-        h("summary", { class: "cap", text: t("action_title") }), actionBody())),
-    action && depth === "action" && caseRow(t("action_title"), null, actionBody()),
-    criteria.length > 0 && caseRow(t("case_criteria"), null, h("ul", { class: "sq" }, criteria.map((x) => h("li", { text: x })))),
-    pitfalls.length > 0 && caseRow(t("case_pitfalls"), null, h("ul", { class: "sq" }, pitfalls.map((x) => h("li", { text: x }))),
-      azHref && h("p", { class: "cap" }, h("a", { href: azHref, text: t("case_az", dxName(c.answer)) }))),
-    caseRow(t("case_why_not"), null,
-      h("dl", { class: "why" }, others.map((k) => [
+    h("section", { class: "block" },
+      h("div", { class: "pair" },
+        h("div", { class: "panel" },
+          landing("h3", t("case_interpretation")),
+          tx(c.rhythm) && h("p", { class: "rhythm", text: tx(c.rhythm) }),
+          findingsList(c, onFinding),
+          caps.length > 0 && h("p", { class: "small", text: caps.join(" ") })),
+        panel(t("case_measurements"), readTable(c),
+          h("p", { class: "small", text: t(c.layout === "monitor" ? "measured_note_monitor" : c.source.dataset === "mimic" ? "measured_note_mimic" : "measured_note") }))),
+      h("div", { class: "concl" },
+        h("h3", { text: t("case_conclusion") }),
+        h("p", { text: tx(c.takeaway) }),
+        action && depth !== "action" && h("details", { class: "case-more" },
+          h("summary", { text: t("action_title") }), actionBody()))),
+    action && depth === "action" && h("section", { class: "block" }, panel(t("action_title"), actionBody())),
+    (criteria.length > 0 || pitfalls.length > 0 || azHref) && h("section", { class: "block" },
+      h("h2", { text: dxName(c.answer) }),
+      (criteria.length > 0 || pitfalls.length > 0) && h("div", { class: "pair even" },
+        criteria.length > 0 && panel(t("case_criteria"), h("ul", { class: "dots" }, criteria.map((x) => h("li", { text: x })))),
+        pitfalls.length > 0 && panel(t("case_pitfalls"), h("ul", { class: "dots" }, pitfalls.map((x) => h("li", { text: x }))))),
+      azHref && h("p", { class: "az-link" }, h("a", { href: azHref, text: t("case_az", dxName(c.answer)) }))),
+    h("section", { class: "block" },
+      h("h2", { text: t("case_why_not") }),
+      h("dl", { class: "rows why" }, others.map((k) => h("div", null,
         h("dt", null, dxName(k), k === chosen && h("span", { class: "yours", text: t("answer_yours") })),
-        h("dd", { text: tx(DATA.diagnoses[k]?.tell) }),
-      ]))),
-    caseRow(t("case_measurements"), null,
-      readTable(c),
-      h("p", { class: "cap", text: t(c.layout === "monitor" ? "measured_note_monitor" : c.source.dataset === "mimic" ? "measured_note_mimic" : "measured_note") })),
-    depth === "deep" && tx(c.deep) && caseRow(t("case_deep"), t("case_deep_sub"), h("p", { text: tx(c.deep) })),
+        h("dd", { text: tx(DATA.diagnoses[k]?.tell) }))))),
+    depth === "deep" && tx(c.deep) && h("section", { class: "block" },
+      panel(t("case_deep"), h("p", { class: "small", text: t("case_deep_sub") }), h("p", { text: tx(c.deep) }))),
   ].filter(Boolean);
 }
 
@@ -1339,7 +1361,7 @@ function followups(c, item, onDone) {
   const answers = item ? (item.follow ||= {}) : {};
   const left = () => list.filter((f) => !(f.id in answers)).length;
   if (!list.length) return { el: null, pending: false };
-  const skip = h("button", { type: "button", class: "btn fu-skip", text: t("follow_skip"),
+  const skip = h("button", { type: "button", class: "btn quiet sm fu-skip", text: t("follow_skip"),
     onclick: () => {
       skip.hidden = true;
       onDone?.();
@@ -1355,20 +1377,20 @@ function followups(c, item, onDone) {
         skip.hidden = true;
         onDone?.();
       }
-    });
+    }, true);
     function mark(i) {
       rows.mark(i, f.answer);
       out.replaceChildren(h("b", { text: `${t(i === f.answer ? "correct" : "wrong")}.` }), " ", tx(f.explain));
     }
     if (f.id in answers) mark(answers[f.id]);
-    return h("div", { class: "fu-block" },
-      h("p", { class: "cap", text: STRINGS[lang][`follow_${f.kind}`] ? t(`follow_${f.kind}`) : t("follow_title") }),
+    return h("div", { class: "panel fu-block" },
+      h("p", { class: "small", text: STRINGS[lang][`follow_${f.kind}`] ? t(`follow_${f.kind}`) : t("follow_title") }),
       h("h3", { class: "fu-q", text: tx(f.question) }),
       rows.el, out);
   });
   const pending = left() > 0;
   skip.hidden = !pending;
-  return { el: caseRow(t("followups_title"), null, blocks, skip), pending };
+  return { el: h("section", { class: "block" }, landing("h2", t("followups_title")), blocks, skip), pending };
 }
 
 /* The measurements as a two-column table (the rhythm is in the interpretation). */
@@ -1394,13 +1416,13 @@ function reportForm(c) {
   if (!PREVIEW && contact) {
     // the case number for the reader, the internal code for the owner
     const subject = encodeURIComponent(t("report_subject", c.num, c.id));
-    return h("p", { class: "cap report" }, t("report_by_email"), " ",
+    return h("p", { class: "small report" }, t("report_by_email"), " ",
       h("a", { href: `mailto:${contact}?subject=${subject}`, text: contact }),
       ` ${t("report_case_id", c.num, c.id)}.`);
   }
   const ta = h("textarea", { rows: "3", placeholder: t("report_placeholder"), "aria-label": t("report_error") });
-  const msg = h("span", { class: "cap", "aria-live": "polite" });
-  const send = h("button", { type: "button", class: "btn", text: t("report_send") });
+  const msg = h("span", { class: "small", "aria-live": "polite" });
+  const send = h("button", { type: "button", class: "btn quiet sm", text: t("report_send") });
   send.addEventListener("click", async () => {
     const text = ta.value.trim();
     if (!text) return ta.focus();
@@ -1422,9 +1444,9 @@ function reportForm(c) {
     }
   });
   return h("details", { class: "report" },
-    h("summary", { class: "cap", text: t("report_error") }),
+    h("summary", { class: "small", text: t("report_error") }),
     ta, h("p", { class: "report-row" }, send, " ", msg),
-    PREVIEW && h("p", { class: "cap", text: t("report_preview") }));
+    PREVIEW && h("p", { class: "small", text: t("report_preview") }));
 }
 
 /* ---------------------------------------------------------------- one case */
@@ -1448,20 +1470,21 @@ function viewCase(id) {
   const solved = solvedSet();
   const list = themeCases(c);
   const i = list.indexOf(c);
-  const prev = i > 0 ? list[i - 1] : null;
   const next = i >= 0 ? list[i + 1] : null;
   const go = () => { location.hash = next ? `#case-${next.id}` : "#cases"; };
   caseScreen(c, {
     item,
-    margin: [tx(MODULES.get(c.module).title),
-      h("nav", { class: "casenav", "aria-label": t("casenav_label") }, list.map((x) =>
+    top: h("div", { class: "crumbs" },
+      h("a", { class: "btn quiet sm", href: "#cases", text: t("case_all") }),
+      h("span", { class: "topic-name", text: tx(MODULES.get(c.module).title) }),
+      h("nav", { class: "nums", "aria-label": t("casenav_label") }, list.map((x) =>
         h("a", { href: `#case-${x.id}`, class: x === c ? "cur" : solved.has(x.id) ? "done" : null,
           "aria-current": x === c ? "page" : null, "aria-label": x !== c && solved.has(x.id) ? t("case_done_label", x.num) : null,
-          text: String(x.num) })))],
-    pager: h("nav", { class: "pager", "aria-label": t("nav_cases") },
-      prev ? h("a", { href: `#case-${prev.id}`, text: t("case_prev", prev.num) }) : h("span"),
-      h("a", { href: "#cases", text: t("case_all") }),
-      next ? h("a", { href: `#case-${next.id}`, text: t("case_next", next.num) }) : h("span")),
+          text: String(x.num) })))),
+    links: [
+      next ? h("a", { class: "btn", href: `#case-${next.id}`, text: t("case_next", next.num) }) : null,
+      h("a", { class: next ? "btn quiet" : "btn", href: "#cases", text: t("case_all") }),
+    ],
     scheduled: item.scheduled,
     onAnswer(chosen, ok) {
       store.logAnswer(c.id, chosen, ok);

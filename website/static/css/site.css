@@ -23,12 +23,6 @@ img{max-width:100%;height:auto}
 .continue{margin-top:28px;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
 .continue p{color:var(--ink)}
 .continue .actions{margin-top:12px}
-.topics{border:1px solid var(--line);border-radius:var(--r);background:#fff}
-.topic{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:center;padding:18px 22px}
-.topic + .topic{border-top:1px solid var(--line)}
-.topic h3 a{color:var(--ink);text-decoration:none}
-.topic h3 a:hover{color:var(--teal-text);text-decoration:underline}
-.topic p{margin-top:3px;font-size:.9375rem;color:var(--muted);line-height:1.5}
 .list-foot{margin-top:12px}
 .learn{display:grid;grid-template-columns:1fr 380px;gap:56px;align-items:center}
 .learn .intro{margin-top:10px;max-width:34em;font-size:inherit;line-height:inherit;color:var(--ink-2)}
