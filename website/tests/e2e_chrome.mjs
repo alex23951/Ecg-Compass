@@ -127,6 +127,15 @@ await app.click(".tr-lang");
 check((await app.getAttribute(".top .logo", "href")) === "../en/", "trainer logo follows the language: ../en/");
 check((await navTexts(app)).includes("ECG A to Z") && (await app.textContent(".tools [data-progress]")).trim() === "1 of 28 solved", "trainer header in English");
 
+// A to Z index: the filter hides non-matching rows and empty letter groups (accents ignored); rows carry "Cazul N".
+const azp = await open("/ecg-a-z/");
+check((await azp.$$(".az-list li span")).length > 20, "A to Z rows show Cazul N");
+await azp.fill("#az-q", "fibrilatie");
+const azShown = await azp.$$eval(".az-list li:not([hidden]) a", (a) => a.map((x) => x.textContent));
+check(azShown.length >= 2 && azShown.every((x) => x.includes("Fibrilație")) && (await azp.$$(".az-group:not([hidden])")).length === 1, "A to Z filter keeps only matching rows and their letter");
+await azp.fill("#az-q", "zzzz");
+check(await azp.isVisible(".az-none"), "A to Z filter shows the empty message");
+
 // 6. Search: typing finds diagnoses without diacritics, never cases; ?q= prefills; header link on site and trainer.
 const srch = await open("/cauta/");
 await srch.fill("#search-q", "fibrilatie");
