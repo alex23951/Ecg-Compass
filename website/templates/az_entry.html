@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set z = s.free.az %}
 {% block title %}{{ e.name }} · {{ c.brand }}{% endblock %}
-{% block description %}{{ e.tell }}{% endblock %}
+{% block description %}{{ e.tell or e.criteria[0] }}{% endblock %}
 {% block main %}
 <div class="wrap az-page">
   <div class="row first az-first">
@@ -30,7 +30,7 @@
   {% set fig = e.figure %}
   <div class="row">
     <h2 class="label">{{ z.real }}</h2>
-    <figure class="ex">
+    <figure class="ex" tabindex="0">
       <img src="{{ url(fig.file) }}" width="{{ fig.width }}" height="{{ fig.height }}" alt="{{ f(z.alt, name=e.name) }}" loading="lazy">
       <figcaption class="cap">{% if fig.patient %}{{ fig.patient }}. {% endif %}{{ z.source }}: {{ fig.credit }}. <a href="{{ app_url('#case-' ~ fig.id) }}">{{ f(z.practise_ecg, n=fig.num) }}</a></figcaption>
     </figure>

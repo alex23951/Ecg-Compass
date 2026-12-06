@@ -12,7 +12,7 @@ SIGNALS = Path(__file__).resolve().parent.parent / "app" / "data" / "signals"
 LEADS = [["I", "II", "III"], ["aVR", "aVL", "aVF"], ["V1", "V2", "V3"], ["V4", "V5", "V6"]]
 LIMB_RO = {"I": "DI", "II": "DII", "III": "DIII"}
 PAPER, MINOR, MAJOR = "#fbeeeb", "#f6d8d3", "#e9aba3"
-TRACE, LABEL, STROKE = "#1a1a1a", "#6d6d6d", 1.2
+TRACE, LABEL, STROKE = "#1d1d1d", "#6d6d6d", 1.2
 SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 SEG, LEFT, ROW_H = 2.5, 10, 26  # seconds per column, mm of left margin, mm per row
 
@@ -70,7 +70,7 @@ def twelve(ecg_id, px_mm=3.0, lang="ro"):
     body = [grid(w, h, px_mm)]
 
     def label(x, row, text):
-        body.append(f'<text x="{x:.1f}" y="{(row * ROW_H + 6.5) * px_mm:.1f}" font-size="11" '
+        body.append(f'<text x="{x:.1f}" y="{(row * ROW_H + 6.5) * px_mm:.1f}" font-size="14" '
                     f'font-weight="600" fill="{LABEL}">{names.get(text, text)}</text>')
 
     for c, column in enumerate(LEADS):

@@ -43,6 +43,7 @@ h1{font-size:40px;font-weight:600;letter-spacing:-.012em}
 .label .sub{display:block;font-weight:400;color:var(--muted);margin-top:4px}
 .row p{margin:0 0 12px}
 .row p:last-child{margin-bottom:0}
+.row .lead{margin-top:12px}
 ul.sq{margin:0;padding-left:0;list-style:none}
 ul.sq li{position:relative;padding-left:20px;margin:0 0 8px}
 ul.sq li::before{content:"";position:absolute;left:0;top:.66em;width:7px;height:7px;background:var(--red)}
@@ -108,7 +109,7 @@ table.meas td:last-child{color:var(--ink);font-weight:600;text-align:right;paddi
 .pager{display:flex;justify-content:space-between;font:15.5px var(--sans)}
 
 /* a-z */
-figure.ex{margin:0}
+figure.ex{margin:0;overflow-x:auto}
 figure.ex img{display:block;width:100%;border:1px solid var(--fig-line)}
 figure.ex figcaption{margin-top:8px}
 .lead{font-size:21px;line-height:1.5;color:var(--ink);margin:12px 0 0}

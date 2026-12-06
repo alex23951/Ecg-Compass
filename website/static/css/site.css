@@ -109,3 +109,5 @@ ol.steps.single .n{padding-top:0}
   .prose h2{font-size:20px}
   .page-lead{font-size:19px}
 }
+
+@media(max-width:820px){figure.ex img{min-width:680px}}

@@ -12,11 +12,11 @@
   --ecg-highlight: #1d1d1d;
   --ecg-highlight-fill: rgba(29, 29, 29, 0.06);
   --ecg-caliper: #1d1d1d;
-  --ecg-mark-p: rgba(29, 29, 29, 0.08);
+  --ecg-mark-p: rgba(29, 29, 29, 0.06);
   --ecg-mark-qrs: rgba(29, 29, 29, 0.16);
-  --ecg-mark-t: rgba(29, 29, 29, 0.08);
+  --ecg-mark-t: rgba(29, 29, 29, 0.11);
   --ecg-mark-seg: rgba(29, 29, 29, 0.12);
-  --ecg-mark-rr: rgba(29, 29, 29, 0.05);
+  --ecg-mark-rr: rgba(29, 29, 29, 0.08);
   --ecg-ann: #1d1d1d;
   --ecg-ann-ink: #1d1d1d;
   --ecg-ann-bg: #ffffff;
@@ -71,8 +71,7 @@ ol.steps.full { columns: 1; }
 ol.steps.lesson-nav { margin: 18px 0 0; padding: 0; list-style: none; columns: 1; font: 14.5px/1.4 var(--sans); }
 .lesson-nav li { margin: 0 0 8px; gap: 8px; }
 .lesson-nav .n { width: 14px; font-weight: 400; font-size: 14px; line-height: 1.45; }
-.lesson-nav li.cur a { font-weight: 600; }
-.lesson-nav li.cur a { color: var(--ink); }
+.lesson-nav li.cur a { font-weight: 600; color: var(--ink); }
 .lesson .goals { margin-top: 22px; }
 .lesson .goals .meta { margin: 0 0 10px; }
 .ls-step .sets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }

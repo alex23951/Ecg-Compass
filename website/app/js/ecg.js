@@ -209,11 +209,11 @@ export class EcgView {
       cal: v("--ecg-caliper", "#1d1d1d"),
       font: v("--font-mono", "monospace"),
       mark: {
-        p: v("--ecg-mark-p", "rgba(29, 29, 29, 0.08)"),
+        p: v("--ecg-mark-p", "rgba(29, 29, 29, 0.06)"),
         qrs: v("--ecg-mark-qrs", "rgba(29, 29, 29, 0.16)"),
-        t: v("--ecg-mark-t", "rgba(29, 29, 29, 0.08)"),
+        t: v("--ecg-mark-t", "rgba(29, 29, 29, 0.11)"),
         seg: v("--ecg-mark-seg", "rgba(29, 29, 29, 0.12)"),
-        rr: v("--ecg-mark-rr", "rgba(29, 29, 29, 0.05)"),
+        rr: v("--ecg-mark-rr", "rgba(29, 29, 29, 0.08)"),
       },
     };
   }
