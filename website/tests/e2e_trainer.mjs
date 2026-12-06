@@ -380,9 +380,10 @@ for (const [tierId, deep, actionRow] of [["specialist", true, false], ["nurse", 
 // 9. Lessons, drills, progress, profile, session end (Task 10).
 const learn = await open("/app/#learn");
 const discs = await learn.$$eval("main [data-course=basics] .lrow .disc", (n) => n.map((x) => x.textContent).join(""));
-check(discs === "012345678", "#learn lists the beginners' course as a bordered list, each lesson with a numbered disc: " + discs);
+check(discs === "12345678", "#learn lists the beginners' course as a bordered list, steps 1-8 with a numbered disc: " + discs);
+check((await learn.$$("main [data-course=basics] .lrow")).length === 9 && (await learn.$$("main [data-course=basics] .lrow:first-child .disc")).length === 0 && (await learn.$$("main [data-course=basics] .lrow:first-child .disc-gap")).length === 1, "the intro row has no disc, only a spacer");
 check((await learn.textContent("main .lrow:nth-child(2) h3 a")) === "Ritmul", "step names lose the 'Pasul N:' prefix");
-check((await learn.$$eval("main .lrow", (r) => r.every((x) => x.querySelector("h3 a") && x.querySelector("p").textContent.length > 20 && /min/.test(x.querySelector(".lside").textContent)))), "each lesson row has a link, a summary and its length");
+check((await learn.$$("main .lrow")).length >= 9 && (await learn.$$eval("main .lrow", (r) => r.every((x) => x.querySelector("h3 a") && x.querySelector("p").textContent.length > 20 && /min/.test(x.querySelector(".lside").textContent)))), "each lesson row has a link, a summary and its length");
 const lessonsListed = (await learn.$$("main [data-course=basics] .lrow")).length;
 check((await learn.textContent("main [data-course=basics] > .small")) === `${lessonsListed} lecții scurte, pentru începători`,
   `the list counts what it lists (${lessonsListed}): ` + (await learn.textContent("main [data-course=basics] > .small")));
@@ -394,7 +395,7 @@ await lessonLive.waitForSelector("main .vw canvas");
 check((await lessonLive.$$("main h1")).length === 1, "lesson has one h1");
 check((await lessonLive.$$("main .ls-check .answers .answer .k")).length > 0 && (await lessonLive.$$("main .cs-option, main .cs-letter, main .mk, main .icon, main .opts")).length === 0, "lesson checks are answer tiles with letter discs");
 check(await lessonLive.evaluate(() => [...document.querySelectorAll("main .ls-body")].every((b) => b.getBoundingClientRect().width <= 761)), "lesson text columns are at most 760px wide");
-check((await lessonLive.$$("main .crumbs .nums a")).length === 9 && (await lessonLive.textContent("main .crumbs .nums a.cur")) === "1", "lesson crumbs: a square per lesson, the current one outlined");
+check((await lessonLive.$$("main .crumbs .nums a")).length === 8 && (await lessonLive.textContent("main .crumbs .nums a.cur")) === "1", "lesson crumbs: a square per lesson, the current one outlined");
 // a lesson check: wrong pick marks both tiles, right pick marks only the right one; each gets a verdict line
 const chk = lessonLive.locator("main .ls-check").first();
 const stepAnswer = await lessonLive.evaluate(async () => {
@@ -447,13 +448,14 @@ check((await prEmpty.$$("main .topic .nums a.done")).length === 0 && (await prEm
 check((await prEmpty.textContent("main .empty a.btn")) === "Începe cu primul caz" && (await prEmpty.getAttribute("main .empty a.btn", "href")) === "#case-rhythm-01", "empty progress invites the first case with a primary button: " + (await prEmpty.getAttribute("main .empty a.btn", "href")));
 const prBlocked = await open("/app/#progress", { lsBlocked: true });
 check(/0 din 28/.test(await prBlocked.textContent("main")), "#progress renders with blocked storage");
-const prSome = await open("/app/#progress", { store: { answers: [{ id: "isch-01", correct: true }, { id: "isch-02", correct: false }], lessons: { "basics-start": { done: true } } } });
+const prSome = await open("/app/#progress", { store: { answers: [{ id: "isch-01", correct: true }, { id: "isch-02", correct: false }], lessons: { "basics-start": { done: true }, "basics-rhythm": { done: true } } } });
 const ischRow = prSome.locator("main .topic:has(h3 a:text-is('Ischemie și infarct'))");
 check(/1 din 28/.test(await prSome.textContent("main")) && (await ischRow.locator("p").textContent()) === "1 din 5", "progress counts a case as solved once answered correctly");
 check((await ischRow.locator(".nums a.done").allTextContents()).join() === "12" && (await prSome.$$("main [data-progress-row=cases] .nums a.done")).length === 1, "progress: only the solved case's square is filled (12)");
 check(await prSome.$eval("main [data-progress-row=cases] .nums a.done", (a) => { const c = getComputedStyle(a); return c.backgroundColor === "rgb(14, 116, 144)" && c.color === "rgb(255, 255, 255)"; }), "the solved square is filled teal with white text");
 check((await prSome.$$("main .empty")).length === 0, "no first-case invitation once something is solved");
-check(/1 din 9/.test(await prSome.textContent("main [data-progress-row=lessons]")) && (await prSome.$$("main [data-progress-row=lessons] .nums a.done")).length === 1, "lessons done / total, with the done lesson's square filled");
+const lessonSquares = (await prSome.$$eval("main [data-progress-row=lessons] .nums a", (a) => a.map((x) => x.textContent + (x.classList.contains("done") ? "*" : "")))).join();
+check(/2 din 9/.test(await prSome.textContent("main [data-progress-row=lessons]")) && lessonSquares === "1*,2,3,4,5,6,7,8", "lessons done / total; squares 1-8 (no intro square), the done step filled: " + lessonSquares);
 check((await prSome.$$("main [data-progress-row=drills] table.stats tbody tr")).length === 4, "drills summary: a row per measurement");
 const drillsErr = errors.length;
 const dr = await open("/app/#drills");

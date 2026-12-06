@@ -797,7 +797,7 @@ function lessonItem(l, n, name) {
   const done = lessonDone(l);
   const side = [lessonFit(l) === "optional" ? t("lesson_optional") : null, t("minutes", l.minutes), done ? t("learn_done") : null].filter(Boolean);
   return h("li", { class: done ? "lrow done" : "lrow", "data-lesson": l.id },
-    h("span", { class: "disc", "aria-hidden": "true", text: String(n) }),
+    n > 0 ? h("span", { class: "disc", "aria-hidden": "true", text: String(n) }) : h("span", { class: "disc-gap", "aria-hidden": "true" }),
     h("div", null,
       h("h3", null, h("a", { href: `#lesson-${l.id}`, text: name }), " ", reviewTag(`lesson-${l.id}`)),
       h("p", { text: tx(l.summary) })),
@@ -845,11 +845,11 @@ function viewLesson(id, reviewing = false) {
   const crumbs = h("div", { class: "crumbs" },
     h("a", { class: "btn quiet sm", href: "#learn", text: t("learn_all") }),
     h("span", { class: "topic-name", text: basics && l.step ? t("reading_step", l.step) : t("lesson_of", i + 1, list.length) }),
-    h("nav", { class: "nums", "aria-label": t(basics ? "learn_steps_label" : "learn_full_label") }, list.map((x, k) =>
+    h("nav", { class: "nums", "aria-label": t(basics ? "learn_steps_label" : "learn_full_label") }, list.filter((x) => !basics || x.step > 0).map((x, k) =>
       h("a", { href: `#lesson-${x.id}`, class: x.id === id ? "cur" : lessonDone(x) ? "done" : null,
         "aria-current": x.id === id ? "page" : null, title: basics ? stepName(tx(x.title)) : tx(x.title),
         "aria-label": `${basics ? stepName(tx(x.title)) : tx(x.title)}${x.id !== id && lessonDone(x) ? `, ${t("learn_done")}` : ""}`,
-        text: String(basics ? x.step || 0 : k + 1) }))));
+        text: String(basics ? x.step : k + 1) }))));
   const objectives = tx(l.objectives) || [];
   put(
     h("article", { class: "lesson" },
@@ -1777,6 +1777,10 @@ function viewProgress() {
     return topicRow(m, list, solved, null, t("progress_of", list.filter((c) => solved.has(c.id)).length, list.length));
   });
   const lessons = [...courseLessons("basics"), ...courseLessons("full")];
+  // squares carry the learn list's numbers: steps 1-8 of the basics, then 1.. within the full course; the intro has none
+  const lessonNo = new Map();
+  courseLessons("basics").forEach((l) => l.step > 0 && lessonNo.set(l.id, l.step));
+  courseLessons("full").forEach((l, i) => lessonNo.set(l.id, i + 1));
   const streak = store.streak();
   const anything = solved.size > 0 || drills.length > 0 || Object.keys(store.lessons()).length > 0 || Object.keys(store.cards()).length > 0;
   const confirmRow = h("p", { class: "rate", hidden: true },
@@ -1815,10 +1819,10 @@ function viewProgress() {
       h("div", { class: "topics" }, h("div", { class: "topic" },
         h("div", null, h("h3", { text: t("learn_progress", lessons.filter(lessonDone).length, lessons.length) }),
           h("p", null, h("a", { href: "#learn", text: t("learn_open") }))),
-        h("div", { class: "nums" }, lessons.map((l, i) =>
+        h("div", { class: "nums" }, lessons.filter((l) => lessonNo.has(l.id)).map((l) =>
           h("a", { href: `#lesson-${l.id}`, class: lessonDone(l) ? "done" : null, title: tx(l.title), "data-lesson": l.id,
             "aria-label": `${tx(l.title)}${lessonDone(l) ? `, ${t("learn_done")}` : ""}`,
-            text: String(courseOf(l) === "basics" ? l.step || 0 : i + 1) })))))),
+            text: String(lessonNo.get(l.id)) })))))),
     h("section", { class: "block", "data-progress-row": "drills" },
       h("h2", { text: t("progress_label_drills") }),
       h("div", { class: "panel" }, h("div", { class: "tbl-wrap" }, h("table", { class: "stats drills-table" },
