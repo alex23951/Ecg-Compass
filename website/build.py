@@ -22,6 +22,7 @@ from markupsafe import Markup
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"  # replaced by --out
+CASE_NUMBERS = ROOT / "content" / "case-numbers.json"
 LANGS = ["ro", "en"]
 UPDATED = "2026-10-12"
 UPDATED_FREE = "2026-11-03"
@@ -32,6 +33,23 @@ AZ_SLUGS = {"ro": "ecg-a-z/", "en": "en/ecg-a-z/"}
 
 def load_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def load_case_numbers(case_ids):
+    """The fixed number of every case ("Cazul 12"), from content/case-numbers.json."""
+    nums = load_json(CASE_NUMBERS)
+    missing = [i for i in case_ids if i not in nums]
+    if missing:
+        raise SystemExit(f"{CASE_NUMBERS.name}: no number for {missing}")
+    bad = {i: n for i, n in nums.items() if not isinstance(n, int) or isinstance(n, bool) or n < 1}
+    if bad:
+        raise SystemExit(f"{CASE_NUMBERS.name}: numbers must be whole numbers from 1: {bad}")
+    seen = {}
+    for i, n in nums.items():
+        if n in seen:
+            raise SystemExit(f"{CASE_NUMBERS.name}: number {n} is used by {seen[n]} and {i}")
+        seen[n] = i
+    return nums
 
 
 def strip_accents(text):
@@ -243,6 +261,8 @@ class Site:
         """
         cases = load_json(ROOT / "app" / "data" / "cases.json")
         lessons = load_json(ROOT / "app" / "data" / "lessons.json")
+        nums = load_case_numbers([c["id"] for c in cases["cases"]])
+        cases["cases"] = [{**c, "num": nums[c["id"]]} for c in cases["cases"]]
         if self.free:  # everything is free, so no "free" badge on one module
             cases["modules"] = [{k: v for k, v in m.items() if k != "free"} for m in cases["modules"]]
         if not self.config.get("approved_only"):
@@ -300,6 +320,15 @@ class Site:
         data = self.app_data["cases"]
         return [{"id": m["id"], "title": m["title"][lang], "blurb": m["blurb"][lang],
                  "count": sum(c["module"] == m["id"] for c in data["cases"])}
+                for m in data["modules"]]
+
+    def case_table(self, lang):
+        """Published cases by module (module order), each module's cases sorted by number."""
+        data = self.app_data["cases"]
+        return [{"id": m["id"], "title": m["title"][lang],
+                 "cases": sorted(({"id": c["id"], "num": c["num"]}
+                                  for c in data["cases"] if c["module"] == m["id"]),
+                                 key=lambda c: c["num"])}
                 for m in data["modules"]]
 
     def totals(self):
@@ -410,17 +439,13 @@ class Site:
         """The trainer lives at /app/ (not linked from the site until the beta)."""
         shutil.copytree(ROOT / "app", DIST / "app")
         page = DIST / "app" / "index.html"
+        data_dir = DIST / "app" / "data"
         html = page.read_text(encoding="utf-8").replace("ECG Compass", self.config["brand"])
         if self.preview:
             html = html.replace('data-mode="live"', 'data-mode="preview"')
         if self.free:
             html = html.replace('data-mode=', f'data-contact="{self.config["contact_email"]}" data-mode=', 1)
             html = html.replace('<meta name="robots" content="noindex">\n', "")
-            data_dir = DIST / "app" / "data"
-            for name in ("cases", "lessons"):
-                (data_dir / f"{name}.json").write_text(
-                    json.dumps(self.app_data[name], ensure_ascii=False, separators=(",", ":")),
-                    encoding="utf-8")
             if self.config.get("approved_only"):
                 # Publish only the tracings of the cases and lessons that go live.
                 kept = {f"{c['ecg_id']}.json" for c in self.app_data["cases"]["cases"]}
@@ -432,6 +457,10 @@ class Site:
                 for f in (data_dir / "signals").glob("*.json"):
                     if f.name not in kept:
                         f.unlink()
+        for name in ("cases", "lessons"):  # the published data, with case numbers
+            (data_dir / f"{name}.json").write_text(
+                json.dumps(self.app_data[name], ensure_ascii=False, separators=(",", ":")),
+                encoding="utf-8")
         page.write_text(html, encoding="utf-8")
 
     def copy_downloads(self):
