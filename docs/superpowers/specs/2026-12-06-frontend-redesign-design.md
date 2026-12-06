@@ -76,14 +76,23 @@ LITFL's plainness) was approved: "Ok i like it".
   with answer rows; after answering: Interpretare (findings + Concluzie block), De ce nu celelalte,
   follow-up questions for the profile, Măsurători, Mai în detaliu, "Cum ți-a mers?" (Nu știam / Greu /
   Bine / Ușor), previous / all cases / next.
-- **Case numbers**: one stable number per case from catalogue order (module order, then case order in
-  `cases.json`), so a number never changes when more cases are approved. Gaps are allowed.
+- **Case numbers** (Claude's call): a committed map `website/content/case-numbers.json` (id → number).
+  The 28 cases approved today get 1–28 in catalogue order (module order, then order in `cases.json`);
+  the other current cases get 29 onward in the same order. A case never changes number; a new case gets
+  the next free number. `build.py` fails if a case has no number or two cases share one. Gaps on the live
+  site are fine.
 - **Cazuri (trainer list, replaces Bibliotecă and Antrenament on the menu)**: the same theme table, plus
   "Recapitulare" (due cases, the spaced-repetition session) and "Caz nou" (new cases session).
 - **Lecții**: list as on home; lesson pages use the margin layout, figures full width, checks as
   answer rows.
 - **ECG de la A la Z**: index with letters; each diagnosis as in the mock (Pe scurt, Criterii ECG,
   Capcane, Pe un ECG real, Se confundă cu, În aceeași temă). Diagnoses without a figure skip that row.
+- **Caută** (Claude's call): a small search page fed by an index that `build.py` writes: diagnoses
+  (A–Z names and short descriptions), lessons and digest issues, in the page's language. Cases are never
+  searchable by diagnosis, so a search can't give away an answer; a case is found by its number.
+- **Live vs preview** (unchanged rule): the live site shows only approved content, so profile questions,
+  follow-up questions and "Mai în detaliu" appear only where Alex has approved them. Rows with nothing to
+  show are left out.
 - **Măsurători (drills), Progres, profile choice, ECG-ul săptămânii, legal pages, 404**: same system.
   The profile question ("Cine ești?") stays on first visit; changing it lives on Progres.
 
@@ -105,6 +114,11 @@ in `website/trainer/TU-CHANGES.md`-style file for Alex instead of changing it si
   artifact; password lock untouched. Alex approves; merging to main deploys.
 
 ## Left to the builder (Claude's calls)
+
+Already decided by Claude: case numbers and search (above); "rezolvat" means answered correctly at least
+once; one page per diagnosis on A–Z; the about/FAQ text moves unchanged to a "Despre" page and ECG
+credits to "Sursele ECG-urilor"; the trainer's own home becomes the Cazuri page.
+
 
 Exact spacing, phone menu behaviour, how the trainer's existing components (calipers, zoom, lead
 highlights, finding marks, follow-ups, drills) map onto the new markup, file layout of the new CSS,
