@@ -34,22 +34,30 @@
       el.textContent = tpl ? tpl.replace("{n}", n).replace("{m}", el.dataset.total) : "";
       el.hidden = n === 0;
     });
-    document.querySelectorAll("a[data-case]").forEach(function (a) {
-      a.classList.toggle("done", !!solved[a.dataset.case]);
-    });
     var next = null, nextNum = Infinity;
     document.querySelectorAll("a[data-case]").forEach(function (a) {
+      var isDone = !!solved[a.dataset.case];
+      a.classList.toggle("done", isDone);
+      a.classList.remove("next");
       var num = Number(a.dataset.num);
-      if (!solved[a.dataset.case] && num < nextNum) { next = a; nextNum = num; }
+      if (!isDone && num < nextNum) { next = a; nextNum = num; }
     });
+    if (n > 0 && next) next.classList.add("next");
+    // Returning visitor with a case left: the hero shows the continue box in place of the first-visit buttons.
+    var cont = n > 0 && next;
     document.querySelectorAll("[data-continue]").forEach(function (box) {
-      var slot = box.querySelector("[data-next]");
-      if (!next || !slot || n === 0) return;
-      slot.href = next.href;
-      slot.textContent = slot.dataset.tpl ? slot.dataset.tpl.replace("{num}", next.textContent) : next.textContent;
-      box.querySelectorAll("[data-n]").forEach(function (el) { el.textContent = n; });
+      var link = box.querySelector("[data-next]");
+      var text = box.querySelector("[data-text]");
+      if (!cont || !link || !text) { box.hidden = true; return; }
+      var topic = next.closest(".topic");
+      var h = topic && topic.querySelector("h3");
+      link.setAttribute("href", next.getAttribute("href"));
+      link.textContent = link.dataset.tpl.replace("{num}", next.textContent);
+      text.textContent = text.dataset.tpl.replace("{n}", n).replace("{num}", next.textContent)
+        .replace("{topic}", h ? h.textContent.trim() : "");
       box.hidden = false;
     });
+    document.querySelectorAll("[data-first-visit]").forEach(function (box) { box.hidden = !!cont; });
   }
 
   function setupMenu() {

@@ -33,7 +33,8 @@ UPDATED = "2026-10-12"
 UPDATED_FREE = "2026-11-03"
 DIGEST_SLUGS = {"ro": "ecg-saptamanii/", "en": "en/ecg-of-the-week/"}
 # The three diagnoses named on the home page.
-AZ_EXAMPLES = ("MOBITZ1", "AFL", "STEMI_INF")
+AZ_EXAMPLES = ("MOBITZ1", "LBBB", "AF", "AFL", "WPW", "STEMI_INF")  # span the topics; shown by name
+HERO_ECG_ID = 33  # PTB-XL record shown in the home hero (static/img/hero-ecg.svg)
 AZ_SLUGS = {"ro": "ecg-a-z/", "en": "en/ecg-a-z/"}
 
 
@@ -56,6 +57,11 @@ def load_case_numbers(case_ids):
             raise SystemExit(f"{CASE_NUMBERS.name}: number {n} is used by {seen[n]} and {i}")
         seen[n] = i
     return nums
+
+
+def ro_de(n, lang):
+    """Romanian counts of 20 and up take "de" ("28 de cazuri"); below 20 they don't ("6 teme")."""
+    return "de " if lang == "ro" and (n % 100 == 0 or n % 100 >= 20) else ""
 
 
 def strip_accents(text):
@@ -361,7 +367,7 @@ class Site:
     def case_table(self, lang):
         """Published cases by module (module order), each module's cases sorted by number."""
         data = self.app_data["cases"]
-        return [{"id": m["id"], "title": m["title"][lang],
+        return [{"id": m["id"], "title": m["title"][lang], "blurb": m["blurb"][lang],
                  "cases": sorted(({"id": c["id"], "num": c["num"]}
                                   for c in data["cases"] if c["module"] == m["id"]),
                                  key=lambda c: c["num"])}
@@ -525,9 +531,23 @@ class Site:
                 az = self.build_az(lang)
                 basics = self.basics(lang)
                 by_key = {e["key"]: e for e in az}
-                examples = [by_key[k] for k in AZ_EXAMPLES if k in by_key]
+                # Same rule as the A to Z page's "Exersează pe acest ECG: Cazul N": the entry's
+                # figure carries the number (no figure, no practice link, so no example).
+                examples = sorted(({"name": by_key[k]["name"], "slug": by_key[k]["slug"],
+                                    "num": by_key[k]["figure"]["num"]}
+                                   for k in AZ_EXAMPLES if k in by_key and by_key[k]["figure"]),
+                                  key=lambda e: strip_accents(e["name"]).lower())
+                table = self.case_table(lang)
+                published = sorted(self.app_data["cases"]["cases"], key=lambda c: c["num"])
+                first_case = published[0] if published else None
+                hero_case = next((c["num"] for c in published if c.get("ecg_id") == HERO_ECG_ID), None)
+                counts = {"total": len(published), "topics": sum(1 for m in table if m["cases"]),
+                          "lessons": len(basics)}
                 self.render("home_free.html", lang, "home", quiz=self.quiz(lang),
-                            trace_json=trace_json, case_table=self.case_table(lang),
+                            trace_json=trace_json, case_table=table,
+                            first_case=first_case, hero_case=hero_case, counts=counts,
+                            de={k: ro_de(v, lang) for k, v in counts.items()},
+                            az_total=len(az), az_de=ro_de(len(az), lang),
                             intro_lesson=next((b for b in basics if not b["step"]), None),
                             lesson_steps=sorted(({**b, "title": step_name(b["title"])}
                                                 for b in basics if b["step"]), key=lambda b: b["step"]),

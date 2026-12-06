@@ -4,66 +4,162 @@
 {% block title %}{{ f(s.free.meta.home_title) }}{% endblock %}
 {% block description %}{{ f(s.free.meta.home_description) }}{% endblock %}
 {% block main %}
-<div class="wrap">
-  <div class="row first home-first">
-    <div></div>
-    <h1 class="intro">{{ fh.intro }}</h1>
-  </div>
-
-  {% set cont = fh.continue_text.split('{link}') %}
-  <div class="row" data-continue hidden>
-    <div class="label">{{ fh.continue_label }}</div>
-    <p>{{ cont[0].replace('{n}', '<span data-n></span>').replace('{total}', case_total | string) | safe }}<a href="{{ app_url('#cases') }}" data-next data-tpl="{{ fh.continue_case }}"></a>{{ cont[1] }}</p>
-  </div>
-
-  <div class="row">
-    <div class="label">{{ fh.steps_label }}<span class="sub">{{ f(fh.steps_sub, n=lesson_steps | length + (1 if intro_lesson else 0)) }}</span></div>
+<section class="hero">
+  <div class="wrap">
     <div>
-      {% if intro_lesson %}<p><a href="{{ app_url('#lesson-' + intro_lesson.id) }}">{{ intro_lesson.title }}</a></p>{% endif %}
-      <ol class="steps">
-        {% for b in lesson_steps %}<li><span class="n">{{ b.step }}</span><a href="{{ app_url('#lesson-' + b.id) }}">{{ b.title }}</a></li>
+      <h1>{{ fh.title }}</h1>
+      <p class="lead">{{ fh.intro }}</p>
+      <div class="first-visit" data-first-visit>
+        <div class="actions">
+          {% if first_case %}<a class="btn" href="{{ app_url('#case-' + first_case.id) }}">{{ fh.start_cta }}</a>{% endif %}
+          <a class="btn quiet" href="#incepatori">{{ fh.learn_cta }}</a>
+        </div>
+        <p class="note small">{{ fh.privacy_note }}</p>
+      </div>
+      <div class="continue" data-continue hidden>
+        <p data-text data-tpl="{{ f(fh.continue_text, total=counts.total, de=de.total) }}"></p>
+        <div class="actions">
+          <a class="btn" href="{{ app_url('#cases') }}" data-next data-tpl="{{ fh.continue_cta }}"></a>
+          <a class="btn quiet" href="#cazuri">{{ fh.continue_all }}</a>
+        </div>
+      </div>
+    </div>
+    <figure class="hero-ecg">
+      <img src="{{ url('static/img/hero-ecg.svg') }}" width="448" height="248" alt="{{ f(fh.hero_alt, n=hero_case) if hero_case else fh.hero_alt_plain }}">
+      <figcaption><span>{{ f(fh.hero_caption, n=hero_case) if hero_case else fh.hero_caption_plain }}</span><span>{{ fh.hero_credit }}</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="cazuri">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>{{ fh.cases_title }}</h2>
+      <p>{{ f(fh.cases_intro, total=counts.total, topics=counts.topics, de_total=de.total, de_topics=de.topics) }}</p>
+    </div>
+    <div class="topics">
+      {% for m in case_table %}{% if m.cases %}
+      <div class="topic">
+        <div><h3><a href="{{ app_url('#cases') }}">{{ m.title }}</a></h3><p>{{ m.blurb }}</p></div>
+        <div class="nums">{% for c in m.cases %}<a href="{{ app_url('#case-' + c.id) }}" data-case="{{ c.id }}" data-num="{{ c.num }}">{{ c.num }}</a>{% endfor %}</div>
+      </div>
+      {% endif %}{% endfor %}
+    </div>
+    <p class="list-foot small">{{ fh.cases_note }}</p>
+  </div>
+</section>
+
+<section class="section tint" id="incepatori">
+  <div class="wrap learn">
+    <div>
+      <h2>{{ fh.steps_title }}</h2>
+      <p class="intro">{{ f(fh.steps_intro, n=counts.lessons, de_lessons=de.lessons) }}</p>
+      <ol class="steps" aria-label="{{ fh.steps_list }}">
+        {% for b in lesson_steps %}<li><a href="{{ app_url('#lesson-' + b.id) }}">{{ b.title }}</a></li>
         {% endfor %}
       </ol>
+      <div class="actions">
+        {% if intro_lesson %}<a class="btn" href="{{ app_url('#lesson-' + intro_lesson.id) }}">{{ fh.steps_cta }}</a>{% endif %}
+        <a href="{{ app_url('#learn') }}">{{ fh.steps_all }}</a>
+      </div>
     </div>
+    <figure>
+      <svg class="beat" viewBox="0 0 360 210" role="img" aria-label="{{ fh.beat_alt }}">
+        {# Drawn to scale on its own grid: 1 small square (12 units) = 40 ms and 0.1 mV.
+           P 100 ms; PR 160 ms, from the start of P (x 48) to the start of the QRS (x 96, where
+           the trace leaves the baseline into the q wave); QRS 90 ms (J at x 123); QT 400 ms,
+           from the start of the QRS to the end of T (x 216). #}
+        <defs>
+          <pattern id="mm" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" class="g-minor"/></pattern>
+          <pattern id="big" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="url(#mm)"/><path d="M60 0H0V60" class="g-major"/></pattern>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" class="a-fill"/></marker>
+        </defs>
+        <rect x=".5" y=".5" width="359" height="209" rx="8" class="g-paper"/>
+        <rect x=".5" y=".5" width="359" height="209" rx="8" fill="url(#big)"/>
+        <path class="trace" d="M8 120H48C54 120 56 105 63 105S72 120 78 120H96L99 128 106 30 114 148 123 120H140C152 120 166 84 182 84S205 120 216 120H352"/>
+        <g class="ann">
+          <path d="M40 72L57 99" marker-end="url(#ah)"/>
+          <path d="M150 33L113 35" marker-end="url(#ah)"/>
+          <path d="M232 64L194 82" marker-end="url(#ah)"/>
+          <circle cx="123" cy="120" r="6"/>
+          <path d="M123 120L138 139"/>
+          <path d="M48 156V162H96V156"/>
+          <path d="M96 178V184H216V178"/>
+        </g>
+        <g class="lbl">
+          <rect x="20" y="50" width="28" height="22" rx="5"/><text x="34" y="61">P</text>
+          <rect x="150" y="21" width="44" height="22" rx="5"/><text x="172" y="32">QRS</text>
+          <rect x="228" y="46" width="28" height="22" rx="5"/><text x="242" y="57">T</text>
+          <rect x="134" y="136" width="26" height="22" rx="5"/><text x="147" y="147">J</text>
+          <rect x="57" y="164" width="30" height="20" rx="5"/><text x="72" y="174">PR</text>
+          <rect x="141" y="186" width="30" height="20" rx="5"/><text x="156" y="196">QT</text>
+        </g>
+      </svg>
+      <figcaption class="small">{{ fh.beat_caption }}</figcaption>
+    </figure>
   </div>
+</section>
 
-  <div class="row" id="cazuri">
-    <div class="label">{{ fh.cases_label }}<span class="sub">{{ fh.cases_sub }}</span></div>
+<section class="section" id="az">
+  <div class="wrap az-home">
     <div>
-      <table class="cases">
-        {% for m in case_table %}{% if m.cases %}
-        <tr><td>{{ m.title }}</td><td><div class="nums">{% for c in m.cases %}<a href="{{ app_url('#case-' + c.id) }}" data-case="{{ c.id }}" data-num="{{ c.num }}">{{ c.num }}</a>{% endfor %}</div></td></tr>
-        {% endif %}{% endfor %}
-      </table>
-      <p class="cap cases-note">{{ fh.cases_note }}</p>
+      <h2>{{ fh.az_title }}</h2>
+      <p>{{ fh.az_intro }}</p>
+      <div class="letters" aria-label="{{ fh.letters_label }}">{% for letter in az_letters %}<a href="{{ link('az') }}#az-{{ letter }}">{{ letter }}</a>{% endfor %}</div>
+      <a class="btn quiet" href="{{ link('az') }}">{{ f(fh.az_all, total=az_total, de=az_de) }}</a>
     </div>
+    {% if az_examples %}
+    <ul class="rows" aria-label="{{ fh.az_list }}">
+      {% for e in az_examples %}<li><a href="{{ url(s.slugs.az ~ e.slug ~ '/') }}">{{ e.name }}<span>{{ f(fh.az_case, n=e.num) }}</span></a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
   </div>
+</section>
 
-  <div class="row">
-    <div class="label">{{ fh.az_label }}<span class="sub">{{ fh.az_sub }}</span></div>
-    <div>
-      <div class="az">{% for letter in az_letters %}<a href="{{ link('az') }}#az-{{ letter }}">{{ letter }}</a>{% endfor %}</div>
-      {% if az_examples %}<p class="az-examples">{{ fh.az_examples }} {% for e in az_examples %}<a href="{{ url(s.slugs.az ~ e.slug ~ '/') }}">{{ e.name }}</a>{{ ", " if not loop.last else "." }}{% endfor %}</p>{% endif %}
-    </div>
-  </div>
-
-  {% if quiz %}
-  <div class="row">
-    <div class="label">{{ fh.weekly_label }}<span class="sub">{{ fh.weekly_sub }}</span></div>
-    <div class="weekly">
+{% if quiz %}
+<section class="section" id="weekly">
+  <div class="wrap">
+    <div class="section-head"><h2>{{ fh.weekly_title }}</h2></div>
+    <div class="weekly panel">
       <img src="{{ url(quiz.images.image) }}" alt="" width="330" loading="lazy">
       <div>
         <p>{{ f(fh.weekly_line, n=quiz.number, prompt=quiz.q.prompt) }}</p>
-        <p class="cap">{{ f(s.home.quiz_credit, ecg_id=quiz.ecg_id) }}</p>
-        <p class="sans weekly-links"><a href="{{ url(weekly_slug) }}">{{ fh.weekly_try }}</a> &nbsp; <a href="{{ link('digest') }}">{{ fh.weekly_all }}</a></p>
+        <p class="small">{{ f(s.home.quiz_credit, ecg_id=quiz.ecg_id) }}</p>
+        <div class="actions"><a class="btn sm" href="{{ url(weekly_slug) }}">{{ fh.weekly_try }}</a><a class="btn quiet sm" href="{{ link('digest') }}">{{ fh.weekly_all }}</a></div>
       </div>
     </div>
   </div>
-  {% endif %}
+</section>
+{% endif %}
 
-  <div class="row">
-    <div class="label">{{ fh.measure_label }}</div>
-    <p>{{ fh.measure_text }} <a href="{{ app_url('#drills') }}">{{ fh.measure_cta }}</a></p>
+<section class="section" id="masuratori">
+  <div class="wrap meas-block">
+    <div>
+      <h2>{{ fh.measure_title }}</h2>
+      <p>{{ fh.measure_text }}</p>
+    </div>
+    <a class="btn quiet" href="{{ app_url('#drills') }}">{{ fh.measure_cta }}</a>
   </div>
-</div>
+</section>
+
+<section class="section tint">
+  <div class="wrap who">
+    <h2>{{ fh.who_title }}</h2>
+    <div>
+      <p>{{ fh.who_text }}</p>
+      <p>{{ fh.edu_line }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2 class="faq-title">{{ s.free.about.faq_label }}</h2>
+    <div class="faq">
+      {% for item in s.free.about.faq %}<details><summary>{{ item.q }}</summary><p>{{ f(item.a) }}</p></details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
 {% endblock %}

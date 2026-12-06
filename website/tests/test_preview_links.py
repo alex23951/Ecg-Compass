@@ -71,5 +71,5 @@ def test_preview_search_index_names_a_file(preview):
 
 def test_home_weekly_picture_has_its_own_credit(preview):
     page = (preview / "index.html").read_text(encoding="utf-8")
-    assert 'class="weekly"' in page
-    assert re.search(r'<p class="cap">ECG din baza PTB-XL, înregistrarea \S+', page)
+    assert 'class="weekly panel"' in page
+    assert re.search(r'<p class="small">ECG din baza PTB-XL, înregistrarea \S+', page)

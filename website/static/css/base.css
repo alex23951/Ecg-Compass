@@ -58,7 +58,7 @@ main{padding-bottom:64px}
 .lang:hover{border-color:var(--teal);color:var(--teal-text)}
 .menu-btn{display:none}
 .menu-panel{display:none}
-.tools [data-progress]:empty,.tools [data-progress][hidden]{display:none}
+.tools [data-progress]:empty,.tools [data-progress][hidden],.tools a[hidden]{display:none}
 
 /* sections */
 .section{padding:56px 0;border-top:1px solid var(--line)}
