@@ -1002,3 +1002,6 @@ p { margin: 0; }
    The markup and the rest of the rules live in ../static/css/base.css. */
 .top .tools .tr-lang { font: 15px/1 var(--sans); color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; min-height: 0; }
 .top .tools .tr-lang:hover { color: var(--red); }
+
+.menu-panel .menu-lang{font:inherit;color:var(--ink);background:none;border:0;border-top:1px solid var(--rule);padding:10px 0;text-align:left;cursor:pointer}
+.menu-panel .menu-lang:hover{color:var(--red)}

@@ -96,6 +96,23 @@ check((await phoneApp.locator(".menu-panel a:visible").count()) >= 3, "trainer m
 await phoneApp.keyboard.press("Escape");
 check(await phoneApp.isHidden(".menu-panel"), "trainer menu closes with Escape");
 
+// 4b. Trainer phone menu: language button, closes after a link tap.
+await phoneApp.click(".menu-btn");
+await phoneApp.click(".menu-panel .menu-lang");
+check((await phoneApp.getAttribute(".top .logo", "href")) === "../en/", "390px trainer panel switches to English");
+check(await phoneApp.isHidden(".menu-panel"), "panel closed after language switch");
+await phoneApp.click(".menu-btn");
+check((await phoneApp.locator(".menu-panel a:visible").first().innerText()).trim() === "Lessons", "panel links in English");
+await phoneApp.click(".menu-panel a:visible >> nth=1");
+check(await phoneApp.isHidden(".menu-panel"), "panel closes after a link tap");
+check((await phoneApp.getAttribute(".menu-btn", "aria-expanded")) === "false", "aria-expanded false after a link tap");
+
+// 4c. Footer credits.
+for (const path of ["/", "/en/"]) {
+  const pg = await open(path);
+  check((await pg.textContent("footer.foot")).includes("PTB-XL"), path + " footer credits PTB-XL");
+}
+
 // 5. English.
 const en = await open("/en/");
 check((await navTexts(en)).includes("ECG A to Z"), "EN header shows 'ECG A to Z'");

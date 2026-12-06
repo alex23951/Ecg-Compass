@@ -65,6 +65,9 @@
 <footer class="foot">
   <div class="wrap">
     <span>{{ s.footer.line }}</span>
+    {% if c.free_launch %}<span class="credits">{{ s.free.footer.credits_prefix }} {{ credits | join('; ') }}.</span>
+    {% else %}<span class="credits">{{ s.footer.credits }}</span>
+    <span>{{ f(s.footer.company) }}</span>{% endif %}
     <a href="{{ link('privacy') }}">{{ s.footer.privacy }}</a>
     <a href="{{ link('terms') }}">{{ s.footer.terms }}</a>
     <a href="mailto:{{ c.contact_email }}">{{ s.footer.contact }}</a>

@@ -396,7 +396,12 @@ function renderChrome(view) {
   });
   navEl.setAttribute("aria-label", t("nav_label"));
   navEl.replaceChildren(...links());
-  menuPanel.replaceChildren(...links(), h("a", { href: "#progress", "data-progress": "", hidden: true }));
+  const menuLang = h("button", { type: "button", class: "menu-lang", lang: lang === "ro" ? "en" : "ro",
+    "aria-label": t("lang_switch_label"), text: t("lang_switch"), onclick: () => langBtn.click() });
+  menuPanel.replaceChildren(...links(), h("a", { href: "#progress", "data-progress": "", hidden: true }), menuLang);
+  // hash links do not reload the page, so close the panel after a tap and on every render
+  menuPanel.removeAttribute("data-open");
+  menuBtn.setAttribute("aria-expanded", "false");
   menuBtn.textContent = t("nav_menu");
   const n = solvedCount();
   const text = t("nav_solved", n, DATA ? DATA.cases.length : Number(progressEl.dataset.total));
@@ -2326,6 +2331,12 @@ function reviewDiagnosis(key) {
 }
 
 /* ---------------------------------------------------------------- start */
+menuPanel.addEventListener("click", (e) => {
+  if (e.target.closest("a")) {
+    menuPanel.removeAttribute("data-open");
+    menuBtn.setAttribute("aria-expanded", "false");
+  }
+});
 langBtn.addEventListener("click", () => {
   lang = lang === "ro" ? "en" : "ro";
   store.setLang(lang);
