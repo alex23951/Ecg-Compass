@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { noOverflow } from "./overflow.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
@@ -66,7 +67,7 @@ check((await cases.$$("main .icon")).length === 0, "no .icon element in main");
 check((await cases.$$("main [data-continue], main a.done")).length === 0, "no Continuă row and no ticks without progress");
 check((await cases.$$("main .card, main .eyebrow, main .chip, main .tag")).length === 0, "no card, eyebrow, chip or tag");
 check(!/#profile/.test(cases.url()) && (await cases.$$("main .tier-grid")).length === 0, "live build never sends a first visit to #profile");
-check((await cases.$eval("main", (m) => document.documentElement.scrollWidth <= window.innerWidth)), "no sideways scroll at 1440");
+check((await noOverflow(cases)) === "", "no sideways overflow at 1440");
 const casesHtml = await html(cases);
 for (const hash of ["#home", "#library", ""]) {
   const p = await open("/app/" + hash);
@@ -144,7 +145,7 @@ check((await bp.$$("main [data-continue]")).length === 0, "broken JSON: no Conti
 
 // 5. Phone.
 const ph = await open("/app/#cases", { width: 390, store: { answers: [{ id: "isch-01", correct: true }] } });
-check(await ph.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no horizontal scroll at 390");
+check((await noOverflow(ph)) === "", "no horizontal scroll at 390");
 
 // 6. The case screen (Task 9).
 const DATA = JSON.parse(await readFile(join(DIST, "app/data/cases.json"), "utf8"));
@@ -152,7 +153,7 @@ const isch01 = DATA.cases.find((c) => c.id === "isch-01");
 const afterLabels = (page) => page.$$eval("main h2.label", (l) => l.map((x) => x.childNodes[0].textContent.trim()));
 const optClass = (page, name) => page.$eval(`main .opt:has-text("${name}")`, (b) => b.className);
 const canvasBox = (page) => page.$eval("main .figure canvas", (c) => { const r = c.getBoundingClientRect(); return { w: r.width, h: r.height }; });
-const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+const noSideScroll = async (page) => (await noOverflow(page)) === "";
 
 const cs = await open("/app/#case-isch-01", { store: { answers: [{ id: "isch-02", correct: true }] } });
 await cs.waitForSelector("main .figure canvas");
@@ -180,6 +181,10 @@ check((await cs.textContent("main .concl")).includes(isch01.takeaway.ro), "takea
 check((await cs.textContent("main .concl")).startsWith("Concluzie."), ".concl starts with 'Concluzie.'");
 check((await cs.$$eval("main dl.why dt", (d) => d.length)) === 3, "dl.why lists the three other options");
 check((await cs.evaluate(() => document.activeElement?.textContent)) === "Interpretare", "focus moves to Interpretare");
+const azLink = await cs.$$eval("main .concl ~ p.cap a", (l) => l.map((x) => [x.textContent, x.getAttribute("href")]));
+check(azLink.length === 1 && azLink[0][0] === "Criteriile și capcanele pentru STEMI inferior acut, în ECG de la A la Z" && azLink[0][1] === "../ecg-a-z/stemi-inferior-acut/", "A–Z link under Concluzie: " + JSON.stringify(azLink));
+await cs.locator("main .concl").scrollIntoViewIfNeeded();
+await cs.screenshot({ path: process.env.CASE_SHOT || "/tmp/case-1440.png" });
 check((await cs.$$eval("main .rate button", (b) => b.map((x) => x.textContent))).join(",") === "Greu,Bine,Ușor", "correct answer offers Greu, Bine, Ușor");
 check((await cs.textContent(".tools [data-progress]")).trim() === "2 din 28 rezolvate", "header count updates after a correct answer");
 const pager = await cs.$$eval("main .pager a", (a) => a.map((x) => [x.textContent, x.getAttribute("href")]));

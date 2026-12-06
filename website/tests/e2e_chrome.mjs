@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { noOverflow } from "./overflow.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
@@ -88,7 +89,7 @@ check(THREE.every((t) => panel.includes(t)), "panel has the links: " + panel.joi
 await phone.keyboard.press("Escape");
 check(await phone.isHidden(".menu-panel"), "Escape closes the panel");
 check(await phone.evaluate(() => document.activeElement === document.querySelector(".menu-btn")), "focus returns to the button");
-check(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "390px: no horizontal scroll");
+check((await noOverflow(phone)) === "", "390px: no horizontal scroll");
 const phoneApp = await open("/app/#cases", 390);
 await phoneApp.waitForSelector(".menu-panel a", { state: "attached" });
 await phoneApp.click(".menu-btn");

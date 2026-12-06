@@ -12,9 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS_URL = ("https://fonts.googleapis.com/css2?"
-           "family=Figtree:wght@400..800"
-           "&family=IBM+Plex+Mono:wght@500"
-           "&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400"
+           "family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400"
            "&display=swap")
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 KEEP = {"latin", "latin-ext"}

@@ -1292,6 +1292,7 @@ function explainRows(c, chosen, order, { onFinding = null } = {}) {
     (c.annotations || []).some((a) => a.finding != null) && onFinding ? t("findings_tap") : "",
     c.look?.length ? t("look_here") : "",
   ].filter(Boolean);
+  const azHref = DATA.diagnoses[c.answer]?.az?.[lang]; // set by the build when the diagnosis has an A to Z page
   const others = order.filter((k) => k !== c.answer).sort((a, b) => (b === chosen) - (a === chosen));
   return [
     caseRow(t("case_interpretation"), null,
@@ -1299,6 +1300,7 @@ function explainRows(c, chosen, order, { onFinding = null } = {}) {
       findingsList(c, onFinding),
       caps.length > 0 && h("p", { class: "cap", text: caps.join(" ") }),
       h("div", { class: "concl" }, h("b", { text: t("case_conclusion") }), " ", tx(c.takeaway)),
+      azHref && h("p", { class: "cap" }, h("a", { href: azHref, text: t("case_az", dxName(c.answer)) })),
       action && depth !== "action" && h("details", { class: "case-more" },
         h("summary", { class: "cap", text: t("action_title") }), actionBody())),
     action && depth === "action" && caseRow(t("action_title"), null, actionBody()),

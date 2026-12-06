@@ -406,9 +406,10 @@ class Site:
         """A site path as the search page links to it: relative to the site root, and with
         index.html on folders in the preview (which opens from plain files)."""
         path, hash_ = (target.split("#", 1) + [""])[:2]
+        path, _, query = path.partition("?")
         if self.preview and (path == "" or path.endswith("/")):
             path += "index.html"
-        return path + ("#" + hash_ if hash_ else "")
+        return path + ("?" + query if query else "") + ("#" + hash_ if hash_ else "")
 
     def search_index(self, lang):
         """What the search page can find: diagnoses (A to Z), live lessons and live weekly ECGs.
@@ -575,14 +576,22 @@ class Site:
                 for f in (data_dir / "signals").glob("*.json"):
                     if f.name not in kept:
                         f.unlink()
-        site_links = {l: {"home": "../" + self.strings[l]["slugs"]["home"],
-                          **{k: "../" + self.strings[l]["slugs"][k]
+        def rel(slug):  # a site page as the trainer (in /app/) links to it
+            return "../" + self.index_url(slug)
+        site_links = {l: {"home": rel(self.strings[l]["slugs"]["home"]),
+                          **{k: rel(self.strings[l]["slugs"][k])
                              for k in ("privacy", "terms", "about", "sources", "az", "search") if k in self.strings[l]["slugs"]},
-                          **({"digest": "../" + self.strings[l]["slugs"]["digest"]} if self.free and self.issues else {})}
+                          **({"digest": rel(self.strings[l]["slugs"]["digest"])} if self.free and self.issues else {})}
                       for l in LANGS}
         html = html.replace("@@SITE@@", html_lib.escape(json.dumps(site_links), quote=True))
         html = html.replace("@@TOTAL@@", str(len(self.app_data["cases"]["cases"])))
-        for name in ("cases", "lessons"):  # the published data, with case numbers
+        # Each diagnosis with an A to Z page gets its link, as seen from /app/ (published copy only).
+        cases = self.app_data["cases"]
+        cases["diagnoses"] = {
+            k: ({**d, "az": {l: rel(self.az_path(l, self.az_by_key[l][k])) for l in LANGS}}
+                if all(k in self.az_by_key[l] for l in LANGS) else d)
+            for k, d in cases["diagnoses"].items()}
+        for name in ("cases", "lessons"):  # the published data, with case numbers and A to Z links
             (data_dir / f"{name}.json").write_text(
                 json.dumps(self.app_data[name], ensure_ascii=False, separators=(",", ":")),
                 encoding="utf-8")

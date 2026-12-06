@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { noOverflow } from "./overflow.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
@@ -80,9 +81,9 @@ check((await en.textContent("[data-continue]")).includes("You've solved"), "EN c
 
 // 5. Phone: no sideways scroll.
 const phone = await open("/", 390);
-check(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "390px: no horizontal scroll");
+{ const o = await noOverflow(phone); check(o === "", "390px: no horizontal scroll " + o); }
 const phoneEn = await open("/en/", 390);
-check(await phoneEn.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "390px EN: no horizontal scroll");
+check((await noOverflow(phoneEn)) === "", "390px EN: no horizontal scroll");
 
 check(errors.length === 0, "no script errors" + (errors.length ? ": " + errors.join(" | ") : ""));
 await browser.close();

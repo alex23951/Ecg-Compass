@@ -54,6 +54,7 @@
       <img src="{{ url(quiz.images.image) }}" alt="" width="330" loading="lazy">
       <div>
         <p>{{ f(fh.weekly_line, n=quiz.number, prompt=quiz.q.prompt) }}</p>
+        <p class="cap">{{ f(s.home.quiz_credit, ecg_id=quiz.ecg_id) }}</p>
         <p class="sans weekly-links"><a href="{{ url(weekly_slug) }}">{{ fh.weekly_try }}</a> &nbsp; <a href="{{ link('digest') }}">{{ fh.weekly_all }}</a></p>
       </div>
     </div>

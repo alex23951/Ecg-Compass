@@ -99,6 +99,7 @@ h2.q{font-size:26px;font-weight:600;margin:0 0 14px}
 .opt.wrong .tag{color:var(--bad)}
 .hint{font:15px/1.5 var(--sans);color:var(--muted);margin:10px 0 0}
 .concl{background:var(--paper);padding:14px 18px;color:var(--ink);margin-top:14px}
+.concl + .cap{margin-top:10px}
 dl.why{margin:0}
 dl.why dt{font-weight:600;color:var(--ink)}
 dl.why dd{margin:0 0 12px}
