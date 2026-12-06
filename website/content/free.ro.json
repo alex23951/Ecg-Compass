@@ -22,6 +22,7 @@
     "continue_text": "Ai rezolvat {n} din {total} {de}cazuri. Urmează cazul {num}, din {topic}.",
     "continue_cta": "Continuă cu cazul {num}",
     "continue_all": "Toate cazurile",
+    "continue_done": "Ai rezolvat toate cele {total} {de}cazuri. Le poți relua oricând.",
     "hero_caption": "Cazul {n}: DI, DII și V1, 25 mm/s, 10 mm/mV",
     "hero_caption_plain": "DI, DII și V1, 25 mm/s, 10 mm/mV",
     "hero_credit": "PTB-XL, înregistrarea 33, CC BY 4.0",

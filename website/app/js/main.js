@@ -340,6 +340,7 @@ function renderChrome(view) {
   logoEl.href = site.home || "../";
   langBtn.textContent = t("lang_switch");
   langBtn.setAttribute("aria-label", t("lang_switch_label"));
+  langBtn.title = t("lang_switch_full");
   langBtn.setAttribute("lang", lang === "ro" ? "en" : "ro");
   previewEl.hidden = !PREVIEW;
   previewEl.textContent = t("preview_note");
@@ -358,7 +359,7 @@ function renderChrome(view) {
   navEl.setAttribute("aria-label", t("nav_label"));
   navEl.replaceChildren(...links());
   const menuLang = h("button", { type: "button", class: "menu-lang", lang: lang === "ro" ? "en" : "ro",
-    "aria-label": t("lang_switch_label"), text: t("lang_switch"), onclick: () => langBtn.click() });
+    "aria-label": t("lang_switch_label"), text: t("lang_switch_full"), onclick: () => langBtn.click() });
   menuPanel.replaceChildren(...links(), h("a", { href: "#progress", "data-progress": "", hidden: true }), menuLang);
   // hash links do not reload the page, so close the panel after a tap and on every render
   menuPanel.removeAttribute("data-open");
@@ -382,9 +383,11 @@ function renderChrome(view) {
 /* "3 din 28 rezolvate" in the header and the menu; hidden until a case is solved. */
 function renderProgress(view) {
   const n = solvedCount();
-  const text = t("nav_solved", n, DATA ? DATA.cases.length : Number(progressEl.dataset.total));
+  // the number is bolded: mark its place with a NUL, then split the text around it
+  const text = t("nav_solved", "\u0000", DATA ? DATA.cases.length : Number(progressEl.dataset.total));
   document.querySelectorAll("[data-progress]").forEach((el) => {
-    el.textContent = text;
+    const [pre, post] = text.split("\u0000");
+    el.replaceChildren(pre, ...(post === undefined ? [] : [h("b", { text: String(n) }), post]));
     el.hidden = n === 0;
     if (view === "progress") el.setAttribute("aria-current", "page");
     else el.removeAttribute("aria-current");
@@ -700,12 +703,13 @@ function viewCases() {
   });
   put(h("div", { class: "cases-view" },
     h("div", { class: "page-head" }, h("h1", { text: t("cases_title") }), h("p", { text: t("cases_sub") })),
-    started && (planDue + planNew > 0 || next) && h("div", { class: "panel continue", "data-continue": "" },
-      h("h3", { text: t("cases_continue") }),
-      next && h("p", null, t("cases_continue_text", solved.size, mine.length), " ",
-        h("a", { href: `#case-${next.id}`, text: t("cases_continue_next", next.num) }), "."),
-      planDue + planNew > 0 && h("p", { class: "tr-start" },
-        planDue ? h("a", { class: "btn", href: "#practice", onclick: start("due"), text: t("cases_review", planDue) }) : null,
+    started && mine.length > 0 && h("div", { class: "continue", "data-continue": "" },
+      h("p", { text: next
+        ? t("cases_continue_text", solved.size, mine.length, next.num, tx(DATA.modules.find((m) => m.id === next.module)?.title))
+        : t("cases_continue_done", mine.length) }),
+      (next || planDue + planNew > 0) && h("div", { class: "actions" },
+        next ? h("a", { class: "btn", href: `#case-${next.id}`, text: t("cases_continue_cta", next.num) }) : null,
+        planDue ? h("a", { class: "btn quiet", href: "#practice", onclick: start("due"), text: t("cases_review", planDue) }) : null,
         planNew ? h("a", { class: "btn quiet", href: "#practice", onclick: start("new"), text: t("cases_new") }) : null)),
     h("div", { class: "topics" }, themes),
     h("p", { class: "small cases-note", text: t("cases_note") }),

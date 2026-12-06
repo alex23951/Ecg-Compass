@@ -52,6 +52,7 @@ main{padding-bottom:64px}
 .search svg{flex:none}
 .count{font-size:.875rem;color:var(--muted);white-space:nowrap;text-decoration:none}
 .count:hover{color:var(--ink)}
+.count b{color:var(--ink);font-weight:650}
 .lang{font:600 .875rem/1.2 var(--font);color:var(--ink-2);text-decoration:none;border:1px solid var(--line-2);border-radius:var(--r);padding:7px 10px;background:#fff;cursor:pointer}
 .lang:hover{border-color:var(--teal);color:var(--teal-text)}
 .menu-btn{display:none}
@@ -71,6 +72,12 @@ main{padding-bottom:64px}
 .nums a:hover{border-color:var(--teal);color:var(--teal-text);background:var(--teal-soft)}
 .nums a.done{background:var(--teal);border-color:var(--teal);color:#fff}
 .nums a.next,.nums a.cur{outline:2px solid var(--ink);outline-offset:1px}
+.nums a.next:focus-visible,.nums a.cur:focus-visible{outline:3px solid #7cc4d6;outline-offset:2px}
+
+/* the continue box (home hero and trainer) */
+.continue{margin-top:28px;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.continue p{color:var(--ink)}
+.continue .actions{margin-top:12px}
 
 /* the case list: one row per topic */
 .topics{border:1px solid var(--line);border-radius:var(--r);background:#fff}

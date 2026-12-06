@@ -88,13 +88,25 @@ const doneStyle = await prog.$eval("a[data-case='isch-01']", (a) => { const c = 
 check(doneStyle[0] === "rgb(14, 116, 144)" && doneStyle[1] === "rgb(255, 255, 255)", "solved square is filled teal with white text: " + doneStyle);
 check((await prog.$$eval("main a.next", (a) => a.map((x) => x.dataset.num))).join() === "1", "the lowest unsolved case (1) is the next square");
 const cont = (await prog.textContent("[data-continue]")).replace(/\s+/g, " ").trim();
-check(/^Continuă\s*Ai rezolvat 1 din 28 de cazuri\. Următorul este cazul 1\./.test(cont), "Continuă sentence: " + cont);
+check(/^Ai rezolvat 1 din 28 de cazuri\. Urmează cazul 1, din Frecvență și ritm\./.test(cont) && (await prog.$$("[data-continue] h3")).length === 0, "continue sentence, no heading: " + cont);
+check(/Continuă cu cazul 1/.test(cont) && (await prog.getAttribute("[data-continue] .btn:not(.quiet)", "href")) === "#case-rhythm-01", "primary button -> next case");
+{
+  const s = await prog.$eval("[data-continue]", (e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderTopWidth, c.boxShadow]; });
+  check(s[1] === "1px" && s[2] === "none" && s[0] !== "rgba(0, 0, 0, 0)", "continue box is the site's grey box: " + s);
+}
 check(/Recapitulează \(1\)/.test(cont) && /Exersează cazuri noi/.test(cont), "buttons: " + cont);
-// the two start buttons must not touch (.tr-start gap), wide and narrow
+{
+  // every published case solved: the box stays with the all-solved sentence
+  const ids = await cases.$$eval("main a[data-case]", (a) => a.map((x) => x.dataset.case));
+  const all = await open("/app/#cases", { store: { answers: ids.map((id) => ({ id, correct: true })) } });
+  const t = (await all.textContent("[data-continue] p")).replace(/\s+/g, " ").trim();
+  check(t === "Ai rezolvat toate cele 28 de cazuri. Le poți relua oricând.", "all solved: " + t);
+}
+// the review and new-case buttons must not touch, wide and narrow
 for (const [w, hgt] of [[1440, 900], [390, 844]]) {
   await prog.setViewportSize({ width: w, height: hgt });
   const gap = await prog.evaluate(() => {
-    const [a, b] = [...document.querySelectorAll("main .tr-start .btn")].map((x) => x.getBoundingClientRect());
+    const [a, b] = [...document.querySelectorAll("main .continue .btn.quiet")].map((x) => x.getBoundingClientRect());
     return Math.max(b.left - a.right, b.top - a.bottom, a.left - b.right, a.top - b.bottom);
   });
   check(gap >= 8, `Recapitulează and Exersează cazuri noi do not touch at ${w}px (gap ${gap}px)`);

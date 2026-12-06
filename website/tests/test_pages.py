@@ -120,9 +120,14 @@ def test_az_index_rows_and_entry_panels(dist):
 
 
 def test_404_resolves_links_from_the_root(dist):
-    """Cloudflare serves 404.html at the missing path, so the live page needs <base href="/">."""
+    """Cloudflare serves 404.html at the missing path: the live page uses root-absolute links
+    (no <base>, so the skip link stays in the page); the file-based preview stays relative."""
     html = (dist / "404.html").read_text(encoding="utf-8")
+    assert "<base " not in html
+    assert 'href="#main"' in html
     if dist.name.startswith("live"):
-        assert '<base href="/">' in html
+        assert 'href="/static/css/base.css"' in html
+        assert 'href="/static/css/site.css"' in html
+        assert 'href="static/css/base.css"' not in html
     else:
-        assert "<base " not in html
+        assert 'href="static/css/base.css"' in html

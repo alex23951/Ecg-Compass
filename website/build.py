@@ -191,13 +191,15 @@ class Site:
     def page_file(self, slug):
         return slug + "index.html" if slug == "" or slug.endswith("/") else slug
 
-    def make_url(self, current_slug):
+    def make_url(self, current_slug, root=False):
         current_dir = posixpath.dirname(self.page_file(current_slug)) or "."
 
         def url(target):
             """Relative link from the current page to a site path."""
             is_dir = target == "" or target.endswith("/")
             path = self.page_file(target) if is_dir else target
+            if root:
+                return "/" + (path[: -len("index.html")] if is_dir else path)
             rel = posixpath.relpath(path, current_dir)
             if is_dir and not self.preview:
                 rel = rel[: -len("index.html")] or "./"
@@ -222,7 +224,7 @@ class Site:
         s = self.strings[lang]
         other = "en" if lang == "ro" else "ro"
         slug = s["slugs"][page_key] if out_slug is None else out_slug
-        url = self.make_url(slug)
+        url = self.make_url(slug, root=bool(extra.get("root_base")))
         values = self.values(lang)
 
         def f(text, **more):
@@ -567,7 +569,7 @@ class Site:
             for key in ("privacy", "terms"):
                 self.render("legal.html", lang, key, which=key, body=self.legal(lang, key))
         # Cloudflare serves 404.html at whatever path was missing (/a/b/c): on the live site its
-        # relative links must resolve from the root. The file-based preview has no root to point at.
+        # links and assets are rendered root-absolute (no <base>, so "#main" stays in the page). The file-based preview has no root to point at.
         self.render("simple.html", "ro", "notfound", out_slug="404.html", which="notfound",
                     root_base=not self.preview)
         if not self.free or self.config.get("pocket_guide_approved"):

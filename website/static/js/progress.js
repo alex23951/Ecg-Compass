@@ -26,12 +26,23 @@
     return ids;
   }
 
+  // "3 din 28 rezolvate" with the number in bold; built from nodes, never as HTML.
+  function setCount(el, tpl, n, total) {
+    el.textContent = "";
+    if (!tpl) return;
+    var parts = tpl.replace("{m}", total).split("{n}");
+    parts.forEach(function (part, i) {
+      if (i > 0) { var b = document.createElement("b"); b.textContent = n; el.appendChild(b); }
+      if (part) el.appendChild(document.createTextNode(part));
+    });
+  }
+
   function showProgress() {
     var solved = solvedIds();
     var n = Object.keys(solved).length;
     document.querySelectorAll("[data-progress]").forEach(function (el) {
       var tpl = n === 1 ? el.dataset.tplOne : el.dataset.tpl;
-      el.textContent = tpl ? tpl.replace("{n}", n).replace("{m}", el.dataset.total) : "";
+      setCount(el, tpl, n, el.dataset.total);
       el.hidden = n === 0;
     });
     var next = null, nextNum = Infinity;
@@ -44,11 +55,21 @@
     });
     if (n > 0 && next) next.classList.add("next");
     // Returning visitor with a case left: the hero shows the continue box in place of the first-visit buttons.
-    var cont = n > 0 && next;
+    // With every case solved the box stays, with a note and one button to the case list.
+    var cont = n > 0;
     document.querySelectorAll("[data-continue]").forEach(function (box) {
       var link = box.querySelector("[data-next]");
       var text = box.querySelector("[data-text]");
+      var all = box.querySelector("[data-all]");
       if (!cont || !link || !text) { box.hidden = true; return; }
+      if (!next) {
+        link.setAttribute("href", "#cazuri");
+        link.textContent = link.dataset.allLabel || "";
+        text.textContent = text.dataset.tplDone || "";
+        if (all) all.hidden = true;
+        box.hidden = false;
+        return;
+      }
       var topic = next.closest(".topic");
       var h = topic && topic.querySelector("h3");
       link.setAttribute("href", next.getAttribute("href"));
@@ -57,7 +78,7 @@
         .replace("{topic}", h ? h.textContent.trim() : "");
       box.hidden = false;
     });
-    document.querySelectorAll("[data-first-visit]").forEach(function (box) { box.hidden = !!cont; });
+    document.querySelectorAll("[data-first-visit]").forEach(function (box) { box.hidden = cont; });
   }
 
   function setupMenu() {

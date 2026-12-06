@@ -13,16 +13,13 @@ img{max-width:100%;height:auto}
 .hero{padding:56px 0 48px}
 .hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
 .hero h1{max-width:13em}
-.hero .lead{margin-top:18px;font-size:1.1875rem;line-height:1.55;max-width:31em}
+.hero .lead{margin-top:18px;font-size:1.1875rem;line-height:1.55;max-width:31em;color:var(--ink-2)}
 .hero .actions,.learn .actions,.weekly .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .hero .actions{margin-top:28px}
 .hero .note{margin-top:14px}
 .hero-ecg{margin:0;border:1px solid #f0d5cf;border-radius:var(--r);overflow:hidden;background:var(--paper)}
 .hero-ecg img{display:block;width:100%;height:auto}
 .hero-ecg figcaption{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;border-top:1px solid #f0d5cf;font-size:.8125rem;color:var(--muted);background:#fff}
-.continue{margin-top:28px;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
-.continue p{color:var(--ink)}
-.continue .actions{margin-top:12px}
 .list-foot{margin-top:12px}
 .learn{display:grid;grid-template-columns:1fr 380px;gap:56px;align-items:center}
 .learn .intro{margin-top:10px;max-width:34em;font-size:inherit;line-height:inherit;color:var(--ink-2)}

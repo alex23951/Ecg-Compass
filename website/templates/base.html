@@ -2,7 +2,6 @@
 <html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
-{% if root_base %}<base href="/">{% endif %}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {% endif %}
 <title>{% if fragment %}{{ c.brand }} Website{% else %}{% block title %}{{ f(s.meta.home_title) }}{% endblock %}{% endif %}</title>

@@ -95,6 +95,7 @@ table.stats th:not(:first-child), table.stats td:not(:first-child) { text-align:
 /* profile picker: answer tiles without a letter, one per row; the chosen one is outlined in teal */
 ul.answers.stack { grid-template-columns: 1fr; margin-top: 24px; }
 .answer[aria-pressed="true"] { border-color: var(--teal); background: var(--teal-soft); outline: 1px solid var(--teal); }
+.answer[aria-pressed="true"]:focus-visible { outline: 3px solid #7cc4d6; outline-offset: 2px; }
 .answer[aria-pressed="true"] .tag { color: var(--teal-text); }
 .answer .opt-text { display: grid; gap: 2px; min-width: 0; }
 .answer .opt-who { font-weight: 400; font-size: 0.9375rem; color: var(--muted); }
@@ -127,6 +128,7 @@ h3.q { font-size: 1.25rem; line-height: 1.35; font-weight: 650; color: var(--ink
   cursor: pointer; font-variant-numeric: tabular-nums; }
 .gd-dot:hover { border-color: var(--teal); background: var(--teal-soft); color: var(--teal-text); }
 .gd-dot[aria-current="step"] { outline: 2px solid var(--ink); outline-offset: 1px; font-weight: 700; }
+.gd-dot[aria-current="step"]:focus-visible { outline: 3px solid #7cc4d6; outline-offset: 2px; }
 .gd-frame { margin-top: 14px; }
 .gd-title { margin: 2px 0 8px; }
 .gd-text p + p { margin-top: 10px; }
@@ -173,8 +175,8 @@ h3.q { font-size: 1.25rem; line-height: 1.35; font-weight: 650; color: var(--ink
    Panels, pairs, answer tiles, segmented controls, number squares and .meas come from base.css. */
 .cases-view > * + * { margin-top: 20px; }
 .page-head p { margin-top: 10px; max-width: 40em; }
-.cases-view .continue p { margin-top: 6px; }
-.cases-view .continue .tr-start { margin-top: 12px; }
+.cases-view .continue { margin-top: 20px; }
+.cases-view .continue .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .cases-view .cases-note { margin-top: 12px; }
 .cases-view .measure { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
 .cases-view .measure p { margin: 8px 0 16px; max-width: 40em; }

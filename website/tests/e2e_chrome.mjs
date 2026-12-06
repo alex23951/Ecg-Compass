@@ -67,6 +67,8 @@ await app.evaluate(() => localStorage.setItem("ecggym.trainer.v1", JSON.stringif
 await app.reload();
 await app.waitForSelector(".top .nav a");
 check((await app.textContent(".tools [data-progress]")).trim() === "1 din 28 rezolvate", "trainer shows '1 din 28 rezolvate'");
+check((await app.textContent(".tr-lang")).trim() === "EN" && (await app.getAttribute(".tr-lang", "aria-label")) === "Switch to English" && (await app.getAttribute(".tr-lang", "title")) === "English", "trainer language button shows EN, full name in title/aria-label");
+check((await site.textContent(".tools a.lang")).trim() === "EN", "site language link shows EN");
 // Broken storage must not throw.
 await site.evaluate(() => localStorage.setItem("ecggym.trainer.v1", "{not json"));
 await site.reload();

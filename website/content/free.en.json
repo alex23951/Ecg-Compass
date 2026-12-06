@@ -22,6 +22,7 @@
     "continue_text": "You've solved {n} of {total} {de}cases. Next is case {num}, from {topic}.",
     "continue_cta": "Continue with case {num}",
     "continue_all": "All cases",
+    "continue_done": "You've solved all {total} cases. You can go through them again any time.",
     "hero_caption": "Case {n}: I, II and V1, 25 mm/s, 10 mm/mV",
     "hero_caption_plain": "I, II and V1, 25 mm/s, 10 mm/mV",
     "hero_credit": "PTB-XL, record 33, CC BY 4.0",

@@ -17,10 +17,10 @@
         <p class="note small">{{ fh.privacy_note }}</p>
       </div>
       <div class="continue" data-continue hidden>
-        <p data-text data-tpl="{{ f(fh.continue_text, total=counts.total, de=de.total) }}"></p>
+        <p data-text data-tpl="{{ f(fh.continue_text, total=counts.total, de=de.total) }}" data-tpl-done="{{ f(fh.continue_done, total=counts.total, de=de.total) }}"></p>
         <div class="actions">
-          <a class="btn" href="{{ app_url('#cases') }}" data-next data-tpl="{{ fh.continue_cta }}"></a>
-          <a class="btn quiet" href="#cazuri">{{ fh.continue_all }}</a>
+          <a class="btn" href="{{ app_url('#cases') }}" data-next data-all-label="{{ fh.continue_all }}" data-tpl="{{ fh.continue_cta }}"></a>
+          <a class="btn quiet" href="#cazuri" data-all>{{ fh.continue_all }}</a>
         </div>
       </div>
     </div>
@@ -40,7 +40,7 @@
     <div class="topics">
       {% for m in case_table %}{% if m.cases %}
       <div class="topic">
-        <div><h3><a href="{{ app_url('#cases') }}">{{ m.title }}</a></h3><p>{{ m.blurb }}</p></div>
+        <div><h3><a href="{{ app_url('#practice-' + m.id) }}">{{ m.title }}</a></h3><p>{{ m.blurb }}</p></div>
         <div class="nums">{% for c in m.cases %}<a href="{{ app_url('#case-' + c.id) }}" data-case="{{ c.id }}" data-num="{{ c.num }}">{{ c.num }}</a>{% endfor %}</div>
       </div>
       {% endif %}{% endfor %}

@@ -126,7 +126,26 @@ const allIds = await ro.$$eval("a[data-case]", (a) => a.map((x) => x.dataset.cas
 await dp.addInitScript((ids) => localStorage.setItem("ecggym.trainer.v1", JSON.stringify({ answers: ids.map((id) => ({ id, correct: true })) })), allIds);
 await dp.goto(base + "/");
 check((await dp.$$(".nums a.next")).length === 0 && (await dp.$$(".nums a.done")).length === 28, "all solved: 28 filled, no next square");
-check(await dp.isHidden("[data-continue]"), "all solved: no continue box");
+check(await dp.isVisible("[data-continue]") && await dp.isHidden("[data-first-visit]"), "all solved: continue box stays, first-visit buttons hidden");
+check((await dp.textContent("[data-continue] p")).replace(/\s+/g, " ").trim() === "Ai rezolvat toate cele 28 de cazuri. Le poți relua oricând.", "all solved: sentence");
+check((await dp.textContent("[data-continue] .btn:not(.quiet)")) === "Toate cazurile" && (await dp.getAttribute("[data-continue] .btn:not(.quiet)", "href")) === "#cazuri" && await dp.isHidden("[data-continue] .btn.quiet"), "all solved: one primary 'Toate cazurile' button -> #cazuri");
+const doneEn = await browser.newContext({ viewport: { width: 1440, height: 900 } }).then((c) => c.newPage());
+await doneEn.addInitScript((ids) => localStorage.setItem("ecggym.trainer.v1", JSON.stringify({ answers: ids.map((id) => ({ id, correct: true })) })), allIds);
+await doneEn.goto(base + "/en/");
+check((await doneEn.textContent("[data-continue] p")).replace(/\s+/g, " ").trim() === "You've solved all 28 cases. You can go through them again any time.", "EN all solved: sentence");
+// hero lead is ink-2, topic titles open their practice list, header count number is bold
+check((await p.$eval(".hero .lead", (e) => getComputedStyle(e).color)) === "rgb(61, 76, 96)", "hero lead is ink-2");
+check((await ro.$$eval(".topic h3 a", (a) => a.every((x) => /^app\/#practice-[a-z0-9-]+$/.test(x.getAttribute("href"))))), "topic titles link to #practice-<module>");
+check((await p.textContent("header [data-progress] b")) === "2" && Number((await p.$eval("header [data-progress] b", (e) => getComputedStyle(e).fontWeight))) >= 600, "header count number is bold");
+// keyboard focus on the outlined next-case square must differ from its resting outline
+{
+  const rest = await p.$eval(".topics a.next", (a) => { const c = getComputedStyle(a); return c.outlineColor + " " + c.outlineWidth; });
+  await p.focus("a.next");
+  await p.keyboard.press("Shift+Tab");
+  await p.keyboard.press("Tab");
+  const foc = await p.$eval(".topics a.next", (a) => { const c = getComputedStyle(a); return [a === document.activeElement, c.outlineColor + " " + c.outlineWidth]; });
+  check(foc[0] && foc[1] !== rest && foc[1] === "rgb(124, 196, 214) 3px", `focused next square shows the focus ring (${rest} -> ${foc[1]})`);
+}
 
 // 3. Broken or blocked storage: first-visit state, no error.
 const bad = await browser.newContext({ viewport: { width: 1440, height: 900 } });
