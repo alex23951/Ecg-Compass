@@ -236,7 +236,7 @@ table.meas th { text-align: left; font-weight: 400; padding: 6px 36px 6px 0; bor
 .ecg-overlay[role="slider"] { cursor: ew-resize; touch-action: none; }
 
 
-/* ------------------------------------------------------------------ review (Alex's tool, preview build) */
+/* ------------------------------------------------------------------ review (the owner's tool, preview build) */
 .tr-intro, .tr-note { max-width: 700px; color: var(--text); }
 .tr-note { padding: 10px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font: 15.5px/1.5 var(--sans); }
 .cs-small { font: 14px/1.5 var(--sans); color: var(--muted); }
@@ -352,3 +352,4 @@ table.meas th { text-align: left; font-weight: 400; padding: 6px 36px 6px 0; bor
 
 .cs-bar { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; }
 .progress-view table.cases + p { margin-top: 14px; }
+.tr-start { display: flex; flex-wrap: wrap; gap: 12px; }

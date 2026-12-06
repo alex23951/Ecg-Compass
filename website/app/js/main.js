@@ -1,5 +1,5 @@
 /* The trainer: lessons from scratch, practice sessions, measurement drills, the case
-   table, progress and the review screen where Alex approves each case. Plain JavaScript, no
+   table, progress and the review screen where the owner approves each case. Plain JavaScript, no
    build step. Views follow the URL hash: #cases, #profile, #learn, #lesson-waves,
    #practice, #practice-blocks, #case-blocks-01, #drills, #drill-qt, #progress,
    #review, #review-blocks-01, #review-dx-LBBB, #review-lesson-waves.
@@ -1042,7 +1042,7 @@ function viewPractice(module) {
   if (!session || session.key !== key || session.finished) session = newSession(key, module, module ? null : pendingMode);
   pendingMode = null;
   if (!session.items.length) {
-    put(h("div", { class: "row first" }, h("div"), h("div", null, h("h1", { text: t("nav_practice") }), h("p", { text: t("progress_none") }))));
+    put(h("div", { class: "row first" }, h("div"), h("div", null, h("h1", { text: t("practice_empty_title") }), h("p", null, t("progress_none"), " ", h("a", { href: "#cases", text: t("progress_none_link") }), "."))));
     return;
   }
   if (session.pos >= session.items.length) return sessionDone();
@@ -2090,7 +2090,7 @@ function reviewCase(id) {
   );
 }
 
-/* Read-only: which profiles see the case, their questions and follow-ups. Alex comments in the note. */
+/* Read-only: which profiles see the case, their questions and follow-ups. the owner comments in the note. */
 function reviewTierPanel(c) {
   if (!DATA.tiers?.length) return null;
   const fitText = { core: t("review_fit_core"), stretch: t("fit_stretch"), skip: "–" };

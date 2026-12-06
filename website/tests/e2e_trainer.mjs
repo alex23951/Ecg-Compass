@@ -84,6 +84,16 @@ check((await prog.$eval("a[data-case='isch-01']", (a) => getComputedStyle(a, "::
 const cont = (await prog.textContent("[data-continue]")).replace(/\s+/g, " ").trim();
 check(/^Continuă\s*Ai rezolvat 1 din 28 de cazuri\. Următorul este cazul 1\./.test(cont), "Continuă sentence: " + cont);
 check(/Recapitulează \(1\)/.test(cont) && /Exersează cazuri noi/.test(cont), "buttons: " + cont);
+// the two start buttons must not touch (.tr-start gap), wide and narrow
+for (const [w, hgt] of [[1440, 900], [390, 844]]) {
+  await prog.setViewportSize({ width: w, height: hgt });
+  const gap = await prog.evaluate(() => {
+    const [a, b] = [...document.querySelectorAll("main .tr-start .btn")].map((x) => x.getBoundingClientRect());
+    return Math.max(b.left - a.right, b.top - a.bottom, a.left - b.right, a.top - b.bottom);
+  });
+  check(gap >= 8, `Recapitulează and Exersează cazuri noi do not touch at ${w}px (gap ${gap}px)`);
+}
+await prog.setViewportSize({ width: 1440, height: 900 });
 await prog.click("text=Recapitulează (1)");
 await prog.waitForSelector(".cs-bar");
 check(/#practice$/.test(prog.url()) && (await prog.textContent(".cs-count")).trim() === "1 din 1", "Recapitulează starts a session of the 1 due card: " + (await prog.textContent(".cs-count")));

@@ -89,3 +89,10 @@ def test_comma_below_diacritics_only(strings):
 def test_owner_not_named_in_interface(strings):
     texts = [v for lang in strings.values() for v in lang.values()] + site_texts(ALL_JSON)
     assert [t for t in texts if "Alex" in t] == []
+
+
+def test_owner_not_named_in_shipped_code():
+    files = [f for pat in ("app/js/*.js", "app/css/*.css", "static/js/*.js", "static/css/*.css", "templates/*.html")
+             for f in ROOT.glob(pat)]
+    assert files
+    assert [f.name for f in files if re.search(r"\bAlex\b", f.read_text(encoding="utf-8"))] == []
