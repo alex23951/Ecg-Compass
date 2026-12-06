@@ -96,3 +96,10 @@ def test_owner_not_named_in_shipped_code():
              for f in ROOT.glob(pat)]
     assert files
     assert [f.name for f in files if re.search(r"\bAlex\b", f.read_text(encoding="utf-8"))] == []
+
+
+def test_english_uses_american_practice(strings):
+    """Owner's rule: "practice / practiced / practicing", never "practise" (JSON keys are internal names)."""
+    en_json = [ROOT / "content" / "en.json", ROOT / "content" / "free.en.json"]
+    texts = list(strings["en"].values()) + site_texts(en_json)
+    assert [t for t in texts if "practis" in t.lower()] == []

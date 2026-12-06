@@ -1,7 +1,7 @@
 {
   "_note": "Text for the free site (free_launch: true in site.config.json).",
   "meta": {
-    "home_title": "{brand}: practise ECGs, free",
+    "home_title": "{brand}: practice ECGs, free",
     "home_description": "Real ECGs to read, with explanations checked by a cardiologist trained in electrophysiology, digital calipers and scheduled reviews. Free, no account, in English and Romanian.",
     "digest_title": "ECG of the week · {brand}",
     "digest_description": "Every week: a real ECG to read, three new papers in brief and a tip for nurses and paramedics."
@@ -33,7 +33,7 @@
     "weekly_all": "Earlier issues",
     "measure_label": "Measurements",
     "measure_text": "PR, QRS, QT and the axis, measured with calipers right on the tracing.",
-    "measure_cta": "Practise the measurements"
+    "measure_cta": "Practice the measurements"
   },
   "digest": {
     "heading": "One ECG a week and the most important new papers",
@@ -57,9 +57,9 @@
   },
   "az": {
     "title": "ECG A to Z · {brand}",
-    "description": "ECG diagnoses in brief: criteria, pitfalls and a real ECG to practise on for each. Checked by a cardiologist trained in electrophysiology.",
+    "description": "ECG diagnoses in brief: criteria, pitfalls and a real ECG to practice on for each. Checked by a cardiologist trained in electrophysiology.",
     "heading": "ECG diagnoses, in brief",
-    "intro": "For each diagnosis: what you see at a glance, the criteria and the pitfalls. Then practise on a real ECG.",
+    "intro": "For each diagnosis: what you see at a glance, the criteria and the pitfalls. Then practice on a real ECG.",
     "search": "Search for a diagnosis",
     "search_placeholder": "e.g. block, STEMI, flutter",
     "none": "No diagnosis matches your search.",
@@ -69,7 +69,7 @@
     "confused": "Easily confused with",
     "theme": "In the same topic",
     "source": "Source",
-    "practise_ecg": "Practise on this ECG: Case {n}",
+    "practise_ecg": "Practice on this ECG: Case {n}",
     "alt": "12-lead ECG: {name}",
     "back": "ECG A to Z",
     "letters": "Letters"
