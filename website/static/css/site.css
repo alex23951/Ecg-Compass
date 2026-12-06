@@ -6,8 +6,8 @@
 #main{flex:1 0 auto}
 img{max-width:100%;height:auto}
 .skip{position:absolute;left:-9999px;top:0}
-.skip:focus{left:16px;top:16px;z-index:30;background:#fff;color:var(--ink);padding:10px 14px;font:15px var(--sans);border:1px solid var(--rule)}
-.preview-banner{margin:0;padding:8px 18px;background:var(--paper);color:var(--muted);font:14px/1.45 var(--sans);text-align:center}
+.skip:focus{left:16px;top:16px;z-index:30;background:#fff;color:var(--ink);padding:10px 14px;font:15px var(--font);border:1px solid var(--line)}
+.preview-banner{margin:0;padding:8px 18px;background:var(--paper);color:var(--muted);font:14px/1.45 var(--font);text-align:center}
 
 /* home page (round-5 mock) */
 .hero{padding:56px 0 48px}
@@ -42,7 +42,7 @@ img{max-width:100%;height:auto}
 .az-home{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
 .az-home p{margin-top:8px}
 .weekly{display:grid;grid-template-columns:330px 1fr;gap:24px;align-items:start}
-.weekly img{display:block;width:100%;height:auto;border:1px solid var(--fig-line)}
+.weekly img{display:block;width:100%;height:auto;border:1px solid #f0d5cf}
 .weekly p + p{margin-top:8px}
 .weekly .actions{margin-top:14px}
 .meas-block{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 40px}
@@ -81,7 +81,7 @@ img{max-width:100%;height:auto}
 .az-none{margin-top:28px}
 .page .rows > div{padding:14px 2px}
 .page .rows dd{color:var(--ink-2)}
-.ecg-fig{margin:0;overflow-x:auto;border:1px solid var(--fig-line);border-radius:var(--r);background:var(--paper)}
+.ecg-fig{margin:0;overflow-x:auto;border:1px solid #f0d5cf;border-radius:var(--r);background:var(--paper)}
 .ecg-fig img{display:block;width:100%;height:auto}
 .fig-cta{margin-top:18px}
 .pair.single{grid-template-columns:minmax(0,760px)}
@@ -99,7 +99,7 @@ img{max-width:100%;height:auto}
 /* weekly ECG quiz: question, full-width ECG, options */
 .quiz-prompt{margin:0 0 18px;color:var(--ink);max-width:760px}
 .quiz-ecg{margin:0 0 24px}
-.quiz-ecg img{display:block;width:100%;height:auto;border:1px solid var(--fig-line);border-radius:var(--r)}
+.quiz-ecg img{display:block;width:100%;height:auto;border:1px solid #f0d5cf;border-radius:var(--r)}
 .quiz-options{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .quiz-option{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:600 1.0625rem/1.35 var(--font);color:var(--ink);background:#fff;
   border:1px solid var(--line-2);border-radius:var(--r);padding:13px 16px;min-height:56px;cursor:pointer}
@@ -135,11 +135,11 @@ img{max-width:100%;height:auto}
 
 /* paid-launch pages: ECG strip, calipers, sign-up forms, price */
 .strip{margin:0 0 8px}
-.strip-canvas{display:block;width:100%;height:240px;background:var(--paper);border:1px solid var(--fig-line)}
+.strip-canvas{display:block;width:100%;height:240px;background:var(--paper);border:1px solid #f0d5cf}
 .strip figcaption{margin-top:8px}
 .strip-rate{margin-left:10px;font-variant-numeric:tabular-nums}
 .calipers-demo{margin:0 0 8px}
-.calipers-stage{position:relative;background:var(--paper);border:1px solid var(--fig-line);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.calipers-stage{position:relative;background:var(--paper);border:1px solid #f0d5cf;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .calipers-canvas{display:block;width:100%;height:210px}
 .caliper{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;padding:0;border:0;background:transparent;cursor:ew-resize;touch-action:none}
 .caliper::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:var(--ink)}
@@ -150,26 +150,26 @@ img{max-width:100%;height:auto}
 .calipers-readout div{display:flex;gap:10px;align-items:baseline}
 .calipers-readout dt{color:var(--muted)}
 .calipers-readout dd{margin:0;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.price{font:600 20px/1.2 var(--sans);color:var(--ink);margin:0 0 6px}
-.price-num{font:600 40px/1.1 var(--serif);letter-spacing:-.012em}
+.price{font:600 20px/1.2 var(--font);color:var(--ink);margin:0 0 6px}
+.price-num{font:600 40px/1.1 var(--font);letter-spacing:-.012em}
 ol.steps.single{columns:1}
 ol.steps.single .n{padding-top:0}
 .signup{display:grid;gap:14px}
 .field{display:grid;gap:6px;min-width:0}
 .field-row{display:grid;gap:14px}
-.signup label{font:600 14.5px/1.4 var(--sans);color:var(--ink)}
-.signup input[type=email],.signup input[type=text],.signup select,.signup textarea{width:100%;font:16px/1.4 var(--sans);color:var(--ink);background:#fff;border:1px solid var(--muted);border-radius:3px;padding:10px 12px}
+.signup label{font:600 14.5px/1.4 var(--font);color:var(--ink)}
+.signup input[type=email],.signup input[type=text],.signup select,.signup textarea{width:100%;font:16px/1.4 var(--font);color:var(--ink);background:#fff;border:1px solid var(--muted);border-radius:3px;padding:10px 12px}
 .signup textarea{resize:vertical;min-height:84px}
 .signup input:hover,.signup select:hover,.signup textarea:hover{border-color:var(--ink)}
-.signup .check{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font:400 14.5px/1.5 var(--sans);color:var(--text)}
+.signup .check{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font:400 14.5px/1.5 var(--font);color:var(--ink-2)}
 .check input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ink)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.form-error{margin:0;color:var(--bad);background:var(--bad-bg);padding:10px 12px;font:15px/1.5 var(--sans)}
-.form-done{padding:14px 18px;background:var(--ok-bg)}
+.form-error{margin:0;color:var(--bad);background:var(--bad-soft);padding:10px 12px;font:15px/1.5 var(--font)}
+.form-done{padding:14px 18px;background:var(--ok-soft)}
 .form-done p{margin:0 0 6px}
-.form-done-title{font:600 18px/1.3 var(--serif);color:var(--ink)}
-.form-done-preview,.form-note{font:14px/1.5 var(--sans);color:var(--muted);margin:0}
-.button{font:15px/1 var(--sans);color:var(--ink);background:#fff;border:1px solid var(--muted);border-radius:3px;padding:11px 16px;cursor:pointer;justify-self:start}
+.form-done-title{font:600 18px/1.3 var(--font);color:var(--ink)}
+.form-done-preview,.form-note{font:14px/1.5 var(--font);color:var(--muted);margin:0}
+.button{font:15px/1 var(--font);color:var(--ink);background:#fff;border:1px solid var(--muted);border-radius:3px;padding:11px 16px;cursor:pointer;justify-self:start}
 .button:hover{border-color:var(--ink)}
 .button[disabled]{opacity:.6;cursor:progress}
 
@@ -192,3 +192,8 @@ ol.steps.single .n{padding-top:0}
   .strip-canvas{height:170px}
 }
 
+
+/* parked paid-mode pages (home.html, founding.html): not shown in free mode */
+.lead{font-size:1.1875rem;line-height:1.55;color:var(--ink);margin:12px 0 0}
+.cap,.meta{font-size:.875rem;color:var(--muted);line-height:1.5}
+h1.intro{max-width:20em}

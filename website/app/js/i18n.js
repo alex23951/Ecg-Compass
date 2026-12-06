@@ -352,6 +352,11 @@ export const STRINGS = {
     guided_of: (i, n) => `${i} din ${n}`,
     guided_goto: (i) => `Arată cadrul ${i}`,
     check_marks: "Marcajele de pe ECG îți arată de ce.",
+    learn_done: "Terminată",
+    lesson_prev: "Lecția anterioară",
+    lesson_prev_step: "Pasul anterior",
+    progress_empty: "Încă nu ai rezolvat niciun caz. Începe cu primul; pătratele de mai jos se umplu pe măsură ce rezolvi.",
+    progress_start: "Începe cu primul caz",
   },
 
   en: {
@@ -697,6 +702,11 @@ export const STRINGS = {
     guided_of: (i, n) => `${i} of ${n}`,
     guided_goto: (i) => `Show frame ${i}`,
     check_marks: "The marks on the ECG show you why.",
+    learn_done: "Done",
+    lesson_prev: "Previous lesson",
+    lesson_prev_step: "Previous step",
+    progress_empty: "You have not solved a case yet. Start with the first one; the squares below fill in as you go.",
+    progress_start: "Start with the first case",
   },
 };
 
