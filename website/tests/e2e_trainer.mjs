@@ -25,10 +25,29 @@ const browser = await chromium.launch();
 const errors = [];
 let failed = 0;
 const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) failed++; };
-async function open(url, { width = 1440, store, lsBlocked } = {}) {
+// src: serve the trainer data from the source (website/app/data) instead of the build, for
+// what the live build leaves out (profiles, deeper notes, actions, most lessons); case
+// numbers come from the build.
+const SRC = fileURLToPath(new URL("../app/data/", import.meta.url));
+let NUMS = null;
+async function fromSource(route) {
+  const name = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\/app\/data\//, "");
+  try {
+    let body = await readFile(join(SRC, name));
+    if (name === "cases.json") {
+      NUMS ||= Object.fromEntries(JSON.parse(await readFile(join(DIST, "app/data/cases.json"), "utf8")).cases.map((c) => [c.id, c.num]));
+      const d = JSON.parse(body);
+      d.cases.forEach((c) => { if (NUMS[c.id] != null) c.num = NUMS[c.id]; });
+      body = JSON.stringify(d);
+    }
+    await route.fulfill({ body, contentType: "application/json" });
+  } catch { await route.fulfill({ status: 404, body: "not found" }); }
+}
+async function open(url, { width = 1440, store, lsBlocked, src } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 } });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(url + ": " + e));
+  if (src) await page.route("**/app/data/**", fromSource);
   if (store) await page.addInitScript((s) => localStorage.setItem("ecggym.trainer.v1", s), JSON.stringify(store));
   if (lsBlocked) await page.addInitScript(() => { Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } }); });
   await page.goto(base + url);
@@ -135,12 +154,24 @@ check((await cs.$$eval("main .rate button", (b) => b.map((x) => x.textContent)))
 check((await cs.textContent(".tools [data-progress]")).trim() === "2 din 28 rezolvate", "header count updates after a correct answer");
 const pager = await cs.$$eval("main .pager a", (a) => a.map((x) => [x.textContent, x.getAttribute("href")]));
 check(JSON.stringify(pager) === JSON.stringify([["Toate cazurile", "#cases"], ["Cazul 13 ›", "#case-isch-02"]]), "pager: " + JSON.stringify(pager));
+check(await cs.isVisible("main .rate-note"), "a new case says when it comes back");
 await cs.click("main .rate button:text-is('Bine')");
 await cs.waitForFunction(() => document.querySelector("main h1")?.textContent === "Cazul 13");
 check(/#case-isch-02$/.test(cs.url()), "rating moves on to the next case in the module");
-const stored = await cs.evaluate(() => JSON.parse(localStorage.getItem("ecggym.trainer.v1")));
+const storedNow = () => cs.evaluate(() => JSON.parse(localStorage.getItem("ecggym.trainer.v1")));
+const stored = await storedNow();
 check(stored.answers.some((a) => a.id === "isch-01" && a.correct === true) && stored.cards["isch-01"], "answer and card stored");
 check((await cs.$$eval("main .pager a", (a) => a[0].textContent)) === "‹ Cazul 12", "pager has a previous link on case 13");
+// back to case 12 (not due again until tomorrow): answering and rating it again is logged but not graded
+await cs.click("main .pager a:text-is('‹ Cazul 12')");
+await cs.waitForFunction(() => document.querySelector("main h1")?.textContent === "Cazul 12");
+await cs.click('main .opt:has-text("STEMI inferior acut")');
+check((await cs.$$("main .rate-note")).length === 0 && (await cs.$$("main .rate button")).length === 3, "a case that is not due: Greu, Bine, Ușor without the scheduling note");
+await cs.click("main .rate button:text-is('Bine')");
+await cs.waitForFunction(() => document.querySelector("main h1")?.textContent === "Cazul 13");
+const again = await storedNow();
+check(JSON.stringify(again.cards["isch-01"]) === JSON.stringify(stored.cards["isch-01"]), "re-rating a case that is not due leaves its card unchanged: " + JSON.stringify(again.cards["isch-01"]));
+check(again.answers.filter((a) => a.id === "isch-01").length === 2, "the second answer is still logged");
 
 const kb = await open("/app/#case-isch-03");
 await kb.waitForSelector("main .opts .opt");
@@ -167,6 +198,52 @@ check(await ph9.isHidden("main .label:text-is('Întrebarea')"), "390: 'Întrebar
 await ph9.click('main .opt:has-text("Pericardită acută")');
 check(await noSideScroll(ph9), "390: no horizontal scroll after answering");
 
+// Crossing 820px redraws the ECG (3x4 <-> 6x2): the calipers stay where the reader left them.
+const cal = await open("/app/#case-isch-01");
+await cal.waitForSelector("main .figure canvas");
+await cal.click("main .figbar button:text-is('Măsoară cu compasul')");
+const readout = () => cal.textContent("main .vw-readout");
+const calStart = await readout();
+await cal.focus("main .figure .ecg-overlay");
+await cal.keyboard.press(" ");
+for (let k = 0; k < 5; k++) await cal.keyboard.press("Shift+ArrowRight");
+const calSet = await readout();
+await cal.setViewportSize({ width: 390, height: 900 });
+await cal.waitForTimeout(400);
+check(calSet !== calStart && (await readout()) === calSet, `time calipers keep their place across 820px: ${calStart} -> ${calSet} -> ${await readout()}`);
+await cal.click("main .figbar button:text-is('Voltaj')");
+await cal.focus("main .figure .ecg-overlay");
+for (let k = 0; k < 3; k++) await cal.keyboard.press("ArrowUp");
+const voltSet = await readout();
+await cal.setViewportSize({ width: 1440, height: 900 });
+await cal.waitForTimeout(400);
+check((await readout()) === voltSet, `voltage calipers keep their place across 820px: ${voltSet} -> ${await readout()}`);
+
+// The same redraw in a lesson figure keeps the set of shaded bands the reader chose
+// (lesson "read", step s4: 5 sets on a 12-lead; source data, the live build leaves it out).
+const fig = 'main section.ls-figure:has(button:text-is("ST și T"))';
+const paper = (page) => page.$eval(`${fig} .vw-ecg canvas:not(.ecg-overlay)`, (c) => c.toDataURL());
+const openFig = async (width) => {
+  const p = await open("/app/#lesson-read", { width, src: true });
+  await p.waitForSelector(`${fig} .vw-ecg canvas`);
+  await p.waitForTimeout(300);
+  return p;
+};
+const ls = await openFig(1440);
+const ritm = await paper(ls);
+await ls.click(`${fig} button:text-is("ST și T")`);
+const st1440 = await paper(ls);
+check(st1440 !== ritm, "lesson figure: 'ST și T' draws other bands than 'Ritm'");
+await ls.setViewportSize({ width: 390, height: 900 });
+await ls.waitForTimeout(400);
+const ref390 = await openFig(390);
+await ref390.click(`${fig} button:text-is("ST și T")`);
+await ref390.waitForTimeout(300);
+check((await paper(ls)) === (await paper(ref390)), "lesson figure turned to 390px (6x2) still shows the 'ST și T' bands");
+await ls.setViewportSize({ width: 1440, height: 900 });
+await ls.waitForTimeout(400);
+check((await paper(ls)) === st1440, "lesson figure back at 1440px (3x4) still shows the 'ST și T' bands");
+
 // 7. A practice session uses the same screen, without the pager, and moves on.
 const ses = await open("/app/#practice-ischaemia");
 await ses.waitForSelector("main .opts .opt");
@@ -176,6 +253,20 @@ await ses.click("main .opts li:first-child .opt");
 await ses.click("main .rate button:text-is('Bine'), main .rate button:text-is('Următorul')");
 await ses.waitForFunction(() => /^2 din/.test(document.querySelector(".cs-count")?.textContent || ""));
 check(true, "session advances after rating");
+
+// 8. The profile sets the depth of the explanation (source data: the live build has no profiles):
+// "Mai în detaliu" only for specialists and EP, the "Ce faci" row only for nurses and paramedics;
+// everyone else finds the action folded under the conclusion.
+for (const [tierId, deep, actionRow] of [["specialist", true, false], ["nurse", false, true], ["student", false, false]]) {
+  const p = await open("/app/#case-isch-01", { store: { tier: tierId }, src: true });
+  await p.waitForSelector("main .opts .opt");
+  await p.click('main .opt:has-text("STEMI inferior acut")');
+  if (await p.isVisible("main .fu-skip")) await p.click("main .fu-skip");
+  const labels = await afterLabels(p);
+  const folded = (await p.$$("main details.case-more")).length;
+  check(labels.includes("Mai în detaliu") === deep && labels.includes("Ce faci") === actionRow && folded === (actionRow ? 0 : 1),
+    `${tierId}: ${labels.join(" | ")}${folded ? " + folded 'Ce faci'" : ""}`);
+}
 
 check(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join("; ") : ""));
 await browser.close();

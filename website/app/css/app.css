@@ -237,7 +237,9 @@ table.meas th { text-align: left; font-weight: 400; padding: 6px 36px 6px 0; bor
 .case-view .fu-skip { margin-top: 18px; }
 .case-view .rate-note { margin-top: 10px; }
 .case-view .pager + .report { margin-top: 18px; }
-.report summary { cursor: pointer; }
+.case-view .case-more { margin-top: 14px; }
+.case-view .case-more summary + p { margin-top: 8px; }
+.report summary, .case-more summary { cursor: pointer; }
 .report textarea { display: block; width: 100%; margin: 10px 0; padding: 8px 10px; font: 16px/1.4 var(--sans); color: var(--ink); border: 1px solid var(--muted); border-radius: 3px; resize: vertical; }
 
 /* ------------------------------------------- older case-screen parts used by lessons and drills */

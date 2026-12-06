@@ -622,8 +622,8 @@ export class EcgView {
     return (x / this.pxmm - this.layout.left) / SPEED + this.layout.t0;
   }
 
-  /* mode "time": a, b in seconds. mode "volt": a, b in mV relative to the row
-     baseline of `row` (0 = top). */
+  /* mode "time": a, b in seconds; init [a, b]. mode "volt": a, b in mV relative to the row
+     baseline of `row` (0 = top); init {row, a, b}, each optional. */
   showCalipers(mode = "time", init) {
     const L = this.layout;
     if (mode === "time") {
@@ -631,8 +631,8 @@ export class EcgView {
       const t = init || [L.t0 + span * 0.1, L.t0 + span * 0.18];
       this.cal = { mode, a: t[0], b: t[1], active: "a" };
     } else {
-      const row = (init && init.row) || 0;
-      this.cal = { mode, row, a: 0, b: 0.1, active: "b" };
+      const row = init?.row < L.rows ? init.row : 0;
+      this.cal = { mode, row, a: init?.a ?? 0, b: init?.b ?? 0.1, active: "b" };
     }
     this.overlay.tabIndex = 0;
     this.overlay.setAttribute("role", "slider");

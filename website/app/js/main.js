@@ -477,9 +477,10 @@ function makeViewer(c, { look = [], revealed = false, calipers = "off", span = 0
   const phone = window.matchMedia("(max-width: 820px)");
   // a 10 s strip on a narrow screen opens zoomed in, to scroll sideways
   const narrow = !!strip && window.matchMedia("(max-width: 700px)").matches;
-  // a case can open at 5 mm/mV (very large complexes on a monitor strip)
+  // a case can open at 5 mm/mV (very large complexes on a monitor strip); marks: the bands shown
+  // now (a lesson's chosen set), so that a redraw shows them again
   const st = { zoom: narrow ? 2 : 1, gain: c.gain || 10, cal: calipers, hl: revealed && look.length > 0, revealed,
-    anns: annotations, ann: annOn && annotations.length > 0, focus: null, hlNow: null };
+    anns: annotations, ann: annOn && annotations.length > 0, focus: null, hlNow: null, marks };
   const shownMarks = () => (st.ann ? localMarks(st.anns, numbered) : []);
   // shaded bands (P, QRS, PR segment...) may carry a label per language
   const bands = (list) => (list || []).map((m) => ({ ...m, label: tx(m.label) }));
@@ -580,12 +581,14 @@ function makeViewer(c, { look = [], revealed = false, calipers = "off", span = 0
   );
 
   function draw() {
+    // a redraw (a phone turned across 820px) keeps the calipers where the reader left them
+    const was = view?.cal?.mode === st.cal ? view.cal : null;
     view?.destroy();
     host.replaceChildren();
     view = new EcgView(host, signal, {
       layout: strip ? "strip" : phone.matches ? "6x2" : "standard", leads: strip?.leads, window: strip?.window, rowH: strip?.rowH,
       strips: c.strips || ["II"], zoom: st.zoom, gain: st.gain, labels: LEAD_LABELS[lang], maxPxmm: strip && !strip.full ? 8 : null,
-      highlight: st.hlNow ?? (st.hl ? look : []), marks: bands(marks), annotations: shownMarks(),
+      highlight: st.hlNow ?? (st.hl ? look : []), marks: bands(st.marks), annotations: shownMarks(),
     });
     if (st.focus != null && st.ann) view.setAnnotations(shownMarks(), st.focus);
     view.overlay.setAttribute("aria-label", t("tool_calipers"));
@@ -593,8 +596,11 @@ function makeViewer(c, { look = [], revealed = false, calipers = "off", span = 0
       showReading(r);
       listeners.forEach((fn) => fn(r));
     });
-    if (st.cal === "time") view.showCalipers("time", init || [1, 1 + span]);
-    else if (st.cal !== "off") view.showCalipers(st.cal);
+    if (st.cal === "time") {
+      // 6 x 2 rows run 5 s, 3 x 4 rows 10 s: a pair past the end moves back, keeping its span
+      const back = was ? Math.max(0, Math.max(was.a, was.b) - view.layout.dur) : 0;
+      view.showCalipers("time", was ? [was.a - back, was.b - back] : init || [1, 1 + span]);
+    } else if (st.cal !== "off") view.showCalipers(st.cal, was || undefined);
   }
   loadSignal(c.ecg_id)
     .then((ecg) => {
@@ -632,7 +638,10 @@ function makeViewer(c, { look = [], revealed = false, calipers = "off", span = 0
     },
     reading: () => view?.reading() || null,
     onReading: (fn) => listeners.push(fn),
-    setMarks: (m) => view?.setMarks(bands(m)),
+    setMarks(m) {
+      st.marks = m || [];
+      view?.setMarks(bands(st.marks));
+    },
     setHighlight(leads) {
       st.hlNow = leads || [];
       view?.setHighlight(st.hlNow);
@@ -1323,9 +1332,13 @@ function findingsList(c, onFinding) {
 
 /* What a case teaches once it is answered, as rows: the interpretation, why not each other
    option (the reader's wrong pick first), what to do, the measurements and the deeper note.
-   A row with nothing to show is left out. */
+   A row with nothing to show is left out. The profile sets the depth: what to do is a row of
+   its own for nurses and paramedics (folded under the conclusion for everyone else), and the
+   deeper note is for specialists only. */
 function explainRows(c, chosen, order, { onFinding = null } = {}) {
+  const depth = tier()?.explain || "standard";
   const action = tx(c.action) || tx(DATA.diagnoses[c.answer]?.action);
+  const actionBody = () => [h("p", { text: action }), h("p", { class: "cap", text: t("action_note") })];
   const caps = [
     (c.annotations || []).some((a) => a.finding != null) && onFinding ? t("findings_tap") : "",
     c.look?.length ? t("look_here") : "",
@@ -1336,8 +1349,10 @@ function explainRows(c, chosen, order, { onFinding = null } = {}) {
       tx(c.rhythm) && h("p", { class: "rhythm", text: tx(c.rhythm) }),
       findingsList(c, onFinding),
       caps.length > 0 && h("p", { class: "cap", text: caps.join(" ") }),
-      h("div", { class: "concl" }, h("b", { text: t("case_conclusion") }), " ", tx(c.takeaway))),
-    action && caseRow(t("action_title"), null, h("p", { text: action }), h("p", { class: "cap", text: t("action_note") })),
+      h("div", { class: "concl" }, h("b", { text: t("case_conclusion") }), " ", tx(c.takeaway)),
+      action && depth !== "action" && h("details", { class: "case-more" },
+        h("summary", { class: "cap", text: t("action_title") }), actionBody())),
+    action && depth === "action" && caseRow(t("action_title"), null, actionBody()),
     caseRow(t("case_why_not"), null,
       h("dl", { class: "why" }, others.map((k) => [
         h("dt", null, dxName(k), k === chosen && h("span", { class: "yours", text: t("answer_yours") })),
@@ -1346,7 +1361,7 @@ function explainRows(c, chosen, order, { onFinding = null } = {}) {
     caseRow(t("case_measurements"), null,
       readTable(c),
       h("p", { class: "cap", text: t(c.layout === "monitor" ? "measured_note_monitor" : c.source.dataset === "mimic" ? "measured_note_mimic" : "measured_note") })),
-    tx(c.deep) && caseRow(t("case_deep"), t("case_deep_sub"), h("p", { text: tx(c.deep) })),
+    depth === "deep" && tx(c.deep) && caseRow(t("case_deep"), t("case_deep_sub"), h("p", { text: tx(c.deep) })),
   ].filter(Boolean);
 }
 
@@ -1455,7 +1470,12 @@ let studyItem = null; // the case opened from the table: its option order and an
 function viewCase(id) {
   const c = CASES.get(id);
   if (!c) return viewCases();
-  if (studyItem?.id !== id) studyItem = { id, order: shuffle(optionsFor(c)), retry: false, chosen: null };
+  if (studyItem?.id !== id) {
+    // a new or due case is rated into the schedule; one reopened before it is due (to reread it)
+    // is answered and logged but not rated again, as in a session of extra practice
+    const card = store.card(id);
+    studyItem = { id, order: shuffle(optionsFor(c)), retry: false, chosen: null, scheduled: !card || isDue(card) };
+  }
   const item = studyItem;
   const solved = new Set(store.answers().filter((a) => a.correct === true).map((a) => a.id));
   const list = themeCases(c);
@@ -1474,12 +1494,13 @@ function viewCase(id) {
       prev ? h("a", { href: `#case-${prev.id}`, text: t("case_prev", prev.num) }) : h("span"),
       h("a", { href: "#cases", text: t("case_all") }),
       next ? h("a", { href: `#case-${next.id}`, text: t("case_next", next.num) }) : h("span")),
+    scheduled: item.scheduled,
     onAnswer(chosen, ok) {
       store.logAnswer(c.id, chosen, ok);
       if (!ok) store.setCard(c.id, grade(store.card(c.id), "again"));
     },
     onRate(rating) {
-      store.setCard(c.id, grade(store.card(c.id), rating));
+      if (item.scheduled) store.setCard(c.id, grade(store.card(c.id), rating));
       go();
     },
     onNext: go,
