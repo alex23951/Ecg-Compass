@@ -111,6 +111,14 @@ topic chips that open a module in the trainer (`app/?lang=en#practice-<module>`)
 built from the approved diagnosis texts, with search and a "practise on a real ECG" link per
 diagnosis. The trainer now takes `?lang=en|ro` from the site's links.
 
+## Domain (2026-12-06, thread "Connect ecgcompass.com to the site")
+
+Alex registered **ecgcompass.com** at Cloudflare Registrar. The Worker serves it as a custom
+domain (`routes` in the root `wrangler.jsonc`), `www` and `http://` redirect to
+`https://ecgcompass.com`, and the test password stays on. `site_url` and `contact_email` in
+`site.config.json` now use the domain. To receive mail at `salut@ecgcompass.com`, Alex turns on
+Email Routing for the domain in Cloudflare and forwards it to an inbox Alex reads.
+
 ## Test lock: a password for the first testers (Alex, 2026-11-03)
 
 `functions/_middleware.js` asks every visitor for a password while the Cloudflare Pages
