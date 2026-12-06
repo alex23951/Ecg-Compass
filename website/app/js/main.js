@@ -347,11 +347,12 @@ function renderChrome(view) {
     const href = target.startsWith("#") ? target : site[target];
     return href ? [h("a", { href, "aria-current": views.includes(view) ? "page" : null, text: t(key) })] : [];
   });
-  for (const a of root.querySelectorAll(".tr-search, .tr-menu-search")) {
+  for (const a of root.querySelectorAll(".tr-search")) {
     a.hidden = !site.search;
     if (site.search) {
       a.href = site.search;
-      a.textContent = t("nav_search");
+      a.setAttribute("aria-label", t("nav_search"));
+      a.querySelector("span").textContent = t("nav_search");
     }
   }
   navEl.setAttribute("aria-label", t("nav_label"));
@@ -366,6 +367,10 @@ function renderChrome(view) {
   renderProgress(view);
   const foot = (k) => root.querySelector(`[data-foot="${k}"]`);
   root.querySelector("[data-foot-text]").textContent = t("foot_text");
+  root.querySelector("[data-foot-free]").textContent = t("foot_free");
+  root.querySelector("[data-foot-credits]").textContent = t("foot_credits");
+  root.querySelector("[data-foot-nav]").setAttribute("aria-label", t("foot_nav"));
+  root.querySelector("[data-foot-logo]").href = site.home || "../";
   for (const k of ["about", "sources", "privacy", "terms"]) {
     foot(k).textContent = t(`foot_${k}`);
     if (site[k]) foot(k).href = site[k];

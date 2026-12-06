@@ -2,11 +2,11 @@
   "_note": "Textele site-ului gratuit (free_launch: true în site.config.json). Urmează trainer/STYLE-RO.md.",
   "meta": {
     "home_title": "{brand}: exersează ECG-uri, gratuit",
-    "home_description": "ECG-uri reale de citit, cu explicații verificate de un cardiolog cu pregătire în electrofiziologie, compas digital și recapitulări programate. Gratuit, fără cont, în română și engleză.",
+    "home_description": "ECG-uri reale de citit, cu explicații pas cu pas, compas digital și recapitulări programate. Gratuit, fără cont, în română și engleză.",
     "digest_title": "ECG-ul săptămânii · {brand}",
     "digest_description": "În fiecare săptămână: un ECG real de citit, trei studii noi pe scurt și un sfat pentru asistenți medicali și paramedici."
   },
-  "preview_banner": "Previzualizare a site-ului gratuit. Textele marcate „ciornă” așteaptă verificarea medicului.",
+  "preview_banner": "Previzualizare a site-ului gratuit. Textele marcate „ciornă” așteaptă verificarea.",
   "nav": {
     "trainer": "Exersează",
     "digest": "ECG-ul săptămânii",
@@ -14,7 +14,7 @@
     "az": "ECG de la A la Z"
   },
   "home": {
-    "intro": "ECG-uri reale de citit, cu interpretarea scrisă de un cardiolog cu pregătire în electrofiziologie. Gratuit și fără cont.",
+    "intro": "Fiecare caz are un ECG din practică, o întrebare și interpretarea completă. Gratuit și fără cont.",
     "continue_label": "Continuă",
     "continue_text": "Ai rezolvat {n} din {total} de cazuri. Următorul este {link}.",
     "continue_case": "cazul {num}",
@@ -46,18 +46,20 @@
     "practice": "În practică",
     "read_source": "Citește articolul",
     "sample_tag": "număr de probă",
-    "sample_note": "Număr de probă, încă neverificat de medic. Apare doar în previzualizare.",
-    "ai_note": "Rezumatele studiilor sunt scrise cu ajutorul AI și verificate de medic; fiecare are link spre sursă.",
+    "sample_note": "Număr de probă, încă neverificat. Apare doar în previzualizare.",
+    "ai_note": "Rezumatele studiilor sunt scrise cu ajutorul AI și verificate înainte de publicare; fiecare are link spre sursă.",
     "papers_label": "Studiile săptămânii",
     "tip_label": "Pentru asistenți și paramedici"
   },
   "footer": {
-    "free_line": "Proiect educațional gratuit, realizat de un medic cardiolog cu pregătire în electrofiziologie.",
+    "free_line": "Proiect educațional gratuit.",
+    "line": "Nu înlocuiește evaluarea medicală a unui pacient.",
+    "nav_label": "Despre site",
     "credits_prefix": "ECG-uri și măsurători:"
   },
   "az": {
     "title": "ECG de la A la Z · {brand}",
-    "description": "Diagnosticele ECG explicate pe scurt: criterii, capcane și un ECG real de exersat pentru fiecare. Verificate de un cardiolog cu pregătire în electrofiziologie.",
+    "description": "Diagnosticele ECG explicate pe scurt: criterii, capcane și un ECG real de exersat pentru fiecare.",
     "heading": "Diagnosticele ECG, pe scurt",
     "intro": "Pentru fiecare diagnostic: ce vezi dintr-o privire, criteriile și capcanele. Apoi exersează pe un ECG real.",
     "search": "Caută un diagnostic",
@@ -75,7 +77,7 @@
     "letters": "Litere"
   },
   "about": {
-    "lead": "ECG-uri reale de citit, cu răspunsul explicat pas cu pas de un cardiolog cu pregătire în electrofiziologie. Fără cont, fără plată, direct din browser.",
+    "lead": "ECG-uri reale de citit, cu răspunsul explicat pas cu pas. Fără cont, fără plată, direct din browser.",
     "who_eyebrow": "Pentru cine",
     "who_heading": "Pentru cei care citesc ECG-uri în gardă, pe secție sau pe ambulanță",
     "who": [

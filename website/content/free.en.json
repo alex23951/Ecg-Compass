@@ -2,11 +2,11 @@
   "_note": "Text for the free site (free_launch: true in site.config.json).",
   "meta": {
     "home_title": "{brand}: practice ECGs, free",
-    "home_description": "Real ECGs to read, with explanations checked by a cardiologist trained in electrophysiology, digital calipers and scheduled reviews. Free, no account, in English and Romanian.",
+    "home_description": "Real ECGs to read, with step-by-step explanations, digital calipers and scheduled reviews. Free, no account, in English and Romanian.",
     "digest_title": "ECG of the week · {brand}",
     "digest_description": "Every week: a real ECG to read, three new papers in brief and a tip for nurses and paramedics."
   },
-  "preview_banner": "Preview of the free site. Text marked \"draft\" is waiting for the doctor's check.",
+  "preview_banner": "Preview of the free site. Text marked \"draft\" is waiting for review.",
   "nav": {
     "trainer": "Practice",
     "digest": "ECG of the week",
@@ -14,7 +14,7 @@
     "az": "ECG A to Z"
   },
   "home": {
-    "intro": "Real ECGs to read, with the interpretation written by a cardiologist trained in electrophysiology. Free, no account.",
+    "intro": "Every case has a real ECG, a question and the full interpretation. Free, no account.",
     "continue_label": "Continue",
     "continue_text": "You've solved {n} of {total} cases. Next is {link}.",
     "continue_case": "case {num}",
@@ -46,18 +46,20 @@
     "practice": "In practice",
     "read_source": "Read the paper",
     "sample_tag": "sample issue",
-    "sample_note": "Sample issue, not yet checked by the doctor. It appears only in the preview.",
-    "ai_note": "Paper summaries are drafted with the help of AI and checked by a doctor; each links to its source.",
+    "sample_note": "Sample issue, not yet checked. It appears only in the preview.",
+    "ai_note": "Paper summaries are drafted with the help of AI and checked before publication; each links to its source.",
     "papers_label": "This week's studies",
     "tip_label": "For nurses and paramedics"
   },
   "footer": {
-    "free_line": "A free educational project by a cardiologist trained in electrophysiology.",
+    "free_line": "A free educational project.",
+    "line": "It does not replace the medical assessment of a patient.",
+    "nav_label": "About the site",
     "credits_prefix": "ECGs and measurements:"
   },
   "az": {
     "title": "ECG A to Z · {brand}",
-    "description": "ECG diagnoses in brief: criteria, pitfalls and a real ECG to practice on for each. Checked by a cardiologist trained in electrophysiology.",
+    "description": "ECG diagnoses in brief: criteria, pitfalls and a real ECG to practice on for each.",
     "heading": "ECG diagnoses, in brief",
     "intro": "For each diagnosis: what you see at a glance, the criteria and the pitfalls. Then practice on a real ECG.",
     "search": "Search for a diagnosis",
@@ -75,7 +77,7 @@
     "letters": "Letters"
   },
   "about": {
-    "lead": "Real ECGs to read, with the answer explained step by step by a cardiologist trained in electrophysiology. No account, no payment, right in your browser.",
+    "lead": "Real ECGs to read, with the answer explained step by step. No account, no payment, right in your browser.",
     "who_eyebrow": "Who it's for",
     "who_heading": "For anyone who reads ECGs on call, on the ward or in the ambulance",
     "who": [

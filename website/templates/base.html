@@ -1,4 +1,4 @@
-{% from "chrome.html" import pulse, progress_link with context %}{% if not fragment %}<!doctype html>
+{% from "chrome.html" import pulse, magnifier, progress_link with context %}{% if not fragment %}<!doctype html>
 <html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
@@ -44,12 +44,11 @@
       {% endfor %}
     </nav>
     <div class="tools">
-      {{ progress_link(app_url('#progress')) }}
-      {% if has_search %}<a href="{{ link('search') }}">{{ s.nav.search }}</a>{% endif %}
-      <a href="{{ other_url }}" hreflang="{{ other_lang }}" lang="{{ other_lang }}" title="{{ s.other_lang_label }}">{{ s.other_lang_short }}</a>
+      {{ progress_link(app_url('#progress'), 'count') }}
+      {% if has_search %}<a class="search" href="{{ link('search') }}" aria-label="{{ s.nav.search }}">{{ magnifier() }}<span>{{ s.nav.search }}</span></a>{% endif %}
+      <a class="lang" href="{{ other_url }}" hreflang="{{ other_lang }}" lang="{{ other_lang }}" title="{{ s.other_lang_label }}">{{ s.other_lang_short }}</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-panel">{{ s.nav.menu }}</button>
     </div>
-    {% if has_search %}<a class="menu-search" href="{{ link('search') }}">{{ s.nav.search }}</a>{% endif %}
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-panel">{{ s.nav.menu }}</button>
   </div>
   <div class="menu-panel" id="menu-panel">
     {% for href, text, key in nav_items %}
@@ -64,15 +63,22 @@
 </main>
 <footer class="foot">
   <div class="wrap">
-    <span>{{ s.footer.line }}</span>
-    {% if c.free_launch %}<span class="credits">{{ s.free.footer.credits_prefix }} {{ credits | join('; ') }}.</span>
-    {% else %}<span class="credits">{{ s.footer.credits }}</span>
-    <span>{{ f(s.footer.company) }}</span>{% endif %}
-    <a href="{{ link('about') }}">{{ s.footer.about }}</a>
-    <a href="{{ link('sources') }}">{{ s.footer.sources }}</a>
-    <a href="{{ link('privacy') }}">{{ s.footer.privacy }}</a>
-    <a href="{{ link('terms') }}">{{ s.footer.terms }}</a>
-    <a href="mailto:{{ c.contact_email }}">{{ s.footer.contact }}</a>
+    <div>
+      <a class="logo" href="{{ link('home') }}" aria-label="{{ c.brand }}">{{ pulse() }}{{ c.brand }}</a>
+      <p class="small">{% if c.free_launch %}{{ s.free.footer.free_line }} {{ s.free.footer.line }}{% else %}{{ s.footer.line }}{% endif %}</p>
+      <nav aria-label="{{ s.free.footer.nav_label if c.free_launch else s.footer.nav_label }}">
+        <a href="{{ link('about') }}">{{ s.footer.about }}</a>
+        <a href="{{ link('sources') }}">{{ s.footer.sources }}</a>
+        <a href="{{ link('privacy') }}">{{ s.footer.privacy }}</a>
+        <a href="{{ link('terms') }}">{{ s.footer.terms }}</a>
+        <a href="mailto:{{ c.contact_email }}">{{ s.footer.contact }}</a>
+      </nav>
+    </div>
+    <div>
+      {% if c.free_launch %}<p class="small credits">{{ s.free.footer.credits_prefix }} {{ credits | join('; ') }}.</p>
+      {% else %}<p class="small credits">{{ s.footer.credits }}</p>
+      <p class="small">{{ f(s.footer.company) }}</p>{% endif %}
+    </div>
   </div>
 </footer>
 </div>

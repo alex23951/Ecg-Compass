@@ -5,7 +5,7 @@
 
 Writes OUT_DIR/index.html (no <html>/<head>/<body>; claude.ai adds them), copies
 app/css, app/js and app/data next to it, plus the shared look (static/css/fonts.css,
-static/css/base.css and the Literata files they load), and writes OUT_DIR/files.json,
+static/css/base.css), and writes OUT_DIR/files.json,
 the map of published paths to source files for the Artifact tool. The preview serves
 the same self-hosted fonts as the live site.
 """

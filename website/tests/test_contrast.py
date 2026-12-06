@@ -29,10 +29,11 @@ def root_vars():
 
 def test_text_pairs_meet_aa():
     v = root_vars()
-    pairs = [("text", "#fff"), ("muted", "#fff"), ("ink", "paper"),
-             ("ok", "ok-bg"), ("bad", "bad-bg"), ("red", "#fff")]
+    pairs = [("ink-2", "#fff"), ("muted", "#fff"), ("muted", "panel"), ("ink", "paper"), ("teal-text", "#fff"),
+             ("teal-text", "teal-soft"), ("#fff", "teal"), ("#fff", "teal-hover"), ("ink", "teal-soft"),
+             ("ok", "ok-soft"), ("bad", "bad-soft"), ("ann", "#fff")]
     for fg, bg in pairs:
-        f = v[fg]
+        f = fg if fg.startswith("#") else v[fg]
         b = bg if bg.startswith("#") else v[bg]
         assert contrast(f, b) >= 4.5, f"{fg} {f} on {bg} {b}: {contrast(f, b):.2f}"
 

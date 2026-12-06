@@ -58,6 +58,6 @@ def test_search_pages_and_header_link(dist):
     assert 'id="search-q"' in ro and "<label" in ro and "Caută" in ro
     assert 'id="search-q"' in en and "Search" in en
     home = (dist / "index.html").read_text(encoding="utf-8")
-    assert 'href="cauta/"' in home and 'class="menu-search"' in home
+    assert 'href="cauta/"' in home and 'class="search"' in home
     app = (dist / "app" / "index.html").read_text(encoding="utf-8")
     assert "../cauta/" in app and "../en/search/" in app

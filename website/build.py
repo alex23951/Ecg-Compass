@@ -586,6 +586,7 @@ class Site:
                       for l in LANGS}
         html = html.replace("@@SITE@@", html_lib.escape(json.dumps(site_links), quote=True))
         html = html.replace("@@TOTAL@@", str(len(self.app_data["cases"]["cases"])))
+        html = html.replace("@@CREDITS@@", html_lib.escape("; ".join(self.credits()) + "."))
         # Each diagnosis with an A to Z page gets its link, as seen from /app/ (published copy only).
         cases = self.app_data["cases"]
         cases["diagnoses"] = {

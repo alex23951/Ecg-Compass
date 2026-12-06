@@ -103,3 +103,36 @@ def test_english_uses_american_practice(strings):
     en_json = [ROOT / "content" / "en.json", ROOT / "content" / "free.en.json"]
     texts = list(strings["en"].values()) + site_texts(en_json)
     assert [t for t in texts if "practis" in t.lower()] == []
+
+
+# --- round 5: no sentence about the author, no decoration that reads as generated ---
+AUTHOR_WORDS = ["electrofiziolog", "electrophysiolog", "cardiolog"]
+
+
+def test_no_author_lines():
+    """Nothing shipped says who writes the site. The review tool's database strings (keys review_*)
+    are about PTB-XL's own cardiologists and stay."""
+    hits = []
+    files = list((ROOT / "content").glob("*.json")) + list((ROOT / "templates").glob("*.html")) + [ROOT / "app" / "js" / "i18n.js"]
+    for path in files:
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if path.name == "i18n.js" and line.strip().startswith("review_"):
+                continue
+            low = line.lower()
+            hits += [f"{path.name}:{n}: {w}" for w in AUTHOR_WORDS if w in low]
+    assert hits == []
+
+
+def test_no_ai_tells():
+    """The mechanical anti-goals of the round-5 design: no all-caps labels, shadows, gradients, arrows."""
+    css = list((ROOT / "static" / "css").glob("*.css")) + [ROOT / "app" / "css" / "app.css"]
+    bad = []
+    for path in css:
+        text = path.read_text(encoding="utf-8")
+        for pat in (r"text-transform:\s*uppercase", r"box-shadow", r"linear-gradient"):
+            if re.search(pat, text):
+                bad.append(f"{path.name}: {pat}")
+    for path in list((ROOT / "templates").glob("*.html")) + list((ROOT / "content").glob("*.json")) + [ROOT / "app" / "js" / "i18n.js"]:
+        if "→" in path.read_text(encoding="utf-8"):
+            bad.append(f"{path.name}: arrow")
+    assert bad == []

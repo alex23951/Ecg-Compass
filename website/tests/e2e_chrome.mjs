@@ -52,7 +52,9 @@ check((await site.$$("nav svg")).length === 0 && (await app.$$("nav svg")).lengt
 check((await app.getAttribute(".top .logo", "href")) === "../", "trainer logo links to the site home");
 check((await app.$$(".tr-brand-suffix, .tr-nav")).length === 0, "trainer has no old brand suffix or nav");
 check((await site.$$("footer.foot")).length === 1 && (await app.$$("footer.foot")).length === 1, "footer on both");
-check((await site.textContent("footer.foot")).includes("nu înlocuiește evaluarea medicală a unui pacient"), "site footer text");
+check((await site.textContent("footer.foot")).includes("înlocuiește evaluarea medicală a unui pacient"), "site footer text");
+check((await app.textContent("footer.foot")).includes("înlocuiește evaluarea medicală a unui pacient") && (await app.textContent("footer.foot")).includes("PTB-XL"), "trainer footer: education line and credits");
+check((await site.$$("footer.foot .logo")).length === 1 && (await app.$$("footer.foot .logo")).length === 1, "footer logo on both");
 
 // 2. Empty storage: count hidden. With one solved case: "1 din 28 rezolvate".
 check(await site.isHidden(".tools [data-progress]"), "progress hidden with empty storage");
@@ -141,9 +143,17 @@ check((await site.getAttribute(".tools a[href$='cauta/']", "href")) === "cauta/"
 await app.goto(base + "/app/#cases");
 await app.waitForSelector(".top .nav a");
 const trSearch = (await app.textContent(".tools .tr-search")).trim() + " " + (await app.getAttribute(".tools .tr-search", "href"));
-check(trSearch === "Search ../en/search/" || trSearch === "Caută ../cauta/", "trainer header has the search link: " + trSearch);
+check(trSearch === "Search diagnoses ../en/search/" || trSearch === "Caută un diagnostic ../cauta/", "trainer header has the search link: " + trSearch);
+check((await site.textContent(".tools a.search")).trim() === "Caută un diagnostic", "site search link reads like an input: Caută un diagnostic");
 const ph = await open("/cauta/", 390);
-check(await ph.isVisible(".menu-search") && await ph.isHidden(".tools"), "390px shows Caută beside Meniu");
+check(await ph.isVisible(".tools a.search") && await ph.isVisible(".menu-btn") && await ph.isHidden(".tools a.search span"), "390px: icon-only search link beside Meniu");
+check((await ph.getAttribute(".tools a.search", "aria-label")) === "Caută un diagnostic", "390px: icon-only search link keeps its name");
+const wide = await open("/", 1100);
+check(await wide.isVisible(".tools a.search span"), "1100px: search shows its text");
+const mid = await open("/", 900);
+check(await mid.isHidden(".tools a.search span") && await mid.isVisible(".tools a.search"), "900px: search is icon-only");
+check(await site.isVisible(".tools .lang"), "language button visible on desktop");
+check(await phone.isHidden(".tools .lang"), "language button leaves the bar on phones (it is in the menu)");
 
 check(errors.length === 0, "no script errors" + (errors.length ? ": " + errors.join(" | ") : ""));
 await browser.close();

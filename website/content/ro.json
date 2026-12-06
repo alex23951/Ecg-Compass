@@ -14,7 +14,7 @@
     "cases": "Cazuri",
     "az": "ECG de la A la Z",
     "digest": "ECG-ul săptămânii",
-    "search": "Caută",
+    "search": "Caută un diagnostic",
     "solved": "{n} din {m} rezolvate",
     "solved_one": "{n} din {m} rezolvate",
     "menu": "Meniu",
@@ -22,9 +22,9 @@
   },
   "meta": {
     "home_title": "{brand}: locul unde exersezi ECG-uri",
-    "home_description": "Un ECG real în fiecare săptămână, trei studii noi explicate în două minute și o aplicație de exersat ECG-uri, verificată de un cardiolog electrofiziolog. În română și engleză."
+    "home_description": "Un ECG real în fiecare săptămână, trei studii noi explicate în două minute și o aplicație de exersat ECG-uri. În română și engleză."
   },
-  "preview_banner": "Previzualizare. Formularele nu trimit încă date, iar textele marcate „ciornă” așteaptă verificarea medicului.",
+  "preview_banner": "Previzualizare. Formularele nu trimit încă date, iar textele marcate „ciornă” așteaptă verificarea.",
   "draft_tag": "ciornă",
   "form": {
     "email": "Adresa de email",
@@ -66,7 +66,7 @@
     "trace_label": "DII · 25 mm/s · 10 mm/mV",
     "trace_caption": "Ritm sinusal, 75/min. Derivația DII dintr-un ECG real din baza PTB-XL.",
     "title": "Locul unde exersezi ECG-uri.",
-    "lead": "Un ECG real în fiecare săptămână, trei studii noi explicate în două minute și, în curând, o aplicație cu sute de ECG-uri corectate de un cardiolog electrofiziolog. În română și engleză.",
+    "lead": "Un ECG real în fiecare săptămână, trei studii noi explicate în două minute și, în curând, o aplicație cu sute de ECG-uri adnotate. În română și engleză.",
     "signup_heading": "Primește ECG-ul săptămânii",
     "weekly_eyebrow": "ECG-ul săptămânii",
     "weekly_heading": "Încearcă-l pe cel din emailul nr. {n}",
@@ -113,7 +113,7 @@
     "features": [
       {
         "title": "Sute de ECG-uri reale, notate",
-        "text": "Din baze de date deschise și cazuri didactice anonimizate. Fiecare răspuns este verificat de un cardiolog."
+        "text": "Din baze de date deschise și cazuri didactice anonimizate. Fiecare răspuns este verificat."
       },
       {
         "title": "Repetiție spațiată",
@@ -125,11 +125,11 @@
       },
       {
         "title": "Pacemaker și dispozitive",
-        "text": "Stimulare, captură, sensing, moduri de stimulare. Ce lipsește aproape peste tot, explicat de un electrofiziolog."
+        "text": "Stimulare, captură, sensing, moduri de stimulare. Ce lipsește aproape peste tot, explicat clar."
       },
       {
         "title": "Tutor AI, marcat ca AI",
-        "text": "Explică ECG-urile didactice pe baza explicațiilor aprobate de medic. Nu interpretează ECG-ul tău sau al pacienților."
+        "text": "Explică ECG-urile didactice pe baza explicațiilor aprobate în prealabil. Nu interpretează ECG-ul tău sau al pacienților."
       },
       {
         "title": "Benzi de ritm și modul monitor",
@@ -140,12 +140,12 @@
     "founding_heading": "Primul an de Pro la {price_ron} lei în loc de {regular_ron} lei.",
     "founding_text": "Rezervă-ți locul acum, fără plată. Intri primul în beta, votezi ce construim și păstrezi prețul de fondator pentru primul an.",
     "founding_cta": "Rezervă-ți locul",
-    "about_eyebrow": "Cine răspunde de conținut",
-    "about_heading": "Un medic cardiolog cu pregătire în electrofiziologie",
-    "about_text": "Fiecare ECG, fiecare răspuns și fiecare rezumat de studiu trec pe la medic înainte să ajungă la tine.",
+    "about_eyebrow": "Cum lucrăm",
+    "about_heading": "Conținut educațional, verificat înainte de publicare",
+    "about_text": "Fiecare ECG, fiecare răspuns și fiecare rezumat de studiu sunt verificate înainte să ajungă la tine.",
     "rules": [
       "Doar educație: nu interpretăm ECG-uri personale și nu dăm sfaturi medicale individuale.",
-      "Rezumatele de studii sunt redactate cu ajutorul AI și verificate de medic, cu link spre sursă.",
+      "Rezumatele de studii sunt redactate cu ajutorul AI și verificate înainte de publicare, cu link spre sursă.",
       "ECG-urile provin din baze de date deschise, cu licență (PTB-XL, CC BY 4.0), sau din cazuri anonimizate, publicate cu permisiune."
     ],
     "faq_heading": "Întrebări frecvente",
@@ -253,6 +253,7 @@
     "terms": "Termeni și condiții",
     "contact": "Contact",
     "line": "ECG Compass. Material educațional: nu înlocuiește evaluarea medicală a unui pacient.",
+    "nav_label": "Despre site",
     "credits": "ECG-uri: PTB-XL (Wagner și colab., 2020), PhysioNet, licență CC BY 4.0.",
     "company": "{company_name} · CUI {cui} · {trade_register} · {address}"
   },

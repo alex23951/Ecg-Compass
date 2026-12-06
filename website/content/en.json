@@ -14,7 +14,7 @@
     "cases": "Cases",
     "az": "ECG A to Z",
     "digest": "ECG of the week",
-    "search": "Search",
+    "search": "Search diagnoses",
     "solved": "{n} of {m} solved",
     "solved_one": "{n} of {m} solved",
     "menu": "Menu",
@@ -22,9 +22,9 @@
   },
   "meta": {
     "home_title": "{brand}: the place you practice ECGs",
-    "home_description": "A real ECG every week, three new papers explained in two minutes, and an ECG practice app checked by an electrophysiologist. In English and Romanian."
+    "home_description": "A real ECG every week, three new papers explained in two minutes, and an ECG practice app. In English and Romanian."
   },
-  "preview_banner": "Preview. The forms don't send anything yet, and text marked \"draft\" is waiting for the doctor's check.",
+  "preview_banner": "Preview. The forms don't send anything yet, and text marked \"draft\" is waiting for review.",
   "draft_tag": "draft",
   "form": {
     "email": "Email address",
@@ -66,7 +66,7 @@
     "trace_label": "II · 25 mm/s · 10 mm/mV",
     "trace_caption": "Sinus rhythm, 75/min. Lead II from a real ECG in the PTB-XL database.",
     "title": "The place you practice ECGs.",
-    "lead": "A real ECG every week, three new papers explained in two minutes and, soon, an app with hundreds of ECGs marked by a cardiologist trained in electrophysiology. In English and Romanian.",
+    "lead": "A real ECG every week, three new papers explained in two minutes and, soon, an app with hundreds of ECGs with annotations. In English and Romanian.",
     "signup_heading": "Get the ECG of the week",
     "weekly_eyebrow": "ECG of the week",
     "weekly_heading": "Try the one from issue {n}",
@@ -99,23 +99,23 @@
     "calipers_rate": "Rate",
     "calipers_hint": "Drag the red lines",
     "features": [
-      {"title": "Hundreds of real, marked ECGs", "text": "From open databases and anonymised teaching cases. Every answer is checked by a cardiologist."},
+      {"title": "Hundreds of real, marked ECGs", "text": "From open databases and anonymised teaching cases. Every answer is checked."},
       {"title": "Spaced repetition", "text": "See each ECG again just as you're about to forget it. Ten minutes a day is enough."},
       {"title": "Digital calipers and measurement drills", "text": "PR, QRS, QT and QTc, axis. Measure on the trace and see how close you were."},
-      {"title": "Pacemakers and devices", "text": "Pacing, capture, sensing, pacing modes. What's missing almost everywhere, explained by an electrophysiologist."},
-      {"title": "An AI tutor, labelled as AI", "text": "It explains the teaching ECGs from explanations the doctor has approved. It never reads your own or your patients' ECGs."},
+      {"title": "Pacemakers and devices", "text": "Pacing, capture, sensing, pacing modes. What's missing almost everywhere, explained clearly."},
+      {"title": "An AI tutor, labelled as AI", "text": "It explains the teaching ECGs from explanations approved in advance. It never reads your own or your patients' ECGs."},
       {"title": "Rhythm strips and monitor mode", "text": "For ICU, emergency and ambulance staff: rhythms that scroll like the bedside monitor."}
     ],
     "founding_eyebrow": "Founding members",
     "founding_heading": "Your first year of Pro for €{price_eur} instead of €{regular_eur}.",
     "founding_text": "Reserve your place now, with no payment. Get into the beta first, vote on what we build and keep the founding price for your first year.",
     "founding_cta": "Reserve your place",
-    "about_eyebrow": "Who stands behind the content",
-    "about_heading": "A cardiologist trained in electrophysiology",
-    "about_text": "Every ECG, every answer and every paper summary passes the doctor's desk before it reaches you.",
+    "about_eyebrow": "How we work",
+    "about_heading": "Educational content, checked before it is published",
+    "about_text": "Every ECG, every answer and every paper summary is checked before it reaches you.",
     "rules": [
       "Education only: we never read personal ECGs or give individual medical advice.",
-      "Paper summaries are drafted with AI and checked by the doctor, with a link to the source.",
+      "Paper summaries are drafted with AI and checked before publication, with a link to the source.",
       "ECGs come from licensed open databases (PTB-XL, CC BY 4.0) or from anonymised cases published with permission."
     ],
     "faq_heading": "Questions",
@@ -187,6 +187,7 @@
     "terms": "Terms",
     "contact": "Contact",
     "line": "ECG Compass. Educational material: it does not replace the medical assessment of a patient.",
+    "nav_label": "About the site",
     "credits": "ECGs: PTB-XL (Wagner et al., 2020), PhysioNet, CC BY 4.0 licence.",
     "company": "{company_name} · Tax ID (CUI) {cui} · {trade_register} · {address}"
   },

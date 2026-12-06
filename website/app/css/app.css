@@ -343,11 +343,7 @@ table.meas th { text-align: left; font-weight: 400; padding: 6px 36px 6px 0; bor
 }
 
 /* ------------------------------------------------- shared header and footer
-   The markup and the rest of the rules live in ../static/css/base.css. */
-.top .tools .tr-lang { font: 15px/1 var(--sans); color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; }
-.top .tools .tr-lang:hover { color: var(--red); }
-.menu-panel .menu-lang { font: inherit; color: var(--ink); background: none; border: 0; border-top: 1px solid var(--rule); padding: 10px 0; text-align: left; cursor: pointer; }
-.menu-panel .menu-lang:hover { color: var(--red); }
+   The markup and all of its rules live in ../static/css/base.css. */
 
 .cs-bar { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; }
 .progress-view table.cases + p { margin-top: 14px; }

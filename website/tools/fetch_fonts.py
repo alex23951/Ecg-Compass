@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS_URL = ("https://fonts.googleapis.com/css2?"
-           "family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400"
+           "family=Figtree:wght@400..800"
            "&display=swap")
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 KEEP = {"latin", "latin-ext"}
@@ -37,11 +37,6 @@ def main():
         weight = re.search(r"font-weight: ([\d ]+);", block).group(1)
         # static fonts come one file per weight: keep the weight in the name
         wtag = "" if " " in weight else f"-{weight}"
-        if family == "Literata" and style == "normal":
-            # Google serves the same variable file (opsz + wght) for 400 and 600:
-            # keep one copy and declare the weight range it covers
-            wtag = ""
-            block = block.replace(f"font-weight: {weight};", "font-weight: 400 600;")
         name = f"{family.lower().replace(' ', '-')}{wtag}-{style}-{subset}.woff2"
         if name in done:
             continue
