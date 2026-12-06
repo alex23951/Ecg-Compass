@@ -166,6 +166,26 @@ check(await mid.isHidden(".tools a.search span") && await mid.isVisible(".tools 
 check(await site.isVisible(".tools .lang"), "language button visible on desktop");
 check(await phone.isHidden(".tools .lang"), "language button leaves the bar on phones (it is in the menu)");
 
+// The bar stays on one line from 821px up, also once the weekly-ECG link joins (4 links)
+// and in the trainer, with the solved count showing.
+for (const url of ["/", "/en/", "/app/#cases"]) for (const w of [821, 900, 1024, 1081, 1100, 1280]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
+  const p = await ctx.newPage();
+  await p.addInitScript(() => localStorage.setItem("ecggym.trainer.v1", JSON.stringify({ answers: [{ id: "rhythm-01", correct: true }] })));
+  await p.goto(base + url);
+  await p.waitForSelector(".top .nav a");
+  const r = await p.evaluate(() => {
+    const nav = document.querySelector(".top .nav");
+    if (nav.children.length < 4) { const a = nav.lastElementChild.cloneNode(true); a.removeAttribute("aria-current"); a.textContent = document.documentElement.lang === "en" ? "ECG of the week" : "ECG-ul săptămânii"; nav.append(a); }
+    const lines = (el) => { const g = document.createRange(); g.selectNodeContents(el); return new Set([...g.getClientRects()].filter((x) => x.width > 1).map((x) => Math.round(x.top))).size; };
+    const bar = document.querySelector(".top .wrap");
+    const items = [...document.querySelectorAll(".top .nav a, .top .count")].filter((a) => a.offsetParent);
+    return { over: bar.scrollWidth > bar.clientWidth, wrapped: items.filter((a) => lines(a) > 1).length, logo: document.querySelector(".top .logo").offsetHeight };
+  });
+  check(!r.over && r.wrapped === 0 && r.logo < 32, `${url} at ${w}px: header on one line with 4 links`);
+  await ctx.close();
+}
+
 check(errors.length === 0, "no script errors" + (errors.length ? ": " + errors.join(" | ") : ""));
 await browser.close();
 server.close();
