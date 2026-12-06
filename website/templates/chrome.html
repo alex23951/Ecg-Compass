@@ -1,0 +1,4 @@
+{# Header pieces shared by every page. The trainer (app/index.html) repeats the same markup. #}
+{% macro pulse() %}<svg width="26" height="20" viewBox="0 0 24 18" aria-hidden="true"><path d="M1 10h5l2-6 3 12 3-14 2 8h7" fill="none" stroke="#d1352b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>{% endmacro %}
+{% macro magnifier() %}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="#5b6878" stroke-width="1.6"/><path d="M11 11l4 4" stroke="#5b6878" stroke-width="1.6"/></svg>{% endmacro %}
+{% macro progress_link(href, cls="") %}<a{% if cls %} class="{{ cls }}"{% endif %} href="{{ href }}" data-progress hidden data-total="{{ case_total }}" data-ids="{{ case_ids }}" data-tpl-one="{{ s.nav.solved_one }}" data-tpl="{{ s.nav.solved }}"></a>{% endmacro %}

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cazul 12: ECG Compass</title>
+<link rel="stylesheet" href="r5.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html"><svg width="26" height="20" viewBox="0 0 24 18" aria-hidden="true"><path d="M1 10h5l2-6 3 12 3-14 2 8h7" fill="none" stroke="#d1352b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>ECG Compass</a>
+    <nav class="nav" aria-label="Meniu principal">
+      <a href="#" >Lecții</a>
+      <a href="index.html#cazuri" aria-current="page">Cazuri</a>
+      <a href="index.html#az" >ECG de la A la Z</a>
+    </nav>
+    <div class="tools">
+      <a class="count" href="#"><b>11</b> din 28 rezolvate</a>
+      <label class="search" aria-label="Caută un diagnostic"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="#5b6878" stroke-width="1.6"/><path d="M11 11l4 4" stroke="#5b6878" stroke-width="1.6"/></svg><span>Caută un diagnostic</span></label>
+      <a class="lang" href="#" lang="en">EN</a>
+      <button class="menu-btn" type="button">Meniu</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="crumbs">
+    <a class="btn quiet sm" href="index.html#cazuri">Toate cazurile</a>
+    <span class="topic-name">Ischemie și infarct</span>
+    <div class="nums"><a class="cur" href="#" aria-current="page">12</a><a href="#">13</a><a href="#">14</a><a href="#">15</a><a href="#">16</a></div>
+  </div>
+
+  <div class="case-title">
+    <h1>Cazul 12</h1>
+    <p>Femeie, 67 de ani. Caz ușor.</p>
+  </div>
+
+  <div class="viewer">
+    <div class="toolbar">
+      <div class="tool">Mărire <span class="seg"><button type="button" aria-label="Micșorează">−</button><button type="button" aria-pressed="true">Încadrare</button><button type="button" aria-label="Mărește">+</button></span></div>
+      <div class="tool">Amplificare <span class="seg"><button type="button">5</button><button type="button" aria-pressed="true">10</button><button type="button">20</button></span></div>
+      <div class="tool">Compas <span class="seg"><button type="button" aria-pressed="true">Oprit</button><button type="button">Timp</button><button type="button">Amplitudine</button></span></div>
+      <div class="right"><button class="btn quiet sm lock" type="button" disabled>Evidențiază derivațiile</button><button class="btn quiet sm lock" type="button" disabled>Marcaje</button></div>
+    </div>
+    <picture><source media="(max-width:820px)" srcset="case-12-6x2.svg"><img src="case-12.svg" alt="ECG în 12 derivații, cazul 12"></picture>
+  </div>
+  <p class="credit">ECG din PTB-XL, înregistrarea 12899 (Wagner și colab., Sci Data 2020), PhysioNet, licență CC BY 4.0. Măsurători de referință din PTB-XL+ (CC BY 4.0).</p>
+
+  <section class="question">
+    <h2>Care e diagnosticul principal?</h2>
+    <ul class="answers" id="answers">
+      <li><button class="answer" type="button" data-k="PERI"><span class="k">A</span>Pericardită acută<span class="tag"></span></button></li>
+      <li><button class="answer" type="button" data-k="STEMI"><span class="k">B</span>STEMI inferior acut<span class="tag"></span></button></li>
+      <li><button class="answer" type="button" data-k="OLD"><span class="k">C</span>Infarct inferior vechi<span class="tag"></span></button></li>
+      <li><button class="answer" type="button" data-k="ER"><span class="k">D</span>Repolarizare precoce<span class="tag"></span></button></li>
+    </ul>
+    <p class="verdict" id="verdict" hidden></p>
+  </section>
+
+  <div class="after">
+    <section class="block">
+      <div class="pair">
+        <div class="panel">
+          <h3>Interpretare</h3>
+          <p class="rhythm">Ritm sinusal, FC ~72/min</p>
+          <ol class="findings">
+            <li><button type="button"><span class="n">1</span><span>Supradenivelare de segment ST în DII (~2 mm), DIII (~3 mm) și aVF (~2,5 mm).</span></button></li>
+            <li><button type="button"><span class="n">2</span><span>Subdenivelare ST în oglindă în aVL (~2 mm) și DI (~1 mm).</span></button></li>
+            <li><button type="button"><span class="n">3</span><span>Supradenivelarea este mai mare în DIII decât în DII, ceea ce orientează spre artera coronară dreaptă ca arteră responsabilă de infarct.</span></button></li>
+            <li><button type="button"><span class="n">4</span><span>Supradenivelare ST de ~1 mm în V1, care poate însoți afectarea ventriculului drept: se înregistrează V4R.</span></button></li>
+          </ol>
+          <p class="small">Apasă pe un rând ca să-l vezi marcat pe ECG.</p>
+        </div>
+        <div class="panel">
+          <h3>Măsurători</h3>
+          <table class="meas">
+            <tr><td>Frecvență</td><td>72/min</td></tr>
+            <tr><td>PR</td><td>175 ms</td></tr>
+            <tr><td>QRS</td><td>90 ms</td></tr>
+            <tr><td>QT / QTc</td><td>407 / 446 ms</td></tr>
+            <tr><td>Ax QRS</td><td>+43° (normal)</td></tr>
+          </table>
+          <p class="small">Media a doi algoritmi (Glasgow și GE 12SL) din PTB-XL+; axul provine de la algoritmul Glasgow.</p>
+        </div>
+      </div>
+      <div class="concl">
+        <h3>Concluzie</h3>
+        <p>Supradenivelare ST în derivațiile inferioare (DII, DIII, aVF), cu subdenivelare ST în oglindă în aVL: diagnostic prezumtiv de STEMI inferior. Se anunță laboratorul de cateterism.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>STEMI inferior acut</h2>
+      <div class="pair even">
+        <div class="panel">
+          <h3>Criterii ECG</h3>
+          <ul class="dots">
+            <li>Supradenivelare de segment ST de cel puțin 1 mm, măsurată în punctul J, în cel puțin două derivații inferioare adiacente (DII, DIII, aVF).</li>
+            <li>Subdenivelare ST în oglindă în DI și aVL, care susține diagnosticul de infarct acut.</li>
+            <li>O supradenivelare ST mai mare în DIII decât în DII pledează pentru artera coronară dreaptă ca arteră responsabilă de infarct.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Capcane</h3>
+          <ul class="dots">
+            <li>Subdenivelarea ST din aVL poate fi primul semn, înaintea supradenivelării ST din derivațiile inferioare.</li>
+            <li>Caută extensia: V4R pentru ventriculul drept (atenție la nitrați), V7–V9 sau subdenivelare ST în V1–V3 pentru peretele posterior.</li>
+            <li>Bradicardia și blocurile AV sunt frecvente, pentru că artera coronară dreaptă irigă de obicei nodul AV.</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:12px"><a href="#">STEMI inferior acut în ECG de la A la Z</a></p>
+    </section>
+
+    <section class="block">
+      <h2>De ce nu celelalte</h2>
+      <dl class="why">
+        <div><dt>Pericardită acută</dt><dd>Supradenivelare ST difuză, concavă în sus, cu subdenivelare PR, fără subdenivelare ST în oglindă (cu excepția aVR și V1).</dd></div>
+        <div><dt>Infarct inferior vechi</dt><dd>Unde Q patologice în DII, DIII și aVF, fără supradenivelare ST.</dd></div>
+        <div><dt>Repolarizare precoce</dt><dd>Supradenivelare ST modestă, concavă în sus, cu croșetarea punctului J, stabilă în timp, fără subdenivelare ST în oglindă.</dd></div>
+      </dl>
+    </section>
+
+    <section class="block">
+      <h2>Cum ți-a mers?</h2>
+      <div class="rate"><button class="btn quiet sm" type="button">Greu</button><button class="btn quiet sm" type="button">Bine</button><button class="btn quiet sm" type="button">Ușor</button></div>
+      <p class="small" style="margin-top:10px">După răspunsul tău, cazul revine peste o zi sau peste câteva săptămâni.</p>
+    </section>
+
+    <div class="next">
+      <a class="btn" href="#">Cazul 13</a>
+      <a class="btn quiet" href="index.html#cazuri">Toate cazurile</a>
+      <a class="report" href="#">Semnalează o greșeală la acest caz</a>
+    </div>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <a class="logo" href="index.html"><svg width="26" height="20" viewBox="0 0 24 18" aria-hidden="true"><path d="M1 10h5l2-6 3 12 3-14 2 8h7" fill="none" stroke="#d1352b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>ECG Compass</a>
+      <p class="small" style="margin-top:10px">Material educațional gratuit, scris de un medic cardiolog cu pregătire în electrofiziologie. Nu înlocuiește evaluarea medicală a unui pacient.</p>
+      <nav aria-label="Despre site"><a href="#">Despre</a><a href="#">Sursele ECG-urilor</a><a href="#">Confidențialitate</a><a href="#">Termeni și condiții</a><a href="#">Contact</a></nav>
+    </div>
+    <p class="small">ECG-uri și măsurători: PTB-XL (Wagner P, Strodthoff N, et al. Sci Data 2020;7:154), PhysioNet, CC BY 4.0; PTB-XL+ (Strodthoff N, et al. Sci Data 2023;10:279), PhysioNet, CC BY 4.0.</p>
+  </div>
+</footer>
+
+<script>
+// Mock only. Pick an answer to see the full page; case.html#raspuns opens it answered.
+const list = document.getElementById("answers"), verdict = document.getElementById("verdict");
+function answer(k) {
+  list.classList.add("done");
+  document.body.classList.add("answered");
+  list.querySelectorAll(".answer").forEach((b) => {
+    if (b.dataset.k === "STEMI") { b.classList.add("right"); b.querySelector(".tag").textContent = k === "STEMI" ? "Corect" : "Răspunsul corect"; }
+    else if (b.dataset.k === k) { b.classList.add("wrong"); b.querySelector(".tag").textContent = "Răspunsul tău"; }
+    b.disabled = true;
+  });
+  document.querySelectorAll(".lock").forEach((b) => { b.disabled = false; });
+  verdict.hidden = false;
+  verdict.textContent = k === "STEMI" ? "Corect. Mai jos ai interpretarea completă." : "Nu chiar. Răspunsul corect este STEMI inferior acut; mai jos vezi de ce.";
+}
+list.addEventListener("click", (e) => { const b = e.target.closest(".answer"); if (b && !list.classList.contains("done")) answer(b.dataset.k); });
+if (location.hash === "#raspuns") answer("STEMI");
+if (location.hash === "#gresit") answer("PERI");
+</script>
+</body>
+</html>

@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CSS_URL = ("https://fonts.googleapis.com/css2?"
            "family=Figtree:wght@400..800"
-           "&family=IBM+Plex+Mono:wght@500&display=swap")
+           "&display=swap")
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 KEEP = {"latin", "latin-ext"}
 
@@ -27,7 +27,7 @@ def get(url):
 def main():
     css = get(CSS_URL).decode()
     blocks = re.findall(r"/\* ([\w-]+) \*/\s*(@font-face \{.*?\})", css, re.S)
-    out, n = [], 0
+    out, n, done = [], 0, set()
     for subset, block in blocks:
         if subset not in KEEP:
             continue
@@ -38,6 +38,9 @@ def main():
         # static fonts come one file per weight: keep the weight in the name
         wtag = "" if " " in weight else f"-{weight}"
         name = f"{family.lower().replace(' ', '-')}{wtag}-{style}-{subset}.woff2"
+        if name in done:
+            continue
+        done.add(name)
         (ROOT / "static" / "fonts" / name).write_bytes(get(src))
         out.append(block.replace(src, f"../fonts/{name}"))
         n += 1

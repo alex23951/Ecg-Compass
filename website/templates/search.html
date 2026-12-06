@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% set z = s.search %}
+{% block title %}{{ f(z.title) }}{% endblock %}
+{% block description %}{{ z.description }}{% endblock %}
+{% block main %}
+<div class="wrap page search-page">
+  <div class="page-head">
+    <h1>{{ z.heading }}</h1>
+  </div>
+  <form class="filter" role="search" action="" method="get" onsubmit="return false">
+    <label for="search-q">{{ z.label }}</label>
+    <input id="search-q" name="q" type="text" placeholder="{{ z.placeholder }}" autocomplete="off" spellcheck="false">
+  </form>
+  <div id="search-results" class="read" aria-live="polite"></div>
+  <noscript><p class="small">{{ z.enable_js }}{% if s.slugs.az is defined %} <a href="{{ link('az') }}">{{ s.nav.az }}</a>{% endif %}</p></noscript>
+</div>
+<script id="search-config" type="application/json">{{ {"index": url('static/data/search.' ~ lang ~ '.json'), "root": url(''),
+  "groups": z.groups, "noneBefore": z.none_before, "noneAfter": z.none_after,
+  "count": z.count, "countOne": z.count_one,
+  "azUrl": link('az') if s.slugs.az is defined else "", "azText": s.nav.az} | tojson }}</script>
+<script src="{{ url('static/js/search.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{# Sursele ECG-urilor: every database the ECGs on the site come from (Site.credits()). #}
+{% set z = s.free.sources %}
+{% block title %}{{ s.footer.sources }} · {{ c.brand }}{% endblock %}
+{% block description %}{{ z.intro }}{% endblock %}
+{% block main %}
+<div class="wrap page">
+  <div class="page-head">
+    <h1>{{ s.footer.sources }}</h1>
+    <p class="lead">{{ z.intro }}</p>
+  </div>
+  <section class="block">
+    <h2>{{ z.label }}</h2>
+    <ul class="rows read">{% for x in credits %}<li>{{ x }}</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

@@ -4,9 +4,10 @@
     python3 trainer/preview.py OUT_DIR
 
 Writes OUT_DIR/index.html (no <html>/<head>/<body>; claude.ai adds them), copies
-app/css, app/js and app/data next to it, and writes OUT_DIR/files.json, the map of
-published paths to source files for the Artifact tool. Fonts come from Google Fonts
-in the preview; the live site serves its own copies.
+app/css, app/js and app/data next to it, plus the shared look (static/css/fonts.css,
+static/css/base.css), and writes OUT_DIR/files.json,
+the map of published paths to source files for the Artifact tool. The preview serves
+the same self-hosted fonts as the live site.
 """
 import json
 import re
@@ -15,8 +16,8 @@ import sys
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent / "app"
-FONTS = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800'
-         '&family=IBM+Plex+Mono:wght@500&display=swap">')
+STATIC = APP.parent / "static"
+SHARED_CSS = ("fonts.css", "base.css")  # loaded before css/app.css, as in app/index.html
 
 
 def main():
@@ -29,15 +30,20 @@ def main():
     body = body.replace('data-mode="live"', 'data-mode="preview"')
     (out / "index.html").write_text(
         "<title>ECG Compass Trainer</title>\n"
-        '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
-        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-        f"{FONTS}\n"
-        '<link rel="stylesheet" href="css/app.css">\n'
+        + "".join(f'<link rel="stylesheet" href="static/css/{name}">\n' for name in SHARED_CSS)
+        + '<link rel="stylesheet" href="css/app.css">\n'
         f"{body.strip()}\n",
         encoding="utf-8")
     files = {}
     for sub in ("css", "js", "data"):
         shutil.copytree(APP / sub, out / sub)
+    (out / "static" / "css").mkdir(parents=True)
+    for name in SHARED_CSS:
+        css = STATIC / "css" / name
+        shutil.copy(css, out / "static" / "css" / name)
+        for font in re.findall(r"url\(\.\./fonts/([^)]+)\)", css.read_text(encoding="utf-8")):
+            (out / "static" / "fonts").mkdir(exist_ok=True)
+            shutil.copy(STATIC / "fonts" / font, out / "static" / "fonts" / font)
     for f in sorted(out.rglob("*")):
         if f.is_file() and f.name not in ("index.html", "files.json"):
             rel = f.relative_to(out).as_posix()

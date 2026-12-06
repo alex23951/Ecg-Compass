@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{# Despre / About: lead, who it is for, privacy and FAQ. #}
+{% set a = s.free.about %}
+{% set fh = s.free.home %}
+{% block title %}{{ s.footer.about }} · {{ c.brand }}{% endblock %}
+{% block description %}{{ a.lead }}{% endblock %}
+{% block main %}
+<div class="wrap page">
+  <div class="page-head">
+    <h1>{{ s.footer.about }}</h1>
+    <p class="lead">{{ a.lead }}</p>
+  </div>
+
+  <section class="block">
+    <h2>{{ fh.who_title }}</h2>
+    <div class="read">
+      <p>{{ fh.who_text }}</p>
+      <p>{{ fh.edu_line }}</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>{{ s.footer.privacy }}</h2>
+    <p class="read">{{ a.privacy_line }} <a href="{{ link('privacy') }}">{{ s.footer.privacy }}</a></p>
+  </section>
+
+  <section class="block">
+    <h2>{{ a.faq_label }}</h2>
+    <div class="faq">
+      {% for item in a.faq %}<details><summary>{{ item.q }}</summary><p>{{ f(item.a) }}</p></details>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

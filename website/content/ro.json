@@ -9,13 +9,22 @@
     "app": "Aplicația",
     "founding": "Membri fondatori",
     "about": "Despre",
-    "signup": "Abonare gratuită"
+    "signup": "Abonare gratuită",
+    "lessons": "Lecții",
+    "cases": "Cazuri",
+    "az": "ECG de la A la Z",
+    "digest": "ECG-ul săptămânii",
+    "search": "Caută un diagnostic",
+    "solved": "{n} din {m} rezolvate",
+    "solved_one": "{n} din {m} rezolvate",
+    "menu": "Meniu",
+    "label": "Meniu principal"
   },
   "meta": {
     "home_title": "{brand}: locul unde exersezi ECG-uri",
-    "home_description": "Un ECG real în fiecare săptămână, trei studii noi explicate în două minute și o aplicație de exersat ECG-uri, verificată de un cardiolog electrofiziolog. În română și engleză."
+    "home_description": "Un ECG real în fiecare săptămână, trei studii noi explicate în două minute și o aplicație de exersat ECG-uri. În română și engleză."
   },
-  "preview_banner": "Previzualizare. Formularele nu trimit încă date, iar textele marcate „ciornă” așteaptă verificarea medicului.",
+  "preview_banner": "Previzualizare. Formularele nu trimit încă date, iar textele marcate „ciornă” așteaptă verificarea.",
   "draft_tag": "ciornă",
   "form": {
     "email": "Adresa de email",
@@ -48,7 +57,7 @@
     "done_title": "Verifică-ți emailul",
     "done_text": "Ți-am trimis un link de confirmare. După ce confirmi, primești ghidul ECG de buzunar. Nu-l găsești? Uită-te în Spam sau în Promoții.",
     "done_title_founding": "Locul e rezervat",
-    "done_text_founding": "Mulțumim! Confirmă adresa din emailul pe care ți l-am trimis. Îți scriem când se deschide beta, cu linkul de acces.",
+    "done_text_founding": "Mulțumim. Confirmă adresa din emailul pe care ți l-am trimis. Îți scriem când se deschide beta, cu linkul de acces.",
     "done_title_known": "Ești deja pe listă",
     "done_text_known": "Ți-am actualizat datele. Următorul ECG ajunge în inbox ca de obicei.",
     "preview_done": "Previzualizare: în versiunea publică, aici se trimite formularul. Acum nu s-a trimis nimic."
@@ -57,7 +66,7 @@
     "trace_label": "DII · 25 mm/s · 10 mm/mV",
     "trace_caption": "Ritm sinusal, 75/min. Derivația DII dintr-un ECG real din baza PTB-XL.",
     "title": "Locul unde exersezi ECG-uri.",
-    "lead": "Un ECG real în fiecare săptămână, trei studii noi explicate în două minute și, în curând, o aplicație cu sute de ECG-uri corectate de un cardiolog electrofiziolog. În română și engleză.",
+    "lead": "Un ECG real în fiecare săptămână, trei studii noi explicate în două minute și, în curând, o aplicație cu sute de ECG-uri adnotate. În română și engleză.",
     "signup_heading": "Primește ECG-ul săptămânii",
     "weekly_eyebrow": "ECG-ul săptămânii",
     "weekly_heading": "Încearcă-l pe cel din emailul nr. {n}",
@@ -104,7 +113,7 @@
     "features": [
       {
         "title": "Sute de ECG-uri reale, notate",
-        "text": "Din baze de date deschise și cazuri didactice anonimizate. Fiecare răspuns este verificat de un cardiolog."
+        "text": "Din baze de date deschise și cazuri didactice anonimizate. Fiecare răspuns este verificat."
       },
       {
         "title": "Repetiție spațiată",
@@ -116,11 +125,11 @@
       },
       {
         "title": "Pacemaker și dispozitive",
-        "text": "Stimulare, captură, sensing, moduri de stimulare. Ce lipsește aproape peste tot, explicat de un electrofiziolog."
+        "text": "Stimulare, captură, sensing, moduri de stimulare. Ce lipsește aproape peste tot, explicat clar."
       },
       {
         "title": "Tutor AI, marcat ca AI",
-        "text": "Explică ECG-urile didactice pe baza explicațiilor aprobate de medic. Nu interpretează ECG-ul tău sau al pacienților."
+        "text": "Explică ECG-urile didactice pe baza explicațiilor aprobate în prealabil. Nu interpretează ECG-ul tău sau al pacienților."
       },
       {
         "title": "Benzi de ritm și modul monitor",
@@ -131,12 +140,12 @@
     "founding_heading": "Primul an de Pro la {price_ron} lei în loc de {regular_ron} lei.",
     "founding_text": "Rezervă-ți locul acum, fără plată. Intri primul în beta, votezi ce construim și păstrezi prețul de fondator pentru primul an.",
     "founding_cta": "Rezervă-ți locul",
-    "about_eyebrow": "Cine răspunde de conținut",
-    "about_heading": "Un medic cardiolog cu pregătire în electrofiziologie",
-    "about_text": "Fiecare ECG, fiecare răspuns și fiecare rezumat de studiu trec pe la medic înainte să ajungă la tine.",
+    "about_eyebrow": "Cum lucrăm",
+    "about_heading": "Conținut educațional, verificat înainte de publicare",
+    "about_text": "Fiecare ECG, fiecare răspuns și fiecare rezumat de studiu sunt verificate înainte să ajungă la tine.",
     "rules": [
       "Doar educație: nu interpretăm ECG-uri personale și nu dăm sfaturi medicale individuale.",
-      "Rezumatele de studii sunt redactate cu ajutorul AI și verificate de medic, cu link spre sursă.",
+      "Rezumatele de studii sunt redactate cu ajutorul AI și verificate înainte de publicare, cu link spre sursă.",
       "ECG-urile provin din baze de date deschise, cu licență (PTB-XL, CC BY 4.0), sau din cazuri anonimizate, publicate cu permisiune."
     ],
     "faq_heading": "Întrebări frecvente",
@@ -238,11 +247,28 @@
   },
   "footer": {
     "disclaimer": "Conținut exclusiv educațional, pentru profesioniști din sănătate și studenți. Nu înlocuiește consultul medical și nu interpretează ECG-uri personale.",
+    "about": "Despre",
+    "sources": "Sursele ECG-urilor",
     "privacy": "Confidențialitate",
     "terms": "Termeni și condiții",
     "contact": "Contact",
+    "line": "ECG Compass. Material educațional: nu înlocuiește evaluarea medicală a unui pacient.",
+    "nav_label": "Despre site",
     "credits": "ECG-uri: PTB-XL (Wagner și colab., 2020), PhysioNet, licență CC BY 4.0.",
     "company": "{company_name} · CUI {cui} · {trade_register} · {address}"
+  },
+  "search": {
+    "title": "Caută · {brand}",
+    "description": "Caută în diagnosticele ECG, în lecții și în ECG-ul săptămânii.",
+    "heading": "Caută",
+    "label": "Caută un diagnostic, o lecție sau un ECG al săptămânii",
+    "placeholder": "de ex. fibrilație, bloc, STEMI",
+    "groups": {"dx": "Diagnostice", "lesson": "Lecții", "digest": "ECG-ul săptămânii"},
+    "none_before": "Nu am găsit nimic pentru „{q}”. Încearcă alt cuvânt sau caută în ",
+    "none_after": ".",
+    "count": "{n} rezultate",
+    "count_one": "1 rezultat",
+    "enable_js": "Căutarea are nevoie de JavaScript. Poți răsfoi diagnosticele în ECG de la A la Z."
   },
   "slugs": {
     "home": "",
@@ -251,6 +277,9 @@
     "confirmed": "confirmat/",
     "privacy": "confidentialitate/",
     "terms": "termeni/",
+    "search": "cauta/",
+    "about": "despre/",
+    "sources": "surse-ecg/",
     "guide_pdf": "descarcari/ghid-ecg-de-buzunar.pdf",
     "guide_sheet_pdf": "descarcari/ghid-ecg-de-buzunar-a4.pdf"
   }

@@ -19,7 +19,7 @@
   /* ECG paper: 1 mm small squares, 5 mm big squares. 25 mm/s, 10 mm/mV. */
   function drawGrid(ctx, w, h, mm) {
     ctx.lineWidth = 1;
-    ctx.strokeStyle = cssVar("--grid-minor");
+    ctx.strokeStyle = cssVar("--grid");
     ctx.beginPath();
     for (var x = 0; x <= w; x += mm) { ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, h); }
     for (var y = h; y >= 0; y -= mm) { ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(w, Math.round(y) + 0.5); }
@@ -150,9 +150,6 @@
         if (!on) { visible = false; cancelAnimationFrame(raf); }
       }).observe(canvas);
     }
-    if (window.matchMedia) {
-      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", start);
-    }
   }
 
   /* ------------------------------------------------------------- calipers */
@@ -239,9 +236,6 @@
     layout();
     var timer;
     window.addEventListener("resize", function () { clearTimeout(timer); timer = setTimeout(layout, 150); });
-    if (window.matchMedia) {
-      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", layout);
-    }
   }
 
   /* ----------------------------------------------------------------- quiz */

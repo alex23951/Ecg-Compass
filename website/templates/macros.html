@@ -56,3 +56,32 @@
   <p class="form-done-preview" hidden>{{ s.form.preview_done }}</p>
 </div>
 {% endmacro %}
+
+{# The weekly ECG quiz as one stacked block: heading, question, full-width ECG, options and answer.
+   static/js/site.js drives .quiz-option and .quiz-answer. #}
+{% macro quiz_row(label, q, images, ecg_id, cta=none) %}
+<section class="block quiz" data-answer="{{ q.answer_index }}">
+  <h2>{{ label }}</h2>
+  <p class="quiz-prompt">{{ q.prompt }}</p>
+  <figure class="quiz-ecg">
+    <a href="{{ url(images.full_image or images.image) }}" target="_blank" rel="noopener"><img src="{{ url(images.image) }}" alt="ECG" width="1200" height="600" loading="lazy"></a>
+    <figcaption class="credit"><a href="{{ url(images.full_image or images.image) }}" target="_blank" rel="noopener">{{ s.home.quiz_open_full }}</a>. {{ f(s.home.quiz_credit, ecg_id=ecg_id) }}</figcaption>
+  </figure>
+  <div class="quiz-body read">
+    <ol class="quiz-options" type="A">
+      {% for opt in q.options %}
+      <li><button type="button" class="quiz-option" data-index="{{ loop.index0 }}"><span class="quiz-letter">{{ "ABCDEFGH"[loop.index0] }}</span><span>{{ opt }}</span></button></li>
+      {% endfor %}
+    </ol>
+    <div class="quiz-answer" hidden>
+      <p class="quiz-verdict" data-correct="{{ s.home.quiz_correct }}" data-wrong="{{ s.home.quiz_wrong }} {{ 'ABCDEFGH'[q.answer_index] }}. {{ q.options[q.answer_index] }}"></p>
+      <h3>{{ s.home.quiz_why }}</h3>
+      <ul class="dots">{% for p in q.answer_points %}<li>{{ p }}</li>{% endfor %}</ul>
+      {% if q.deeper %}<h3>{{ s.home.quiz_deeper }}</h3><p>{{ q.deeper }}</p>{% endif %}
+      {% if q.why_it_matters %}<h3>{{ s.home.quiz_matters }}</h3><p>{{ q.why_it_matters }}</p>{% endif %}
+      {% if q.pearl %}<p class="concl"><strong>{{ s.home.quiz_pearl }}:</strong> {{ q.pearl }}</p>{% endif %}
+      {% if cta %}<p><a href="{{ cta[0] }}">{{ cta[1] }}</a></p>{% endif %}
+    </div>
+  </div>
+</section>
+{% endmacro %}

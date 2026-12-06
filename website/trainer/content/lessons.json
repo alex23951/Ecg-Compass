@@ -77,10 +77,10 @@
         },
         "body": {
           "ro": [
-            "Derivația DII a unui ECG normal. Alege timpul sau voltajul."
+            "Derivația DII a unui ECG normal. Alege timpul sau amplitudinea."
           ],
           "en": [
-            "Lead II of a normal ECG. Choose time or voltage."
+            "Lead II of a normal ECG. Choose time or amplitude."
           ]
         },
         "sets": [
@@ -115,8 +115,8 @@
           },
           {
             "label": {
-              "ro": "Voltaj",
-              "en": "Voltage"
+              "ro": "Amplitudine",
+              "en": "Amplitude"
             },
             "note": {
               "ro": "Pe verticală, 10 mm = 1 mV. Aici unda R are 14 mm, adică 1,4 mV. Dreptunghiul de la începutul rândului este semnalul de etalonare: 10 mm înălțime, adică 1 mV.",

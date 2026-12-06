@@ -3,32 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ECG Compass Trainer</title>
+<title>ECG Compass</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e1318" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="../static/img/icon.svg" type="image/svg+xml">
-<!-- fonts: the preview swaps this line for Google Fonts -->
 <link rel="stylesheet" href="../static/css/fonts.css">
+<link rel="stylesheet" href="../static/css/base.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <!-- trainer:start -->
-<div class="tr" data-trainer data-lang="ro" data-mode="live">
+<div class="tr" data-trainer data-lang="ro" data-site="@@SITE@@" data-mode="live">
   <p class="tr-preview" role="note" hidden></p>
-  <header class="tr-head">
-    <div class="tr-wrap tr-head-row">
-      <a class="tr-brand" href="#home">
-        <svg viewBox="0 0 40 24" aria-hidden="true"><path d="M1 15h9l3-4 3 4h3l3-13 4 21 3-8h11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
-        <span class="tr-brand-name">ECG Compass</span>
-        <span class="tr-brand-suffix"></span>
-      </a>
-      <nav class="tr-nav" aria-label="Trainer"></nav>
-      <button class="tr-lang" type="button"></button>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="../" data-logo><svg width="26" height="20" viewBox="0 0 24 18" aria-hidden="true"><path d="M1 10h5l2-6 3 12 3-14 2 8h7" fill="none" stroke="#d1352b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>ECG Compass</a>
+      <nav class="nav" aria-label="Meniu principal"></nav>
+      <div class="tools">
+        <a class="count" href="#progress" data-progress hidden data-total="@@TOTAL@@" data-tpl-one="" data-tpl=""></a>
+        <a class="search tr-search" href="../" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="#5b6878" stroke-width="1.6"/><path d="M11 11l4 4" stroke="#5b6878" stroke-width="1.6"/></svg><span></span></a>
+        <button class="lang tr-lang" type="button"></button>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-panel"></button>
+      </div>
     </div>
+    <div class="menu-panel" id="menu-panel"></div>
   </header>
-  <main class="tr-wrap tr-main" tabindex="-1"><p class="tr-msg">Se încarcă…</p></main>
+  <main class="wrap tr-main" tabindex="-1"><p class="tr-msg">Se încarcă…</p></main>
+  <footer class="foot">
+    <div class="wrap">
+      <div>
+        <a class="logo" href="../" data-foot-logo><svg width="26" height="20" viewBox="0 0 24 18" aria-hidden="true"><path d="M1 10h5l2-6 3 12 3-14 2 8h7" fill="none" stroke="#d1352b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>ECG Compass</a>
+        <p class="small"><span data-foot-free></span> <span data-foot-text></span></p>
+        <nav data-foot-nav>
+          <a data-foot="about" href="../"></a>
+          <a data-foot="sources" href="../"></a>
+          <a data-foot="privacy" href="../"></a>
+          <a data-foot="terms" href="../"></a>
+          <a data-foot="contact" href="mailto:"></a>
+        </nav>
+      </div>
+      <div>
+        <p class="small credits"><span data-foot-credits></span> @@CREDITS@@</p>
+      </div>
+    </div>
+  </footer>
 </div>
+<script src="../static/js/progress.js" defer></script>
 <script type="module" src="js/main.js"></script>
 <!-- trainer:end -->
 </body>
