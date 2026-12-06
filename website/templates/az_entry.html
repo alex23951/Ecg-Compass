@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% set z = s.free.az %}
+{% block title %}{{ e.name }} · {{ c.brand }}{% endblock %}
+{% block description %}{{ e.tell }}{% endblock %}
+{% block main %}
+<div class="wrap az-page">
+  <div class="row first az-first">
+    <div class="label"><a class="plain" href="{{ link('az') }}">{{ z.back }}</a>
+      <nav class="az" aria-label="{{ z.letters }}">{% for l in letters %}{% if l == letter %}<b aria-current="true">{{ l }}</b>{% else %}<a href="{{ link('az') }}#az-{{ l }}">{{ l }}</a>{% endif %}{% endfor %}</nav>
+    </div>
+    <div>
+      <h1>{{ e.name }}</h1>
+      {% if e.tell %}<p class="lead">{{ e.tell }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="row">
+    <h2 class="label">{{ z.criteria }}</h2>
+    <ul class="sq">{% for x in e.criteria %}<li>{{ x }}</li>{% endfor %}</ul>
+  </div>
+
+  {% if e.pitfalls %}
+  <div class="row">
+    <h2 class="label">{{ z.pitfalls }}</h2>
+    <ul class="sq">{% for x in e.pitfalls %}<li>{{ x }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  {% if e.figure %}
+  {% set fig = e.figure %}
+  <div class="row">
+    <h2 class="label">{{ z.real }}</h2>
+    <figure class="ex">
+      <img src="{{ url(fig.file) }}" width="{{ fig.width }}" height="{{ fig.height }}" alt="{{ f(z.alt, name=e.name) }}" loading="lazy">
+      <figcaption class="cap">{% if fig.patient %}{{ fig.patient }}. {% endif %}{{ z.source }}: {{ fig.credit }}. <a href="{{ app_url('#case-' ~ fig.id) }}">{{ f(z.practise_ecg, n=fig.num) }}</a></figcaption>
+    </figure>
+  </div>
+  {% endif %}
+
+  {% if confused %}
+  <div class="row">
+    <h2 class="label">{{ z.confused }}</h2>
+    <dl class="why">
+      {% for o in confused %}<dt><a href="{{ url(s.slugs.az ~ o.slug ~ '/') }}">{{ o.name }}</a></dt><dd>{{ o.tell }}</dd>
+      {% endfor %}
+    </dl>
+  </div>
+  {% endif %}
+
+  {% if same_theme %}
+  <div class="row">
+    <h2 class="label">{{ z.theme }}</h2>
+    <p>{% for o in same_theme %}<a href="{{ url(s.slugs.az ~ o.slug ~ '/') }}">{{ o.name }}</a>{{ ", " if not loop.last else "" }}{% endfor %}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

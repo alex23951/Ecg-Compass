@@ -43,7 +43,7 @@
     <div class="label">{{ fh.az_label }}<span class="sub">{{ fh.az_sub }}</span></div>
     <div>
       <div class="az">{% for letter in az_letters %}<a href="{{ link('az') }}#az-{{ letter }}">{{ letter }}</a>{% endfor %}</div>
-      {% if az_examples %}<p class="az-examples">{{ fh.az_examples }} {% for e in az_examples %}<a href="{{ link('az') }}#{{ e.key | lower }}">{{ e.name }}</a>{{ ", " if not loop.last else "." }}{% endfor %}</p>{% endif %}
+      {% if az_examples %}<p class="az-examples">{{ fh.az_examples }} {% for e in az_examples %}<a href="{{ url(s.slugs.az ~ e.slug ~ '/') }}">{{ e.name }}</a>{{ ", " if not loop.last else "." }}{% endfor %}</p>{% endif %}
     </div>
   </div>
 

@@ -16,10 +16,14 @@ import json
 import posixpath
 import re
 import shutil
+import sys
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+import ecg_svg  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"  # replaced by --out
@@ -62,6 +66,25 @@ def strip_accents(text):
 def fill(text, values):
     """Replace {name} placeholders without tripping over other braces."""
     return re.sub(r"\{(\w+)\}", lambda m: str(values.get(m.group(1), m.group(0))), text)
+
+
+def az_slug(name):
+    """"STEMI inferior acut" -> "stemi-inferior-acut" (no accents, lowercase, dashes)."""
+    return re.sub(r"[^a-z0-9]+", "-", strip_accents(name).lower()).strip("-")
+
+
+def patient_line(case, lang):
+    """"Femeie, 67 de ani" / "Woman, 67", as the trainer words it; "" when the record has none."""
+    p = case.get("patient")
+    if case.get("layout") == "monitor" or not p:
+        return ""
+    if lang == "en":
+        return ("Woman" if p["sex"] == "F" else "Man") + (f", {p['age']}" if p.get("age") else ", over 89")
+    age = p.get("age")
+    who = "Femeie" if p["sex"] == "F" else "Bărbat"
+    if not age:
+        return who + ", peste 89 de ani"
+    return f"{who}, {age} " + ("an" if age == 1 else "de ani" if age % 100 == 0 or age % 100 >= 20 else "ani")
 
 
 def step_name(title):
@@ -155,6 +178,8 @@ class Site:
         if self.free:
             self.issue = self.issues[0] if self.issues else None
         self.trace = load_json(ROOT / "static" / "data" / "hero-trace.json")
+        self.az = {l: self.az_entries(l) for l in LANGS}
+        self.az_by_key = {l: {e["key"]: e for e in self.az[l]} for l in LANGS}
 
     # Paths ------------------------------------------------------------------
     def page_file(self, slug):
@@ -350,6 +375,7 @@ class Site:
         """The diagnoses with an approved teaching text, A to Z in this language."""
         data = self.app_data["cases"]
         titles = {m["id"]: m["title"][lang] for m in data["modules"]}
+        credit_key = {"ptbxl": "ecg", "mimic": "mimic", "vfdb": "vfdb", "cudb": "cudb"}
         first_case = {}
         for c in sorted(data["cases"], key=lambda c: (c["level"], c["id"])):
             first_case.setdefault(c["answer"], c)
@@ -359,22 +385,59 @@ class Site:
                 continue
             name = d["name"][lang]
             case = first_case.get(key)
+            figure = None
+            if case and case.get("layout") != "monitor":
+                dataset = case.get("source", {}).get("dataset", "ptbxl")
+                figure = {"ecg_id": case["ecg_id"], "id": case["id"], "num": case["num"],
+                          "patient": patient_line(case, lang),
+                          "credit": data["credit"][credit_key.get(dataset, "ecg")]}
             out.append({
                 "key": key, "name": name, "tell": d.get("tell", {}).get(lang, ""),
                 "criteria": d["criteria"][lang], "pitfalls": d.get("pitfalls", {}).get(lang, []),
-                "case": case["id"] if case else None,
+                "slug": az_slug(name), "case": case["id"] if case else None, "figure": figure,
+                "module_id": case["module"] if case else None,
                 "module": titles.get(case["module"]) if case else None,
                 "search": " ".join([name, key, d.get("tell", {}).get(lang, "")]),
             })
         out.sort(key=lambda e: strip_accents(e["name"]).lower())
         return out
 
+    def az_confused_with(self, entry, by_key):
+        """Other diagnoses that appear beside this one among the answer options of a case."""
+        count = {}
+        for c in self.app_data["cases"]["cases"]:
+            if entry["key"] in c["options"]:
+                for o in c["options"]:
+                    if o != entry["key"] and o in by_key:
+                        count[o] = count.get(o, 0) + 1
+        ranked = sorted(count, key=lambda k: (-count[k], strip_accents(by_key[k]["name"]).lower()))
+        return [by_key[k] for k in ranked[:4]]
+
+    def az_path(self, lang, entry=None):
+        return AZ_SLUGS[lang] + (entry["slug"] + "/" if entry else "")
+
     def build_az(self, lang):
-        entries = self.az_entries(lang)
+        entries = self.az[lang]
+        by_key = {e["key"]: e for e in entries}
         groups = {}
         for e in entries:
             groups.setdefault(strip_accents(e["name"][0]).upper(), []).append(e)
-        self.render("az.html", lang, "az", groups=list(groups.items()), letters=list(groups))
+        letters = list(groups)
+        self.render("az.html", lang, "az", groups=list(groups.items()), letters=letters)
+        img_dir = DIST / "static" / "img" / "az"
+        img_dir.mkdir(parents=True, exist_ok=True)
+        for e in entries:
+            fig = e["figure"]
+            if fig:
+                fig["file"] = f"static/img/az/{fig['ecg_id']}{'' if lang == 'ro' else '-en'}.svg"
+                svg = ecg_svg.twelve(fig["ecg_id"], lang=lang)
+                (DIST / fig["file"]).write_text(svg, encoding="utf-8")
+                fig["width"], fig["height"] = re.search(r'width="(\d+)" height="(\d+)"', svg).groups()
+            same_theme = [o for o in entries if o is not e and e["module_id"] and o["module_id"] == e["module_id"]]
+            self.render("az_entry.html", lang, "az", out_slug=self.az_path(lang, e),
+                        alt_slugs={l: self.az_path(l, self.az_by_key[l][e["key"]]) for l in LANGS},
+                        e=e, letters=letters, letter=strip_accents(e["name"][0]).upper(),
+                        confused=self.az_confused_with(e, by_key), same_theme=same_theme)
         return entries
 
     def issue_view(self, issue, lang):
@@ -505,6 +568,12 @@ class Site:
                 for l in LANGS)
             for lang in LANGS:
                 urls.append(f"<url><loc>{self.absolute(self.strings[lang]['slugs'][key])}</loc>{alts}</url>")
+        if self.free:
+            for key in self.az_by_key["ro"]:
+                slugs = {l: self.az_path(l, self.az_by_key[l][key]) for l in LANGS}
+                alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{self.absolute(slugs[l])}"/>'
+                               for l in LANGS)
+                urls += [f"<url><loc>{self.absolute(slugs[l])}</loc>{alts}</url>" for l in LANGS]
         (DIST / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '

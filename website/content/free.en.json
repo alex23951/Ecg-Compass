@@ -59,15 +59,20 @@
   "az": {
     "title": "ECG A to Z · {brand}",
     "description": "ECG diagnoses in brief: criteria, pitfalls and a real ECG to practice on for each. Checked by a cardiologist trained in electrophysiology.",
-    "eyebrow": "ECG A to Z",
     "heading": "ECG diagnoses, in brief",
     "intro": "For each diagnosis: what you see at a glance, the criteria and the pitfalls. Then practice on a real ECG.",
     "search": "Search for a diagnosis",
     "search_placeholder": "e.g. block, STEMI, flutter",
     "none": "No diagnosis matches your search.",
-    "criteria": "Criteria",
+    "criteria": "ECG criteria",
     "pitfalls": "Pitfalls",
-    "practise": "Practice on a real ECG",
-    "module": "Module"
+    "real": "On a real ECG",
+    "confused": "Easily confused with",
+    "theme": "In the same topic",
+    "source": "Source",
+    "practise_ecg": "Practise on this ECG: Case {n}",
+    "alt": "12-lead ECG: {name}",
+    "back": "ECG A to Z",
+    "letters": "Letters"
   }
 }

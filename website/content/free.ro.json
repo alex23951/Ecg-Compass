@@ -59,15 +59,20 @@
   "az": {
     "title": "ECG de la A la Z · {brand}",
     "description": "Diagnosticele ECG explicate pe scurt: criterii, capcane și un ECG real de exersat pentru fiecare. Verificate de un cardiolog cu pregătire în electrofiziologie.",
-    "eyebrow": "ECG de la A la Z",
     "heading": "Diagnosticele ECG, pe scurt",
     "intro": "Pentru fiecare diagnostic: ce vezi dintr-o privire, criteriile și capcanele. Apoi exersează pe un ECG real.",
     "search": "Caută un diagnostic",
     "search_placeholder": "de ex. bloc, STEMI, flutter",
     "none": "Niciun diagnostic nu se potrivește căutării.",
-    "criteria": "Criterii",
+    "criteria": "Criterii ECG",
     "pitfalls": "Capcane",
-    "practise": "Exersează pe un ECG real",
-    "module": "Modul"
+    "real": "Pe un ECG real",
+    "confused": "Se confundă cu",
+    "theme": "În aceeași temă",
+    "source": "Sursa",
+    "practise_ecg": "Exersează pe acest ECG: Cazul {n}",
+    "alt": "ECG în 12 derivații: {name}",
+    "back": "ECG de la A la Z",
+    "letters": "Litere"
   }
 }

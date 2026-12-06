@@ -112,6 +112,19 @@ figure.ex{margin:0}
 figure.ex img{display:block;width:100%;border:1px solid var(--fig-line)}
 figure.ex figcaption{margin-top:8px}
 .lead{font-size:21px;line-height:1.5;color:var(--ink);margin:12px 0 0}
+.label .plain{color:var(--muted);font-weight:400;text-decoration:none}
+.label .plain:hover{color:var(--red)}
+.label .az{margin-top:8px;font-size:14.5px;gap:2px 10px}
+.az b{color:var(--ink)}
+.az-first{padding-top:40px}
+h2.label{margin:0}
+.az-search{display:grid;gap:6px;margin:22px 0 14px;font-family:var(--sans)}
+.az-search label{font-size:14.5px;font-weight:600;color:var(--ink)}
+.az-search input{font:16px/1.4 var(--sans);color:var(--ink);padding:10px 12px;border:1px solid #bbb;border-radius:3px;max-width:420px}
+.az-search input:hover{border-color:var(--ink)}
+ul.az-names{margin:0;padding:0;list-style:none}
+ul.az-names li{margin:0 0 12px}
+ul.az-names .cap{display:block}
 
 /* footer */
 footer.foot{margin-top:72px;border-top:1px solid var(--rule);font:14.5px/1.6 var(--sans);color:var(--muted)}
